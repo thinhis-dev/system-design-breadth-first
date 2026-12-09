@@ -10,6 +10,15 @@ export const RATING_STYLE: Record<Rating | 'none', string> = {
   design: 'bg-emerald-100 border-emerald-500',
 };
 
+/** A small status dot per rating, for lists such as the side nav. */
+export const RATING_DOT: Record<Rating | 'none', string> = {
+  none: 'border border-slate-300',
+  unknown: 'bg-rose-400',
+  heard: 'bg-amber-400',
+  explain: 'bg-sky-400',
+  design: 'bg-emerald-400',
+};
+
 /** Four self-rating buttons for one topic. */
 export function RatingButtons({
   topicId,
@@ -36,7 +45,7 @@ export function RatingButtons({
               : 'border-slate-200 bg-white hover:bg-slate-50'
           }`}
         >
-          {compact ? t.rating[rating].split(' ').slice(-1)[0] : t.rating[rating]}
+          {compact ? t.rating.short[rating] : t.rating[rating]}
         </button>
       ))}
     </div>

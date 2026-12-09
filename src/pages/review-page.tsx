@@ -41,7 +41,7 @@ export function ReviewPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <header>
-        <h1 className="text-3xl font-bold">{t.review.title}</h1>
+        <h1 className="font-serif text-4xl font-semibold">{t.review.title}</h1>
         <p className="text-slate-700">{t.review.intro}</p>
       </header>
 

@@ -36,10 +36,16 @@ export function DiagnosticQuiz({ topicId, questions, onResult }: Props) {
   return (
     <section
       aria-labelledby="diagnostic-title"
-      className="rounded-lg border border-violet-200 bg-violet-50 p-4"
+      className="my-8 rounded-xl border border-violet-200 bg-violet-50 p-5 font-sans text-base leading-normal"
       data-quiz="diagnostic"
+      data-toc={t.toc.warmUp}
     >
-      <h2 id="diagnostic-title" className="text-lg font-semibold text-violet-950">
+      <p className="eyebrow mb-1 text-violet-700">{t.toc.warmUp}</p>
+      <h2
+        id="diagnostic-title"
+        tabIndex={-1}
+        className="text-lg font-semibold text-violet-950 focus:outline-none"
+      >
         {t.quiz.diagnosticTitle}
       </h2>
       {state === 'intro' ? (

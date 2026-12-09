@@ -116,3 +116,62 @@ test.describe('learning flow', () => {
     await expect(diagnostic.getByText('Question 2 of 3')).toBeVisible();
   });
 });
+
+test.describe('reading layout', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+  });
+
+  test('dark mode is saved across reloads', async ({ page }) => {
+    await page.goto(TOPIC);
+    const theme = page.getByRole('button', { name: /^Theme:/ });
+    await theme.click(); // system to light
+    await theme.click(); // light to dark
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.reload();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+  });
+
+  test('the topic list and the contents can be hidden', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'phone', 'Phones use a drawer and a contents button.');
+    await page.goto(TOPIC);
+    await page.getByRole('button', { name: 'Hide the topic list' }).click();
+    await expect(page.locator('#side-nav')).toBeHidden();
+    await page.getByRole('button', { name: 'Hide the contents' }).click();
+    await page.reload();
+    await expect(page.locator('#side-nav')).toBeHidden();
+    await expect(page.locator('[data-toc-rail] ol')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Show the contents' }).click();
+    await page.locator('[data-toc-rail]').getByRole('button', { name: 'Keywords' }).click();
+    await expect(page.locator('[data-section="keywords"] h2')).toBeFocused();
+  });
+
+  test('on a phone the topic list is a drawer that closes on navigation', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'phone', 'Desktop shows the list beside the page.');
+    await page.goto(TOPIC);
+    await expect(page.locator('#side-nav')).toBeHidden();
+    await page.getByRole('button', { name: 'Show the topic list' }).click();
+    await page.locator('#side-nav').getByRole('link', { name: 'Topic map' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Topic map' })).toBeVisible();
+    await expect(page.locator('#side-nav')).toBeHidden();
+  });
+
+  test('diagram labels fit inside their boxes', async ({ page }) => {
+    await page.goto('/topic/latency-throughput');
+    await expect(page.locator('[data-diagram] svg g.node').first()).toBeVisible();
+    const clipped = await page.locator('[data-diagram] svg g.node').evaluateAll((nodes) =>
+      nodes.flatMap((node) => {
+        const shape = node.querySelector('rect, polygon, path')?.getBoundingClientRect();
+        const label = node.querySelector('text')?.getBoundingClientRect();
+        // HTML labels have no <text> and pick up page styles, so they count as clipped.
+        if (!shape || !label) return [node.textContent];
+        const fits = label.left >= shape.left - 1 && label.right <= shape.right + 1;
+        return fits ? [] : [node.textContent];
+      }),
+    );
+    expect(clipped).toEqual([]);
+  });
+});

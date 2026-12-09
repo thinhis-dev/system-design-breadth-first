@@ -7,7 +7,7 @@ export function CaseListPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-4">
       <header>
-        <h1 className="text-3xl font-bold">{t.cases.title}</h1>
+        <h1 className="font-serif text-4xl font-semibold">{t.cases.title}</h1>
         <p className="text-slate-700">{t.cases.intro}</p>
       </header>
       <ol className="grid gap-3 sm:grid-cols-2">

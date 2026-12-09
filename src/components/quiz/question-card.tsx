@@ -34,7 +34,7 @@ export function QuestionCard({ question, chosen, onChoose }: Props) {
         {question.options.map((option, index) => {
           const picked = chosen === index;
           const tone = !answered
-            ? 'border-slate-300 bg-white hover:border-indigo-400 hover:bg-indigo-50'
+            ? 'border-slate-300 bg-white hover:border-indigo-400 hover:bg-indigo-50/60'
             : option.correct
               ? 'border-emerald-500 bg-emerald-50'
               : picked
@@ -44,7 +44,7 @@ export function QuestionCard({ question, chosen, onChoose }: Props) {
             <li key={index}>
               <button
                 type="button"
-                className={`w-full rounded border p-3 text-left focus-visible:outline-2 focus-visible:outline-indigo-600 ${tone}`}
+                className={`w-full rounded-lg border p-3 text-left focus-visible:outline-2 focus-visible:outline-indigo-600 ${tone}`}
                 disabled={answered}
                 aria-pressed={picked}
                 onClick={() => onChoose(index)}

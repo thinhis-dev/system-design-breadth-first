@@ -12,10 +12,15 @@ export function CheckQuiz({ questions }: { questions: Question[] }) {
   return (
     <section
       aria-labelledby="check-title"
-      className="rounded-lg border border-emerald-200 bg-emerald-50 p-4"
+      className="my-10 rounded-xl border border-emerald-200 bg-emerald-50 p-5 font-sans text-base leading-normal"
       data-quiz="check"
+      data-toc={t.quiz.checkTitle}
     >
-      <h2 id="check-title" className="text-lg font-semibold text-emerald-950">
+      <h2
+        id="check-title"
+        tabIndex={-1}
+        className="text-lg font-semibold text-emerald-950 focus:outline-none"
+      >
         {t.quiz.checkTitle}
       </h2>
       <p className="mb-3 text-sm text-slate-700">{t.quiz.queued}</p>

@@ -7,7 +7,10 @@ type Props = { title: string; notice: ReactNode; controls: ReactNode; children: 
 export function DemoFrame({ title, notice, controls, children }: Props) {
   const { t } = useLocale();
   return (
-    <figure className="my-4 rounded-lg border border-indigo-200 bg-indigo-50/40 p-4" data-demo>
+    <figure
+      className="my-8 rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 font-sans text-base leading-normal"
+      data-demo
+    >
       <figcaption className="mb-3 font-semibold text-indigo-950">{title}</figcaption>
       <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">{controls}</div>
       <div className="overflow-x-auto rounded bg-white p-2">{children}</div>

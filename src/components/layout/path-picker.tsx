@@ -5,38 +5,50 @@ type Props = {
   value: PathId;
   onChange: (path: PathId) => void;
   label?: string;
-  showHints?: boolean;
+  /** Large cards with a hint under each path, for the home page. */
+  cards?: boolean;
+  /** Stretch the segmented control to the full width. */
+  wide?: boolean;
 };
 
-/** A segmented control for the three paths. */
-export function PathPicker({ value, onChange, label, showHints = false }: Props) {
+/** A radio group for the three paths: a compact segmented control, or cards. */
+export function PathPicker({ value, onChange, label, cards = false, wide = false }: Props) {
   const { t } = useLocale();
+  const name = label ?? t.path.label;
   return (
-    <fieldset className="flex flex-col gap-1">
-      <legend className="sr-only">{label ?? t.path.label}</legend>
-      <div
-        className="inline-flex overflow-hidden rounded-md border border-slate-300"
-        role="radiogroup"
-        aria-label={label ?? t.path.label}
-      >
-        {PATHS.map((path) => (
+    <div
+      role="radiogroup"
+      aria-label={name}
+      className={
+        cards
+          ? 'grid gap-3 sm:grid-cols-3'
+          : `${wide ? 'flex w-full *:flex-1' : 'inline-flex'} rounded-lg border border-slate-200 bg-slate-100 p-0.5`
+      }
+    >
+      {PATHS.map((path) => {
+        const checked = value === path;
+        return (
           <button
             key={path}
             type="button"
             role="radio"
-            aria-checked={value === path}
+            aria-checked={checked}
             onClick={() => onChange(path)}
-            className={`px-3 py-1 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-600 ${
-              value === path
-                ? 'bg-indigo-600 text-white'
-                : 'bg-white text-slate-700 hover:bg-slate-100'
-            }`}
+            className={
+              cards
+                ? `rounded-xl border-2 p-4 text-left ${checked ? 'border-indigo-600 bg-indigo-50' : 'border-slate-200 bg-white hover:border-slate-300'}`
+                : `rounded-md py-1 font-medium whitespace-nowrap ${wide ? 'px-1 text-[0.8125rem]' : 'px-2 text-sm'} ${checked ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`
+            }
           >
-            {t.path[path]}
+            <span className={cards ? 'block font-semibold text-slate-950' : undefined}>
+              {t.path[path]}
+            </span>
+            {cards && (
+              <span className="mt-1 block text-sm text-slate-600">{t.path.hint[path]}</span>
+            )}
           </button>
-        ))}
-      </div>
-      {showHints && <p className="text-sm text-slate-600">{t.path.hint[value]}</p>}
-    </fieldset>
+        );
+      })}
+    </div>
   );
 }

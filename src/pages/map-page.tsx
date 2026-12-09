@@ -9,7 +9,7 @@ export function MapPage() {
   return (
     <div className="space-y-4">
       <header>
-        <h1 className="text-3xl font-bold">{t.map.title}</h1>
+        <h1 className="font-serif text-4xl font-semibold">{t.map.title}</h1>
         <p className="text-slate-700">{t.map.intro}</p>
       </header>
       <div role="radiogroup" aria-label="Filter" className="flex flex-wrap gap-2">

@@ -22,26 +22,33 @@ export function SectionFrame({
   const { t } = useLocale();
   if (!isShown(view, level, id)) return null;
   const highlighted = view.highlight.has(id);
+  const heading = title ?? t.sections[id];
   return (
     <section
       data-section={id}
       data-level={level}
       data-highlight={highlighted || undefined}
-      className={`prose-section rounded-lg border p-4 sm:p-5 ${
-        highlighted
-          ? 'border-rose-400 bg-rose-50 ring-2 ring-rose-300'
-          : 'border-slate-200 bg-white'
-      }`}
+      data-toc={heading}
+      className={`my-10 first:mt-0 ${highlighted ? '-mx-4 rounded-xl bg-rose-50 px-4 py-4 ring-1 ring-rose-300' : ''}`}
     >
-      <header className="mb-2 flex flex-wrap items-center gap-2">
-        <h2 className="text-lg font-semibold text-slate-900">{title ?? t.sections[id]}</h2>
+      <header className="mb-3 flex flex-wrap items-center gap-2">
+        <h2 tabIndex={-1} className="text-[1.6rem] leading-tight font-semibold focus:outline-none">
+          {heading}
+        </h2>
         {level !== 'breadth' && (
-          <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${LEVEL_BADGE[level]}`}>
+          <span
+            className={`rounded-full px-2 py-0.5 font-sans text-xs font-medium ${LEVEL_BADGE[level]}`}
+          >
             {t.levels[level]}
           </span>
         )}
+        {highlighted && (
+          <span className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-800">
+            {t.topic.rereadBadge}
+          </span>
+        )}
       </header>
-      <div className="space-y-3 leading-relaxed text-slate-800">{children}</div>
+      <div>{children}</div>
     </section>
   );
 }

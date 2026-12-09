@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
+import { PrevNext } from '../components/layout/prev-next.tsx';
 import { TopicTile } from '../components/map/topic-tile.tsx';
 import { stages, topicsOfStage } from '../content/load-content.ts';
 import type { TopicMeta } from '../content/schema.ts';
@@ -22,10 +23,10 @@ export function StagePage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <header className="space-y-2">
-        <p className="text-sm font-semibold text-indigo-700">{stage.short}</p>
-        <h1 className="text-3xl font-bold">{stage.title}</h1>
-        <blockquote className="border-l-4 border-amber-400 bg-amber-50 p-3 text-lg">
+      <header className="space-y-3">
+        <p className="eyebrow text-indigo-700">{stage.short}</p>
+        <h1 className="font-serif text-4xl font-semibold">{stage.title}</h1>
+        <blockquote className="rounded-r-lg border-l-4 border-amber-400 bg-amber-50 px-4 py-3 font-serif text-lg italic">
           <span className="sr-only">{t.stage.symptom}: </span>“{stage.symptom}”
         </blockquote>
       </header>
@@ -39,23 +40,13 @@ export function StagePage() {
           </ol>
         </section>
       ))}
-      <nav
-        aria-label="Stage order"
-        className="flex justify-between border-t border-slate-200 pt-4 text-sm"
-      >
-        {previous ? (
-          <Link to={`/stage/${previous.id}`} className="link">
-            ← {previous.short} {previous.title}
-          </Link>
-        ) : (
-          <span />
-        )}
-        {next && (
-          <Link to={`/stage/${next.id}`} className="link">
-            {next.short} {next.title} →
-          </Link>
-        )}
-      </nav>
+      <PrevNext
+        label="Stage order"
+        previous={
+          previous && { to: `/stage/${previous.id}`, title: `${previous.short} ${previous.title}` }
+        }
+        next={next && { to: `/stage/${next.id}`, title: `${next.short} ${next.title}` }}
+      />
     </div>
   );
 }
