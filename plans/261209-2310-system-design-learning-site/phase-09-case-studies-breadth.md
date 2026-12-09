@@ -46,7 +46,7 @@ Case studies do not go deep. They answer "which blocks, and why", in about ten m
 2. Write the capstone first. It is the overview that the mentor reads first.
 3. Write the 18 case studies in parallel batches, one writer per batch of folders.
 4. Add the "used in these case studies" list to topic pages.
-5. Remove `--allow-pending` from the `check:content` step in `.github/workflows/deploy.yml`, so CI fails on links to topics that do not exist.
+5. Remove `--allow-pending` from the `check:content` step in `.github/workflows/deploy.yml`, so CI fails on links to topics that do not exist. If S9 is still deferred, keep the flag or drop the S9 links first.
 
 ## Verification
 

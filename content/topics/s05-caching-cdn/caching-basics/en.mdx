@@ -1,0 +1,43 @@
+---
+id: caching-basics
+title: Caching fundamentals
+stage: s05-caching-cdn
+order: 1
+tier: core
+summary: Keep copies of hot data in faster storage closer to the reader. The hit ratio decides whether the cache pays off.
+prerequisites: [latency-numbers]
+related: [cache-write-strategies, cache-eviction, cache-invalidation, distributed-cache, http-caching, cdn, replication, denormalization-materialized-views]
+keywords: [cache, cache hit, cache miss, hit ratio, ttl, working set, in-memory cache, redis]
+sources: [primer-cache, aws-caching, hi-caching, aws-bl-caching-challenges-and-strategies]
+---
+
+<Problem level="breadth">
+The product page reads the same product, price, and review summary from the database thousands of times a minute, and the data changes a few times a day. Database CPU sits at 90% at peak, and each read takes 20 to 50 ms because it goes through the query layer and often to disk. Adding read capacity to the database is slow and expensive, and most of that capacity would answer the same questions again and again.
+</Problem>
+
+<Solution level="breadth">
+A cache keeps copies of data that is read often in storage that is faster, or closer to the reader, than the source of truth. A read checks the cache first. A **hit** returns at once, often in under a millisecond from memory; a **miss** goes to the database and usually puts the result in the cache for next time. Caches appear at every layer: the browser, a CDN at the edge, a reverse proxy, the app's own memory, a shared in-memory store such as Redis or Memcached, and the database's own buffer. The payoff depends on the **hit ratio**, the share of reads served from the cache, which is high when a small **working set** of hot keys gets most of the reads. Every cached copy can be stale, so each entry gets a **TTL**, and data that must always be exact, or is rarely read twice, should not be cached at all.
+</Solution>
+
+<Keywords level="breadth">
+- **Cache hit and miss**: the data was in the cache, or it was not and had to come from the source.
+- **Hit ratio**: hits divided by all lookups. At 95%, the database sees only one read in twenty.
+- **Working set**: the part of the data that is read often enough to be worth caching.
+- **TTL (time to live)**: how long an entry may be served before it expires and must be fetched again.
+- **In-memory cache**: a key-value store in RAM, such as Redis or Memcached, shared by all app servers.
+</Keywords>
+
+<Diagram caption="Caches at several layers. Each hit saves the trip to every layer behind it.">{`
+flowchart LR
+  B[Browser cache] --> CDN[CDN edge cache]
+  CDN --> RP[Reverse proxy cache]
+  RP --> APP[App server]
+  APP --> RC[(Redis or Memcached)]
+  APP --> DB[(Database with its own buffer cache)]
+`}</Diagram>
+
+<Demo name="cache" />
+
+<GoDeeper level="breadth" items={["Cache layers", "Hit ratio and working set", "What not to cache", "Choosing TTLs"]} />
+
+<References level="detail" />

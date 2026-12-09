@@ -1,0 +1,57 @@
+- id: cc-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Two requests each open a transaction, read a balance, check it, and write the new balance. Can they still overspend the account?
+  options:
+    - text: Yes. At the common default isolation level, both can read the old balance before either writes.
+      correct: true
+      why: Read Committed does not stop a read-then-write race. You need a lock, a conditional update, or a stricter level.
+    - text: No. Being inside a transaction makes the two requests run one after the other.
+      why: This is the classic mistake. Transactions run concurrently, and isolation is only as strict as the level you use.
+    - text: Only if the database has replicas.
+      why: The race happens on a single database server. Replicas are not needed for it.
+- id: cc-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Which approach is optimistic locking?
+  options:
+    - text: Read a row with its version number, then update it only if the version is still the same, and retry if not.
+      correct: true
+      why: Optimistic locking takes no lock up front. It detects a conflict at write time.
+    - text: Lock the row with SELECT ... FOR UPDATE before changing it.
+      why: That is pessimistic locking. Other writers wait until you commit.
+    - text: Run every transaction at the Read Uncommitted level.
+      why: That is the weakest level. It removes protection instead of adding it.
+- id: cc-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: A ticket service reads seats_left for a show, and if it is above zero, writes seats_left minus one and confirms the sale. One seat is left, and two buyers press Buy in the same millisecond.
+  prompt: What breaks?
+  options:
+    - text: Both buyers read 1, both write 0, and both get a confirmation for the same seat.
+      correct: true
+      why: The check and the write are separate steps, so both requests pass the check before either writes.
+    - text: The database detects the conflict and rejects the second buyer automatically.
+      why: At the default isolation level it does not. Each statement looks fine on its own.
+    - text: The two transactions deadlock and both fail.
+      why: A deadlock needs two locks taken in opposite order. Plain reads here take no row locks.
+- id: cc-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: The fix for the seat race should be small and safe. Which one statement does the check and the write together?
+  options:
+    - text: UPDATE shows SET seats_left = seats_left - 1 WHERE id = 9 AND seats_left > 0, then check that one row changed.
+      correct: true
+      why: The database evaluates the condition and the update as one step on the latest row, so only one buyer can take the last seat.
+    - text: Add a cache in front of seats_left so reads are faster.
+      why: Faster reads make the race window smaller, not gone, and a stale cache can make it worse.
+    - text: Retry the purchase if the payment fails.
+      why: Retrying handles errors. It does nothing to stop two successful purchases of one seat.

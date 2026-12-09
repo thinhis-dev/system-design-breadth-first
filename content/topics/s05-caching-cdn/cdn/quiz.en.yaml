@@ -1,0 +1,58 @@
+- id: cdn-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Users far from your only region see slow page loads, mostly from images and scripts. What helps most?
+  options:
+    - text: A CDN, so those files are served from edge servers near the users.
+      correct: true
+      why: The delay is the long round trip to the origin. An edge nearby removes it for cached files.
+    - text: A bigger origin server.
+      why: The distance stays the same. A faster server does not shorten a 250 ms round trip.
+    - text: A Redis cache next to the app servers.
+      why: That helps database reads in the same region. Far-away users still cross the ocean for every file.
+- id: cdn-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What is the difference between a pull CDN and a push CDN?
+  options:
+    - text: A pull CDN fetches content from the origin on the first request; with a push CDN you upload content ahead of time.
+      correct: true
+      why: Pull is lazy and needs little setup. Push gives you control and suits content that rarely changes.
+    - text: A pull CDN only serves images, and a push CDN only serves video.
+      why: Both can serve any content type.
+    - text: A push CDN sends content to users' browsers before they ask.
+      why: Push refers to you pushing content to the CDN, not to browsers.
+- id: cdn-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A shop puts a pull CDN in front of its site but leaves its default headers, which send Cache-Control no-store on every response, including images.
+  prompt: What happens?
+  options:
+    - text: The edges may not store anything, so every request still goes to the origin, now with an extra hop.
+      correct: true
+      why: A CDN follows the cache headers. Static assets need a max-age, or the CDN cannot cache them.
+    - text: The CDN caches everything anyway for one day.
+      why: Standard behavior respects no-store. Some CDNs can override it, but only if you configure that.
+    - text: Images load faster, but HTML pages do not.
+      why: The images carry no-store too, so they are not cached either.
+- id: cdn-c2
+  kind: check
+  type: scenario
+  level: breadth
+  section: keywords
+  scenario: A new video goes viral right after release. The CDN has 300 edge locations, and all of them miss on it in the same minute.
+  prompt: What protects the origin?
+  options:
+    - text: An origin shield, a middle cache layer that turns the 300 edge misses into a single origin request.
+      correct: true
+      why: The shield collapses misses from many edges, so the origin serves the file about once.
+    - text: A shorter TTL on the video.
+      why: A shorter TTL makes edges ask the origin more often, not less.
+    - text: Nothing is needed, because CDNs never contact the origin.
+      why: Pull CDN edges fetch from the origin on every miss.

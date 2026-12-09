@@ -1,0 +1,45 @@
+---
+id: storage-engines
+title: "Storage engines: B-tree vs LSM-tree"
+stage: s02-database-basics
+order: 9
+tier: advanced
+summary: Update sorted pages in place, or append to a log and merge in the background. The choice trades read speed against write speed.
+prerequisites: [database-indexes]
+related: [database-indexes, acid-transactions, nosql-data-models, time-series-high-ingest, probabilistic-structures, oltp-vs-olap, replication]
+keywords: [storage engine, b-tree, lsm-tree, memtable, sstable, compaction, write-ahead log, tombstone]
+sources: [lsm-tree-paper, bigtable-paper, wiki-log-structured-merge-tree]
+---
+
+<Problem level="breadth">
+A metrics service writes 200,000 small rows a second. On a database whose tables and indexes are B-trees, each insert lands on some page somewhere on disk and rewrites it, so the disk spends its time on small random writes and page splits. Throughput stalls far below what the disk could do with large sequential writes. Meanwhile another service on the same kind of database is almost all point reads and runs fine. One on-disk layout does not suit both workloads.
+</Problem>
+
+<Solution level="breadth">
+The storage engine is the part of a database that decides how data sits on disk. A **B-tree** engine keeps data in sorted, fixed-size pages and updates them in place; a read walks a few pages, and a write changes a page plus a log record. PostgreSQL and MySQL's InnoDB work this way. An **LSM-tree** (log-structured merge-tree) engine never updates in place. A write goes to a log for crash safety and to a sorted table in memory, the **memtable**. When the memtable fills, it is written out in one sequential pass as an immutable sorted file, an **SSTable**. In the background, **compaction** merges files and throws away overwritten and deleted entries. Writes become fast and sequential, but a read may have to check the memtable and several files, and compaction uses disk I/O of its own. Cassandra, RocksDB, HBase, and Bigtable use LSM-trees.
+</Solution>
+
+<Keywords level="breadth">
+- **B-tree**: a balanced tree of sorted pages that the engine updates in place.
+- **LSM-tree**: a layout that buffers writes in memory and writes sorted, immutable files, merged later.
+- **Memtable**: the in-memory sorted buffer that takes new writes in an LSM engine.
+- **SSTable**: a sorted string table, an immutable file of sorted key-value pairs written from a memtable or a merge.
+- **Compaction**: the background merge of SSTables that drops old versions and deleted keys (tombstones).
+</Keywords>
+
+<Diagram caption="LSM write path. Writes are sequential; reads check memory first, then newer files before older ones.">{`
+flowchart LR
+  W[Write] --> LOG[Write-ahead log on disk]
+  W --> MT[Memtable in memory]
+  MT -->|full: flush| S1[New SSTable]
+  S1 --> CP[Compaction merges files]
+  S2[Older SSTables] --> CP
+  CP --> S3[Larger merged SSTable]
+  R[Read] --> MT
+  R -.-> S1
+  R -.-> S3
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Memtables and SSTables", "Compaction", "Write-ahead log", "Row vs column layout"]} />
+
+<References level="detail" />

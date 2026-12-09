@@ -1,0 +1,57 @@
+- id: nosql-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Why do many NoSQL stores spread data across machines more easily than a classic relational database?
+  options:
+    - text: They give up joins and multi-record transactions, so each record can live on one machine and be served alone.
+      correct: true
+      why: Without cross-record operations, the store can split data by key and serve each key from one place.
+    - text: They do not write data to disk.
+      why: Most NoSQL stores are durable and write to disk. Some caches are in memory only, but that is not the reason.
+    - text: Their query language is faster than SQL.
+      why: Speed comes from the data model and the limits on queries, not from the language syntax.
+- id: nosql-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Shopping carts are always read and written as a whole by cart id. Which model fits most simply?
+  options:
+    - text: A key-value store with the cart id as the key.
+      correct: true
+      why: One key, one value, no joins. That is exactly what a key-value store is built for.
+    - text: A graph database.
+      why: Graphs help when you walk relationships. A cart lookup is a single hop by id.
+    - text: A wide-column store designed for time-series scans.
+      why: It would work, but the range-scan strength is not used. A plain key-value store is simpler.
+- id: nosql-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A team builds a bank ledger on a document store with one document per account, because they heard NoSQL scales better. Transfers move money between two accounts, and finance wants ad hoc monthly reports.
+  prompt: What hurts first?
+  options:
+    - text: Each transfer changes two documents, and without a multi-document transaction the app must handle half-done transfers and reports itself.
+      correct: true
+      why: The workload needs atomic multi-record writes and flexible queries, which is where relational databases are strongest.
+    - text: The document store runs out of disk space.
+      why: Ledger data is small. Capacity is not the first problem.
+    - text: Reads are too slow because documents are large.
+      why: One account document is small. The pain is correctness across documents, not read speed.
+- id: nosql-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Which statement about SQL vs NoSQL is the most accurate?
+  options:
+    - text: Pick by access pattern and consistency needs. Relational is a sound default, and many systems use both.
+      correct: true
+      why: Each model wins on a different access pattern. A cache or wide-column store often sits next to a relational source of truth.
+    - text: NoSQL is always faster than SQL.
+      why: A key lookup is fast in both. A NoSQL store is slow at queries its model was not built for.
+    - text: SQL databases cannot scale past one server.
+      why: Relational databases scale with replicas, partitioning, and sharding. It takes more work, but it is common.

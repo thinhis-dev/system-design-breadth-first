@@ -1,0 +1,57 @@
+- id: sva-d1
+  kind: diagnostic
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: Checkout calls the email service synchronously to send a receipt before it returns "order placed". The email provider starts taking 20 seconds per call.
+  prompt: What happens to checkout?
+  options:
+    - text: Checkout becomes slow too, and may time out, because it waits for the email call to finish.
+      correct: true
+      why: A synchronous caller inherits the latency and failures of what it calls. Sending the receipt from a queue removes that link.
+    - text: Nothing, because email is a separate service.
+      why: Separate deployment does not help if the caller waits for it on every request.
+    - text: Orders are placed twice.
+      why: Slowness alone does not duplicate orders. That needs a retry without idempotency.
+- id: sva-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What does "temporal coupling" mean?
+  options:
+    - text: Two services must both be up and responsive at the same moment for a request to succeed.
+      correct: true
+      why: Synchronous calls create it. A queue removes it, because the consumer can catch up later.
+    - text: Two services share the same database schema.
+      why: That is data coupling, a different problem.
+    - text: Two services must run on synchronized clocks.
+      why: The term is about availability at the same time, not clock accuracy.
+- id: sva-c1
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: An API starts a report that takes five minutes. What is a good response to the first request?
+  options:
+    - text: 202 Accepted with a URL where the client can check the job's status.
+      correct: true
+      why: The client gets an answer at once and a way to learn the result later.
+    - text: Keep the connection open for five minutes, then return 200 with the report.
+      why: Proxies and load balancers often cut long requests, and a web worker is tied up the whole time.
+    - text: 200 OK with an empty body.
+      why: The client cannot tell that the work is still running or where to find the result.
+- id: sva-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: When is a plain synchronous call the better choice?
+  options:
+    - text: When the work is fast and the caller needs the result to continue, such as checking a password at login.
+      correct: true
+      why: A queue would only add delay and moving parts to a quick step the user is waiting for.
+    - text: When the work takes several minutes.
+      why: Long work is the classic case for handing off to a background worker.
+    - text: When the called service is often down.
+      why: An unreliable dependency is a reason to decouple it, not to wait on it.

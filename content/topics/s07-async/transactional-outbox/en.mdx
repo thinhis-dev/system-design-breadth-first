@@ -1,0 +1,41 @@
+---
+id: transactional-outbox
+title: Transactional outbox
+stage: s07-async
+order: 13
+tier: advanced
+summary: Save the event in the same database transaction as the data, then publish it afterwards. This avoids lost or phantom messages from writing to two systems.
+prerequisites: [acid-transactions, message-queues]
+related: [change-data-capture, idempotency, delivery-semantics, saga, event-driven-architecture, distributed-transactions-2pc, acid-transactions]
+keywords: [transactional outbox, dual write, outbox table, message relay, polling publisher, log tailing, inbox pattern]
+sources: [msio-transactional-outbox, aws-transactional-outbox]
+---
+
+<Problem level="breadth">
+The order service saves an order to its database, then publishes "order placed" to the broker. One day it crashes right after the commit and before the publish: the order exists, but payment and shipping never hear about it, and the customer waits forever. Swap the two steps and the opposite happens: the event goes out, the commit then fails, and the warehouse ships an order that does not exist. You cannot make a database and a broker commit together, because they do not share a transaction.
+</Problem>
+
+<Solution level="breadth">
+Write the event into the database instead. Next to the business tables, keep an **outbox** table. In the same local transaction that saves the order, insert a row into the outbox with the event to publish. Either both are saved or neither is, so the data and the event can no longer disagree. A separate **message relay** then reads new outbox rows and publishes them to the broker, marking each one as sent. It can poll the table (**polling publisher**), or read the database's change log with change data capture (**log tailing**). If the relay crashes after publishing but before marking a row as sent, it publishes that row again, so delivery is at-least-once and consumers must be idempotent; an **inbox** table on the consumer side, which records the IDs it has handled, is the usual match. The trade-off: an extra table and a relay to run, and events go out a moment after the commit instead of at once.
+</Solution>
+
+<Keywords level="breadth">
+- **Dual write**: writing to two systems (database and broker) as separate steps, which can leave one done and the other not.
+- **Outbox table**: a table in the service's own database that holds events waiting to be published.
+- **Message relay**: the process that reads the outbox and publishes its rows to the broker.
+- **Inbox pattern**: a consumer-side table of handled message IDs, used to skip duplicates.
+</Keywords>
+
+<Diagram caption="One local transaction writes the order and the event. A relay publishes the event afterwards.">{`
+flowchart LR
+  S[Order service] --> TX{One DB transaction}
+  TX --> O[(orders table)]
+  TX --> OB[(outbox table)]
+  OB --> R[Message relay: poll or log tailing]
+  R --> B[(Broker)]
+  B --> C[Consumers, idempotent]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["The dual-write problem", "Polling publisher vs log tailing", "Inbox pattern on the consumer side", "Ordering outbox events"]} />
+
+<References level="detail" />

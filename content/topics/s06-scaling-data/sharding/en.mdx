@@ -1,0 +1,45 @@
+---
+id: sharding
+title: Partitioning and sharding
+stage: s06-scaling-data
+order: 4
+tier: core
+summary: Split the data across several databases by key, so that storage and writes grow by adding machines.
+prerequisites: [replication, data-modeling]
+related: [shard-keys-hot-partitions, consistent-hashing, secondary-indexes-at-scale, unique-id-generation, denormalization-materialized-views, distributed-transactions-2pc, multi-tenancy, horizontal-scaling]
+keywords: [sharding, partitioning, shard key, range partitioning, hash partitioning, federation, rebalancing, scatter-gather]
+sources: [primer-sharding, azure-sharding]
+---
+
+<Problem level="breadth">
+Read replicas fixed your read load, but the leader is still one machine. Every write lands on it, and its disk write rate is the ceiling. The orders table has passed 4 TB and keeps growing, its indexes no longer fit in memory, and a bigger server would be the largest one the cloud sells. Replicas do not help, because each replica stores all the data and applies every write too.
+</Problem>
+
+<Solution level="breadth">
+Sharding (also called partitioning) splits the data into pieces and puts each piece on its own database server, a **shard**. Each row belongs to exactly one shard, chosen by a **shard key** such as the user ID. A routing layer, in the app or in a proxy, computes the shard from the key and sends the query there. Each shard holds a fraction of the data and takes a fraction of the writes, so capacity grows by adding shards. Each shard usually has its own followers for reads and failover. Two common ways to map keys: **range** partitioning gives each shard a range of keys (good for range scans, but new keys can pile onto the last shard), and **hash** partitioning hashes the key first (spreads load evenly, but loses order). The cost: queries that do not include the shard key must ask every shard, joins and transactions across shards get hard, and moving data when you add shards (**rebalancing**) is real work. Splitting by function instead, with users in one database and orders in another, is called **federation**.
+</Solution>
+
+<Keywords level="breadth">
+- **Shard**: one database server that holds one part of the data.
+- **Shard key**: the field that decides which shard a row lives on.
+- **Range vs hash partitioning**: assign keys to shards by key ranges, or by a hash of the key.
+- **Rebalancing**: moving data between shards when you add or remove shards or when one gets too big.
+- **Scatter-gather**: sending a query to all shards and merging the results, needed when the query lacks the shard key.
+</Keywords>
+
+<Diagram caption="The router hashes the shard key. Each shard holds part of the data and has its own replicas.">{`
+flowchart LR
+  App[App server] --> R{Router: hash of user_id}
+  R -- 0 to 3 --> S1[(Shard 1)]
+  R -- 4 to 7 --> S2[(Shard 2)]
+  R -- 8 to 11 --> S3[(Shard 3)]
+  S1 --> S1r[(Replica)]
+  S2 --> S2r[(Replica)]
+  S3 --> S3r[(Replica)]
+`}</Diagram>
+
+<Demo name="consistent-hashing" />
+
+<GoDeeper level="breadth" items={["Range vs hash partitioning", "Federation (split by function)", "Rebalancing", "Cross-shard queries and joins", "Directory-based sharding"]} />
+
+<References level="detail" />

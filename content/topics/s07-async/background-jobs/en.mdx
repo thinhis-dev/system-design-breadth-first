@@ -1,0 +1,43 @@
+---
+id: background-jobs
+title: Background workers and async job tracking
+stage: s07-async
+order: 5
+tier: core
+summary: Move slow work off the request path into workers that read from a queue, and give clients a job ID to check the result.
+prerequisites: [message-queues]
+related: [message-queues, sync-vs-async, workflow-orchestration, idempotency, delivery-semantics, backpressure, serverless, timeouts-retries-backoff]
+keywords: [background job, task queue, worker, job status, polling, scheduled job, poison message, celery, sidekiq]
+sources: [primer-task-queues, hi-long-running-tasks, azure-async-request-reply]
+---
+
+<Problem level="breadth">
+The "export my data" button builds a large PDF inside the web request. It takes 45 seconds, so the load balancer times out at 30, the user clicks again, and now two exports run at once. Each export holds a web worker the whole time, so a handful of users clicking at once leaves no workers for normal page views. When a deploy restarts the web servers, every export in progress is lost without a trace.
+</Problem>
+
+<Solution level="breadth">
+Split the work into two parts. The web request only checks the input, creates a **job record** with status "queued", puts a message with the job ID on a **task queue**, and returns the job ID straight away. Separate **worker** processes take jobs from the queue, do the slow work, and update the job record to "running", then "done" (with a link to the result) or "failed". The client polls a status endpoint with the job ID, or is notified by a push message, email, or webhook. Web servers stay fast because no request does slow work, and workers scale on their own based on queue length. A job that crashes a worker is retried, so jobs must be safe to run twice; a job that fails every time is a **poison message** and goes to a dead-letter queue. Libraries such as Celery, Sidekiq, and BullMQ package this pattern, and many also support **delayed** and **scheduled** jobs. The cost: more moving parts, and the user waits for a result instead of getting it in the response.
+</Solution>
+
+<Keywords level="breadth">
+- **Task queue**: a queue whose messages describe jobs to run, read by a pool of workers.
+- **Worker**: a process, separate from the web servers, that takes jobs from the queue and runs them.
+- **Job status record**: a row that tracks a job's state (queued, running, done, failed) and where its result is.
+- **Poison message**: a job that fails every time it runs and would block or crash workers if retried forever.
+</Keywords>
+
+<Diagram caption="The web tier records the job and returns at once. Workers do the slow part and update the status.">{`
+flowchart LR
+  C[Client] -- POST /exports --> API[Web server]
+  API --> DB[(Job table: queued)]
+  API --> Q[(Task queue)]
+  API -- job id --> C
+  Q --> W[Worker]
+  W -- running, then done --> DB
+  W --> S[(Object storage: export file)]
+  C -- GET /exports/id --> API
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Task queues", "Job status records and polling", "Delayed and scheduled jobs", "Poison messages"]} />
+
+<References level="detail" />

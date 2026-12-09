@@ -1,0 +1,58 @@
+- id: rlag-d1
+  kind: diagnostic
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: An app writes to a leader and reads from three asynchronous followers. A user changes their display name and the page reloads with the old name.
+  prompt: What is the most likely cause?
+  options:
+    - text: The reload read from a follower that had not yet applied the change.
+      correct: true
+      why: That is replication lag. The write is safe on the leader; the follower is just behind.
+    - text: The write was lost.
+      why: The leader confirmed the write. A refresh that hits an up-to-date copy will show it.
+    - text: The browser cached the old page.
+      why: Possible in general, but here the new name comes and goes between refreshes, which points at different followers.
+- id: rlag-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What does "eventually consistent" promise?
+  options:
+    - text: If no new writes arrive, all copies end up with the same value. Until then, reads may return old data.
+      correct: true
+      why: It promises convergence, not a time limit and not fresh reads.
+    - text: Every read returns the latest write after at most one second.
+      why: Eventual consistency gives no fixed time bound.
+    - text: Writes may be lost, but reads are always fresh.
+      why: It is about reads that may be stale. Confirmed writes are not dropped by design.
+- id: rlag-c1
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Which change gives a user read-your-writes without sending all reads to the leader?
+  options:
+    - text: For a short time after a user writes, send that user's reads to the leader.
+      correct: true
+      why: Only the user who just wrote pays the leader cost, and only for a short window.
+    - text: Add more followers.
+      why: More followers add read capacity. They do not reduce lag, and the leader has more copies to feed.
+    - text: Put a cache in front of the followers.
+      why: A cache can make reads even more stale. It does not know about the user's last write.
+- id: rlag-c2
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A load balancer sends each read to a random follower. One follower is 5 seconds behind, the others are 50 ms behind. A user refreshes a comment thread several times.
+  prompt: What does the user see?
+  options:
+    - text: A new comment appears, disappears, and appears again, because reads jump between fresh and stale followers.
+      correct: true
+      why: Reads move back in time. Monotonic reads, for example pinning each user to one follower, prevents this.
+    - text: Always the newest comments, because most followers are fresh.
+      why: Each read is random, so some reads land on the slow follower.
+    - text: An error, because followers that lag reject reads.
+      why: Followers answer with whatever data they have. They do not know they are stale.

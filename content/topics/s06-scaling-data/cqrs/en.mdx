@@ -1,0 +1,42 @@
+---
+id: cqrs
+title: CQRS
+stage: s06-scaling-data
+order: 7
+tier: advanced
+summary: Use one model for writes and one or more separate models for reads, each shaped for its own job.
+prerequisites: [denormalization-materialized-views]
+related: [denormalization-materialized-views, event-sourcing, change-data-capture, event-driven-architecture, full-text-search, replication-lag-read-your-writes]
+keywords: [cqrs, command, query, write model, read model, projection, eventual consistency]
+sources: [fowler-cqrs, azure-cqrs]
+---
+
+<Problem level="breadth">
+Your orders table serves two masters. Checkout needs strict rules: stock checks, prices, and one transaction per order. The dashboards and the search page need wide, flattened rows, filters on ten fields, and full-text search. Every index you add for the dashboards slows down checkout writes, and every rule you add for checkout makes the read queries harder to write. One data model cannot be shaped well for both jobs at once.
+</Problem>
+
+<Solution level="breadth">
+CQRS (Command Query Responsibility Segregation) splits the two jobs. **Commands** change state ("place order") and go to a **write model** that enforces the business rules and stores normalized data. **Queries** only read, and go to one or more **read models**: tables, documents, or search indexes shaped exactly for the screens that use them. Each change in the write model is published, and a process updates the read models, called **projections**, from those changes. Each side can now use its own schema, store, and scaling. The price is real complexity: two models to create and run, a pipeline between them, and read models that lag the write model, so a user may not see their own change at once. Martin Fowler warns that for most systems CQRS adds risky complexity; use it for the parts where reads and writes truly differ.
+</Solution>
+
+<Keywords level="breadth">
+- **Command**: a request that changes state and expresses intent, such as "book room", not "set status = 2".
+- **Query**: a request that only reads data and never changes it.
+- **Write model**: the data model that checks the rules and is the source of truth.
+- **Read model (projection)**: a copy of the data, made from changes in the write model and shaped for one kind of query.
+</Keywords>
+
+<Diagram caption="Commands go to the write model. Changes flow to read models, which answer queries.">{`
+flowchart LR
+  UI[Client] -- command --> CMD[Write model]
+  CMD --> WDB[(Write store)]
+  WDB -- change events --> P[Projector]
+  P --> RDB[(Read store: dashboard table)]
+  P --> SI[(Search index)]
+  UI -- query --> RDB
+  UI -- search --> SI
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Read-model projections", "Eventual consistency of views", "Rebuilding projections", "When CQRS is overkill"]} />
+
+<References level="detail" />

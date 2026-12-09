@@ -1,0 +1,57 @@
+- id: shd-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: The leader database is at its limit on writes, and reads are fine. Which change adds write capacity?
+  options:
+    - text: Shard the data, so each server takes the writes for only part of the keys.
+      correct: true
+      why: Sharding splits the writes. Each shard leader handles only its own keys.
+    - text: Add more read replicas.
+      why: Every replica applies every write as well. Replicas add read capacity only.
+    - text: Add a cache in front of the database.
+      why: A cache absorbs repeated reads. Writes still all go to the one leader.
+- id: shd-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Why would you hash the shard key instead of giving each shard a range of keys?
+  options:
+    - text: Hashing spreads keys evenly, so sequential keys such as new IDs or timestamps do not all land on one shard.
+      correct: true
+      why: Ranges keep order, but the newest keys pile onto the last range. Hashing breaks up that pile.
+    - text: Hashing makes range queries faster.
+      why: The reverse. Hashing scatters neighbouring keys, so a range query must ask every shard.
+    - text: Hashing makes it free to add shards later.
+      why: Plain hash-mod-N moves most keys when N changes. Consistent hashing reduces the move, but never to zero.
+- id: shd-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: Orders are sharded by user_id over 16 shards. A new admin page lists "all orders from the last hour, newest first" and runs every few seconds.
+  prompt: What happens to this query?
+  options:
+    - text: It must ask all 16 shards and merge the results, so it is slow and adds load to every shard.
+      correct: true
+      why: The query has no user_id, so the router cannot pick one shard. This is scatter-gather.
+    - text: It reads one shard, because recent orders are on the newest shard.
+      why: With hash sharding by user, recent orders are spread over all shards.
+    - text: The database rejects it, because sharded tables cannot be queried without the key.
+      why: Most setups allow it. It just fans out to every shard.
+- id: shd-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: You shard with "shard = hash(key) mod N" and grow from 4 to 5 shards. What is the problem?
+  options:
+    - text: Most keys now map to a different shard, so most of the data has to move.
+      correct: true
+      why: Changing N changes almost every key's remainder. Consistent hashing or a directory limits the move.
+    - text: Only the new shard gets new writes.
+      why: Hashing spreads new writes over all five shards.
+    - text: Nothing. Existing keys stay where they are.
+      why: Their computed shard changes with N, so reads look in the wrong place until data moves.

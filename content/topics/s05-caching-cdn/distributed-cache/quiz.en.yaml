@@ -1,0 +1,57 @@
+- id: dc-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Why move from one big cache server to a cache cluster?
+  options:
+    - text: One server caps memory and throughput, and when it fails the whole cache is gone at once.
+      correct: true
+      why: Sharding grows capacity with nodes, and replicas keep the cache warm through a failure.
+    - text: Because a cluster makes each lookup faster.
+      why: A single lookup is about as fast either way. The gain is capacity and resilience.
+    - text: Because single servers cannot use TTLs.
+      why: TTLs work on any cache server.
+- id: dc-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: How does Redis Cluster decide which node holds a key?
+  options:
+    - text: It hashes the key into one of 16,384 hash slots, and each slot is assigned to one primary node.
+      correct: true
+      why: Slots are the unit of ownership. Rebalancing moves slots, not individual keys.
+    - text: It stores every key on every node.
+      why: That is full replication. A cluster shards keys so each node holds a share.
+    - text: The first node with free memory takes the key.
+      why: Placement must be deterministic so every client finds the key again.
+- id: dc-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A team runs four Memcached servers with client-side sharding and no replication. One server's machine dies at peak.
+  prompt: What happens?
+  options:
+    - text: About a quarter of the keys are lost, those reads miss and hit the database until they are cached again elsewhere.
+      correct: true
+      why: Memcached has no built-in replicas, so a node's keys vanish with it. Consistent hashing keeps the other three quarters in place.
+    - text: Nothing, because a replica takes over.
+      why: This setup has no replicas. That is a Redis Cluster feature, not a Memcached default.
+    - text: The whole cache is lost, because the servers share state.
+      why: Memcached servers are independent. Only the failed server's keys are lost.
+- id: dc-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: A command needs to update two keys at once in a Redis Cluster. When does that work simply?
+  options:
+    - text: When both keys hash to the same slot, for example by sharing a hash tag in their names.
+      correct: true
+      why: Multi-key operations need the keys on one node. Hash tags force related keys into one slot.
+    - text: Always, because the cluster coordinates across nodes.
+      why: The cluster does not run multi-key commands across slots on different nodes.
+    - text: Never; clusters do not allow multi-key commands.
+      why: They allow them when all keys share a slot.

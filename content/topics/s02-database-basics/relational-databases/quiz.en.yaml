@@ -1,0 +1,57 @@
+- id: rdb-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: An app saves orders to a JSON file on its server. Which problem does moving to a relational database fix first?
+  options:
+    - text: Writes survive crashes, concurrent saves do not overwrite each other, and the data can be queried without reading everything.
+      correct: true
+      why: A database handles durability, concurrent access, and queries, which a plain file leaves to your own code.
+    - text: The app gets faster at rendering pages.
+      why: Rendering is app work. A database protects and finds data; it does not speed up templates.
+    - text: The app no longer needs a server.
+      why: The database is another server process. It adds a component; it does not remove one.
+- id: rdb-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What does it mean that SQL is declarative?
+  options:
+    - text: You describe the rows you want, and the database decides how to find them.
+      correct: true
+      why: The query planner picks the access path, such as a full scan or an index, for you.
+    - text: You must write out each step of the lookup, like a loop in application code.
+      why: That is the imperative style. SQL leaves the steps to the planner.
+    - text: Every query must declare its tables before the database starts.
+      why: Tables are created ahead of time, but that is not what "declarative" refers to.
+- id: rdb-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: keywords
+  scenario: The orders table stores customer_id as a plain integer with no foreign key. An admin script deletes a few old customers to clean up.
+  prompt: What breaks?
+  options:
+    - text: Their orders still point at customer ids that no longer exist, so pages that join orders to customers lose or crash on those rows.
+      correct: true
+      why: Without a foreign key the database does not protect the link. A foreign key would block the delete or cascade it on purpose.
+    - text: The database refuses the delete automatically.
+      why: It only does that when a foreign key constraint exists. Here there is none.
+    - text: Nothing, because the orders keep a copy of the customer's data.
+      why: The orders store only the id. The name and email lived in the deleted rows.
+- id: rdb-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: You need a list of orders with each customer's name, and names live only in the customers table. What is the normal relational answer?
+  options:
+    - text: Join orders to customers on customer_id in one query.
+      correct: true
+      why: Joins combine tables at query time, so the name is stored once and still shown next to each order.
+    - text: Copy the customer's name into every order row.
+      why: That works for reads but creates many copies to keep in sync. Do it only when a measured hot path needs it.
+    - text: Load all customers into app memory and match them in a loop.
+      why: That reads far more data than needed and moves the database's job into slower app code.

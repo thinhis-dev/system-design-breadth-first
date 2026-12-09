@@ -1,0 +1,45 @@
+---
+id: replication-lag-read-your-writes
+title: Replication lag and read-your-writes
+stage: s06-scaling-data
+order: 3
+tier: core
+summary: Asynchronous followers run a little behind the leader. Session guarantees such as read-your-writes stop users from seeing their own changes vanish.
+prerequisites: [replication]
+related: [consistency-models, cap-pacelc, cache-invalidation, multi-leader-leaderless, stateless-services, multi-region]
+keywords: [replication lag, read-your-writes, monotonic reads, session consistency, eventual consistency, stale read]
+sources: [jepsen-read-your-writes, vogels-eventually-consistent]
+---
+
+<Problem level="breadth">
+You added read replicas, and the database load dropped. Then the support tickets start. A user edits their profile, presses Save, and the page reloads with the old bio. They press refresh and the new bio is back. Refresh again, and it is gone. Nothing is lost: the write reached the leader, but the page read from a follower that had not received it yet, and each refresh hit a different follower.
+</Problem>
+
+<Solution level="breadth">
+With asynchronous replication, each follower applies the leader's changes a little later. That delay is **replication lag**. It is usually well under a second, but it grows under heavy write load or when a follower is slow. All followers reach the same state in the end (**eventual consistency**), but a read can return old data in the meantime. You cannot remove lag without making writes wait, so you add guarantees for the cases users notice. **Read-your-writes** says that after you write something, your own reads see it. Common ways to get it: read from the leader for a short time after the user writes, read from the leader for data the user owns (their own profile), or remember the log position of the user's last write and only read from a follower that has caught up to it. **Monotonic reads** says your reads never go back in time, which you get by sending one user to the same follower each time.
+</Solution>
+
+<Keywords level="breadth">
+- **Replication lag**: how far a follower is behind the leader, in time or in log position.
+- **Eventual consistency**: if writes stop, all copies end up with the same data. Until then, reads may be stale.
+- **Read-your-writes**: a user always sees their own earlier writes. Other users may still see old data for a while.
+- **Monotonic reads**: once a user has seen a value, later reads never show an older one.
+</Keywords>
+
+<Diagram caption="The write lands on the leader. The next read hits a follower that has not caught up.">{`
+sequenceDiagram
+  participant U as User
+  participant L as Leader
+  participant F as Follower
+  U->>L: save new bio
+  L-->>U: saved
+  U->>F: load profile
+  F-->>U: old bio, change not applied yet
+  L-->>F: replicate new bio, a moment later
+`}</Diagram>
+
+<Demo name="replication-lag" />
+
+<GoDeeper level="breadth" items={["Read-your-writes", "Monotonic reads", "Reading from the leader after a write", "Tracking log positions per session"]} />
+
+<References level="detail" />

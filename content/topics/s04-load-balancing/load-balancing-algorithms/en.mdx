@@ -1,0 +1,42 @@
+---
+id: load-balancing-algorithms
+title: Load-balancing algorithms
+stage: s04-load-balancing
+order: 2
+tier: core
+summary: Round robin, weighted, least connections, and hash-based choice. How a load balancer picks a server, and the trade-off between even spread and affinity.
+prerequisites: [load-balancer]
+related: [load-balancer, consistent-hashing, stateless-services, failover-redundancy, latency-throughput, distributed-cache]
+keywords: [round robin, weighted round robin, least connections, least response time, ip hash, affinity]
+sources: [nginx-lb-docs, algomaster-load-balancing-algorithms-explained-with-code]
+---
+
+<Problem level="breadth">
+You put a load balancer in front of four app servers, and it hands out requests in turn. Yet one server runs at 95% CPU while the others idle at 30%. That server is a bigger machine than the rest, so it should take more, but it gets the same share; worse, some requests are 5-second report exports, and the turn-taking keeps sending new work to the server that is stuck on them. Another team needs each user's requests to land on the same server, because it keeps a warm local cache per user.
+</Problem>
+
+<Solution level="breadth">
+The algorithm is the rule a load balancer uses to choose a server for each new request or connection. **Round robin** goes through the list in order; it is simple and fair when servers and requests are alike. **Weighted round robin** gives bigger servers a proportionally bigger share. **Least connections** sends each request to the server with the fewest requests in flight, so servers stuck on slow work get less new work; least response time goes one step further and also weighs measured latency. **Hash-based** methods hash something stable, such as the client IP or a user id, so the same client keeps reaching the same server (affinity), which helps local caches at the cost of a less even spread. No choice is best everywhere: even spread and affinity pull in opposite directions.
+</Solution>
+
+<Keywords level="breadth">
+- **Round robin**: send each new request to the next server in the list, in turn.
+- **Weighted round robin**: like round robin, but a server with weight 3 gets three times the requests of a server with weight 1.
+- **Least connections**: send each new request to the server with the fewest active requests.
+- **IP hash**: choose the server from a hash of the client's address, so a client keeps landing on the same server.
+- **Affinity**: the property that related requests keep reaching the same server.
+</Keywords>
+
+<Diagram caption="Same three servers, different rules. Least connections steers new work away from the busy server.">{`
+flowchart LR
+  R[New request] --> A{Algorithm}
+  A -->|round robin: next in turn| S1[Server 1: 2 active]
+  A -->|least connections: fewest active| S2[Server 2: 0 active]
+  A -->|hash of user id: same server each time| S3[Server 3: 9 active]
+`}</Diagram>
+
+<Demo name="load-balancer" />
+
+<GoDeeper level="breadth" items={["Least outstanding requests", "Power of two random choices", "Hash-based affinity", "Slow start for new instances"]} />
+
+<References level="detail" />

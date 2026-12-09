@@ -1,0 +1,42 @@
+---
+id: message-queues
+title: Message queues
+stage: s07-async
+order: 2
+tier: core
+summary: A durable buffer between producers and a pool of workers. Each message is handed to one worker, and it stays in the queue until a worker confirms it is done.
+prerequisites: [sync-vs-async]
+related: [sync-vs-async, pub-sub, event-streaming-log, background-jobs, delivery-semantics, idempotency, backpressure, message-ordering]
+keywords: [message queue, producer, consumer, competing consumers, acknowledgement, visibility timeout, dead-letter queue, rabbitmq, sqs]
+sources: [primer-message-queues, azure-competing-consumers, rabbitmq-tutorials]
+---
+
+<Problem level="breadth">
+You decided to resize uploaded photos in the background instead of inside the upload request. Now the web servers need somewhere to put that work. If they call a worker directly, a crashed worker loses the job and a slow one blocks the caller. If they write jobs into a database table, every worker polls the table and fights over the same rows. And at 9 p.m. uploads jump to ten times the usual rate, faster than the workers can go.
+</Problem>
+
+<Solution level="breadth">
+A **message queue** (RabbitMQ, Amazon SQS, and others) sits between **producers**, which send messages, and **consumers**, which process them. The queue stores each message durably until a consumer takes it. Several consumers can read from the same queue, and each message goes to only one of them, so you add workers to go faster; this is called **competing consumers**. A consumer **acknowledges** a message when it has finished. If it crashes first, the queue offers the message again (SQS after a visibility timeout, RabbitMQ when the worker's connection drops), and another worker gets it, so work is not lost. That same rule means a message can be processed twice, so consumers must be safe to repeat. A message that keeps failing is moved to a **dead-letter queue** after a few tries, so it stops blocking the rest. Because the queue holds the backlog, a traffic spike makes the queue longer instead of knocking the workers over.
+</Solution>
+
+<Keywords level="breadth">
+- **Producer and consumer**: the service that sends messages, and the service that receives and processes them.
+- **Competing consumers**: many workers read one queue, and each message is processed by only one of them.
+- **Acknowledgement (ack)**: the consumer's signal that a message is done and can be deleted.
+- **Visibility timeout**: how long a taken message stays hidden from other consumers before it is offered again if not acked.
+- **Dead-letter queue (DLQ)**: a side queue for messages that failed too many times, kept for inspection.
+</Keywords>
+
+<Diagram caption="Producers add messages. Each message goes to one worker. Messages that keep failing move to a dead-letter queue.">{`
+flowchart LR
+  P1[Web server] --> Q[(Queue)]
+  P2[Web server] --> Q
+  Q --> W1[Worker 1]
+  Q --> W2[Worker 2]
+  Q --> W3[Worker 3]
+  Q -. failed too often .-> DLQ[(Dead-letter queue)]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Competing consumers", "Acknowledgements and visibility timeouts", "Dead-letter queues", "Priority queues"]} />
+
+<References level="detail" />

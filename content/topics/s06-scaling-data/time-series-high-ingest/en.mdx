@@ -1,0 +1,39 @@
+---
+id: time-series-high-ingest
+title: Time-series and high-ingest storage
+stage: s06-scaling-data
+order: 12
+tier: advanced
+summary: Store huge streams of time-stamped points with time partitions, batched writes, rollups, and retention rules.
+prerequisites: [storage-engines, sharding]
+related: [storage-engines, sharding, shard-keys-hot-partitions, oltp-vs-olap, stream-processing, event-streaming-log]
+keywords: [time series, time partitioning, batched writes, downsampling, rollup, retention, ttl, compression]
+sources: [pg-ddl-partitioning, gorilla-paper]
+---
+
+<Problem level="breadth">
+Every one of your 50,000 servers sends 100 metrics every 10 seconds. That is 500,000 inserts per second, every second, forever. A normal table with a row per point and a few indexes falls behind within hours. Each night a job runs `DELETE FROM metrics WHERE ts < now() - interval '30 days'`, which takes hours, bloats the table, and slows the inserts even more. Meanwhile the dashboards only ever ask for the last hour, or for averages over months.
+</Problem>
+
+<Solution level="breadth">
+Time-series data has a shape you can exploit: it is written once, almost always in time order, rarely updated, and queried by time range, with recent data read far more than old data. So you store it differently. **Partition by time**: one table or chunk per day or hour, so writes go to the newest chunk, queries skip chunks outside the range, and expiring old data is a cheap "drop the whole chunk" instead of a slow delete. **Batch the writes**: collect points and insert thousands at a time. **Compress**: neighbouring points are similar, so storing only differences shrinks data a lot. Facebook's Gorilla used this to cut storage about 10 times and keep the last 26 hours in memory. **Downsample**: keep raw points for days, one-minute averages for weeks, and hourly rollups for years. Purpose-built stores (TimescaleDB, InfluxDB, Prometheus) do all of this for you. The trade-off: you give up cheap updates and arbitrary queries in exchange for ingest speed and small storage.
+</Solution>
+
+<Keywords level="breadth">
+- **Time partitioning**: splitting data into chunks by time range, such as one per day.
+- **Retention (TTL)**: how long data is kept before it is dropped.
+- **Downsampling (rollup)**: replacing many raw points with fewer summary points, such as one average per minute.
+- **Batched writes**: grouping many points into one insert to cut the cost per point.
+</Keywords>
+
+<Diagram caption="New points go to the newest chunk. Old chunks are rolled up, then dropped whole.">{`
+flowchart LR
+  P[Metric points, batched] --> N[(Chunk: today)]
+  N -. after 7 days .-> R[(1-minute rollups)]
+  R -. after 90 days .-> H[(Hourly rollups)]
+  O[(Chunk: 31 days ago)] -. drop whole chunk .-> X[Deleted]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Time-based partitioning", "Batched inserts", "Downsampling and rollups", "Retention and TTL"]} />
+
+<References level="detail" />

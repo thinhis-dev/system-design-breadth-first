@@ -1,0 +1,45 @@
+---
+id: multi-tenancy
+title: Multi-tenant isolation
+stage: s03-app-tier
+order: 5
+tier: advanced
+summary: Serve many customers on shared infrastructure without leaking one customer's data to another or letting one of them starve the rest.
+prerequisites: [monolith-vs-microservices, data-modeling]
+related: [data-modeling, monolith-vs-microservices, sharding, shard-keys-hot-partitions, rate-limiting, authn-authz, load-shedding-degradation, circuit-breaker-bulkhead]
+keywords: [multi-tenancy, tenant, silo model, pool model, bridge model, row-level security, noisy neighbor, shuffle sharding]
+sources: [aws-saas-silo-pool-bridge, pg-ddl-rowsecurity, aws-bl-workload-isolation-using-shuffle-sharding]
+---
+
+<Problem level="breadth">
+Your B2B product serves 2,000 companies from one app and one database, and every table has a `tenant_id` column. One missing `WHERE tenant_id = ?` in a new report shows customer A the invoices of customer B. The next week, one large customer runs a bulk import that eats the database's CPU, and every other customer's pages slow to a crawl. Giving each customer their own servers would fix both problems, but would cost far more and make 2,000 copies to deploy.
+</Problem>
+
+<Solution level="breadth">
+A **tenant** is one customer organization, and multi-tenancy means many tenants share the same system. You choose how much they share. In the **silo** model each tenant gets dedicated resources, such as its own database: strong isolation, higher cost. In the **pool** model all tenants share the same resources and are told apart by a tenant id: cheap and simple to run, but isolation depends on every query and every limit being right. The **bridge** model mixes the two, for example shared app servers with a database per tenant, or silos only for the largest customers. For data isolation in a pool, enforce the tenant filter in one place, for example with database **row-level security**, which applies a policy to every query. For performance isolation, give each tenant quotas and rate limits, and limit the blast radius by spreading tenants over separate groups of servers, as in shuffle sharding.
+</Solution>
+
+<Keywords level="breadth">
+- **Tenant**: one customer organization with its own users and data inside a shared product.
+- **Silo, pool, and bridge**: dedicated resources per tenant, fully shared resources, or a mix of the two.
+- **Row-level security**: a database feature that applies a policy to every query, so a session sees only its tenant's rows.
+- **Noisy neighbor**: a tenant whose heavy load hurts the performance of others on the same resources.
+- **Shuffle sharding**: giving each tenant a small, nearly unique set of servers, so a problem tenant affects few others.
+</Keywords>
+
+<Diagram caption="Silo gives each tenant its own stack. Pool shares everything and relies on tenant ids and limits.">{`
+flowchart LR
+  subgraph SILO[Silo model]
+    TA[Tenant A] --> AA[App A] --> DA[(DB A)]
+    TB[Tenant B] --> AB[App B] --> DB_B[(DB B)]
+  end
+  subgraph POOL[Pool model]
+    TC[Tenant C] --> AP[Shared app]
+    TD[Tenant D] --> AP
+    AP -->|every query filtered by tenant_id| DP[(Shared DB)]
+  end
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Silo vs pool vs bridge models", "Row-level security", "Per-tenant quotas", "Shuffle sharding", "Cell-based architecture"]} />
+
+<References level="detail" />

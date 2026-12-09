@@ -1,0 +1,58 @@
+- id: gql-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Which client problem does GraphQL mainly solve?
+  options:
+    - text: Getting too many fields from some endpoints and needing many calls to collect the rest.
+      correct: true
+      why: One query names exactly the fields needed, across related objects, in one round trip.
+    - text: Slow databases.
+      why: GraphQL does not make the database faster, and naive resolvers can make it slower.
+    - text: Missing authentication.
+      why: GraphQL has no built-in authentication. You add it as with any API.
+- id: gql-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What is a resolver in GraphQL?
+  options:
+    - text: A server function that produces the value of one field in the schema.
+      correct: true
+      why: The server runs resolvers for each requested field and puts the results together.
+    - text: A client library that caches responses.
+      why: That is a GraphQL client. Resolvers run on the server.
+    - text: A DNS server for GraphQL endpoints.
+      why: The name is shared, the meaning is not.
+- id: gql-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A query asks for 100 orders and the product of each. The orders resolver makes one database query. The product resolver makes one database query per order.
+  prompt: What happens under load?
+  options:
+    - text: Each request makes 101 database queries, and the database becomes the bottleneck. Batching with DataLoader cuts it to 2.
+      correct: true
+      why: That is the N+1 problem. Batching collects the 100 product IDs and fetches them in one query.
+    - text: The query fails because GraphQL cannot fetch nested objects.
+      why: Nesting is GraphQL's strength. The issue is how resolvers fetch.
+    - text: Nothing, because GraphQL caches the products automatically.
+      why: The server does not cache resolver results unless you add caching.
+- id: gql-c2
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A public GraphQL API has no limits on query depth or size. Someone sends a query that asks for friends of friends of friends, ten levels deep, with every field.
+  prompt: What breaks?
+  options:
+    - text: One request makes the server do a huge amount of work, and enough of them can take the API down.
+      correct: true
+      why: Clients control the query shape, so the server needs depth, complexity, and rate limits.
+    - text: The schema rejects nested queries automatically.
+      why: The schema allows any nesting its types allow. Limits must be added.
+    - text: The CDN absorbs the load.
+      why: Unique POST queries usually bypass HTTP caches.

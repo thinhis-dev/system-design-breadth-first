@@ -1,0 +1,57 @@
+- id: evs-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: In an event-sourced system, what is the source of truth?
+  options:
+    - text: The ordered list of events. Current state is derived by replaying them.
+      correct: true
+      why: State is a cache of the events. You can always recompute it.
+    - text: A table with the current state, plus an optional log.
+      why: That is a normal CRUD design with an audit log on the side.
+    - text: The latest snapshot.
+      why: Snapshots are a speed-up. They are derived from events and can be thrown away.
+- id: evs-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Which need points most strongly towards event sourcing?
+  options:
+    - text: You must explain every change to an account and reconstruct its state at any past moment.
+      correct: true
+      why: A full, trustworthy history is what event sourcing gives by design.
+    - text: You need the fastest possible reads of the current state.
+      why: Event sourcing adds work to reads. You need projections to make them fast.
+    - text: You want the simplest possible data model.
+      why: Event sourcing is more complex than storing current state.
+- id: evs-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A team fixes a bug in how discounts are applied and replays all order events to rebuild the read models. The event handlers also send a confirmation email for each "order placed" event.
+  prompt: What goes wrong?
+  options:
+    - text: Every customer receives old confirmation emails again, because replay runs the side effects too.
+      correct: true
+      why: Replay must rebuild state only. External side effects need to be switched off or deduplicated during replay.
+    - text: The events are changed by the fix.
+      why: Events are immutable. Only the derived state changes.
+    - text: Replay is impossible after a bug fix.
+      why: Replay after a fix is one of the main benefits.
+- id: evs-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Loading an account means replaying 200,000 events and takes seconds. What is the usual fix?
+  options:
+    - text: Save snapshots every so many events, and replay only the events after the latest snapshot.
+      correct: true
+      why: Snapshots bound the replay cost while keeping the events as the truth.
+    - text: Delete old events.
+      why: Deleting events destroys the history that event sourcing exists to keep.
+    - text: Update old events in place to hold the running balance.
+      why: Events are append-only. Changing them breaks the audit trail.

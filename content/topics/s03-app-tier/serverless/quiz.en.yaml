@@ -1,0 +1,57 @@
+- id: sls-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Which workload fits serverless functions best?
+  options:
+    - text: Spiky, event-driven work that is idle most of the day, such as resizing uploaded images.
+      correct: true
+      why: The platform scales from zero for bursts, and you pay nothing while it is idle.
+    - text: A latency-critical API with steady, heavy traffic all day.
+      why: Steady load is often cheaper on always-on servers, and cold starts hurt strict latency targets.
+    - text: A process that must keep a large in-memory state for hours.
+      why: Functions have time limits and lose their memory between environments.
+- id: sls-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What is a cold start?
+  options:
+    - text: The extra delay when the platform must create a new environment and load the code before running the function.
+      correct: true
+      why: Warm environments skip this step. New ones, during scale-up or after idle time, pay it.
+    - text: Starting a function on a server in a cold climate region.
+      why: The term is about initialization delay, not geography.
+    - text: A function that fails on its first run.
+      why: A cold start is slower, not failed.
+- id: sls-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A webhook burst starts 3,000 copies of a function within a minute. Each copy opens its own connection to a PostgreSQL database that allows 500 connections.
+  prompt: What breaks first?
+  options:
+    - text: The database runs out of connections, so most function calls fail with connection errors.
+      correct: true
+      why: Functions scale far faster than a database can accept connections. Put a pooler or a queue in between, or cap function concurrency.
+    - text: The platform refuses to start more than 10 copies.
+      why: Platforms allow far more by default. The weaker link here is the database.
+    - text: Nothing, because serverless functions do not need database connections.
+      why: A function that talks to PostgreSQL needs a connection like any other client.
+- id: sls-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What do you give up when you move from your own servers to serverless functions?
+  options:
+    - text: Control over the runtime, plus cold-start latency, execution limits, and some vendor lock-in.
+      correct: true
+      why: The platform runs the servers for you, on its terms.
+    - text: The ability to scale beyond one machine.
+      why: Scaling out is what serverless platforms do for you.
+    - text: The ability to respond to HTTP requests.
+      why: HTTP is one of the most common triggers.

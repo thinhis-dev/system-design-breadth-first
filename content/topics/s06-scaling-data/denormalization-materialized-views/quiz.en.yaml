@@ -1,0 +1,57 @@
+- id: dnorm-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What does denormalization trade?
+  options:
+    - text: Faster, simpler reads for extra work on every write and the risk of copies being out of date.
+      correct: true
+      why: The join or count is done once, at write time, and every copy must be kept in step.
+    - text: Less storage for slower reads.
+      why: Denormalization stores more data, not less.
+    - text: Stronger consistency for lower availability.
+      why: Copies make consistency weaker, because they can briefly disagree.
+- id: dnorm-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: How does a materialized view differ from a normal database view?
+  options:
+    - text: It stores the query result and is refreshed later, while a normal view runs its query on every read.
+      correct: true
+      why: Storing the result is what makes reads cheap, and also what makes them possibly stale.
+    - text: It is always up to date with every write.
+      why: It is only as fresh as its last refresh.
+    - text: It can only read from one table.
+      why: Materialized views often join or aggregate several tables. That is their main use.
+- id: dnorm-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A post row stores a like_count column. The app adds 1 to it in a separate request after inserting the like row. During a deploy, the second request fails for a few minutes while likes keep being inserted.
+  prompt: What do users see afterwards?
+  options:
+    - text: Like counts that are lower than the real number of likes, and they stay wrong until something recounts them.
+      correct: true
+      why: The copy missed updates. Denormalized data needs the update in the same transaction, or a repair job.
+    - text: Correct counts, because the database recounts the likes on read.
+      why: The whole point of the column is to stop counting on read.
+    - text: An error on every post page.
+      why: The column still holds a number. It is just wrong, which is harder to notice.
+- id: dnorm-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: In which case is denormalization a poor fit?
+  options:
+    - text: The data changes many times per second and every read must show the exact latest value.
+      correct: true
+      why: Each change must update every copy, and readers cannot tolerate lag. Here the join may be the better choice.
+    - text: Reads outnumber writes 100 to 1.
+      why: That is the classic case for denormalization.
+    - text: The data is sharded and joins would cross shards.
+      why: Denormalization is a common answer to cross-shard joins.

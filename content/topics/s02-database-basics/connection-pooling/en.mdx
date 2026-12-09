@@ -1,0 +1,41 @@
+---
+id: connection-pooling
+title: Connection pooling
+stage: s02-database-basics
+order: 8
+tier: core
+summary: Reuse a small set of open database connections instead of opening one per request, and keep the total within what the database can handle.
+prerequisites: [relational-databases]
+related: [horizontal-scaling, stateless-services, serverless, query-optimization-n-plus-one, backpressure, load-shedding-degradation, timeouts-retries-backoff]
+keywords: [connection pool, pool size, pgbouncer, max connections, transaction pooling, connection storm]
+sources: [pgbouncer, hikaricp-pool-sizing, pg-connect-estab]
+---
+
+<Problem level="breadth">
+Every request opens a new database connection, which costs a TCP handshake, often a TLS handshake, and a login before the first query runs. That is slow, but the real trouble comes when you scale out. Twenty app instances, each allowed 100 connections, can open 2,000 at once. The database has a hard connection limit, and in PostgreSQL every connection is its own server process with its own memory. New requests start failing with "too many connections", while most of the open ones sit idle.
+</Problem>
+
+<Solution level="breadth">
+A connection pool keeps a set of connections open and lends one to each request for the length of its query or transaction, then takes it back. Requests skip the handshake, and the database sees a fixed, small number of connections. The pool can live inside each app process (HikariCP for Java, built into most ORMs) or run as a separate **pooler** in front of the database (PgBouncer) that many app instances share. Keep pools small: a database does the most work with a few active connections per CPU core, and more connections only wait on each other. When the pool is busy, requests queue for a moment in the app instead of piling onto the database.
+</Solution>
+
+<Keywords level="breadth">
+- **Connection pool**: a set of open connections that requests borrow and return.
+- **Pool size**: the most connections the pool may open. Bigger is often slower.
+- **Max connections**: the database's hard limit on open connections, shared by every client.
+- **External pooler**: a proxy such as PgBouncer that sits between many app instances and the database and shares a few real connections.
+- **Transaction pooling**: a pooler mode that hands a connection to a client only for one transaction. It allows many more clients but breaks features tied to a session.
+</Keywords>
+
+<Diagram caption="Many app instances share a pooler, which keeps only a few real connections to the database.">{`
+flowchart LR
+  A1[App instance 1] --> P[Pooler: PgBouncer]
+  A2[App instance 2] --> P
+  A3[App instance 3] --> P
+  A4[App instance N] --> P
+  P -->|20 real connections| DB[(PostgreSQL)]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Pool sizing", "External poolers and their modes", "Connection storms during scale-out", "Serverless connection limits"]} />
+
+<References level="detail" />

@@ -1,0 +1,40 @@
+---
+id: full-text-search
+title: Full-text search and inverted indexes
+stage: s06-scaling-data
+order: 10
+tier: core
+summary: Map each word to the documents that contain it, so text search is fast and ranked. Usually a separate search cluster fed from the main database.
+prerequisites: [database-indexes]
+related: [database-indexes, change-data-capture, cqrs, secondary-indexes-at-scale, denormalization-materialized-views]
+keywords: [full-text search, inverted index, tokenization, stemming, relevance ranking, bm25, elasticsearch, search index]
+sources: [wiki-inverted-index, pg-textsearch]
+---
+
+<Problem level="breadth">
+The product search box runs `WHERE description LIKE '%running shoes%'`. With a million products, each search reads every row, because a normal B-tree index cannot help with a pattern that starts with a wildcard. It also misses "run" and "shoe", finds "shoes" inside unrelated words, and returns matches in random order, so the best product sits on page nine. Search is slow, and the results are poor.
+</Problem>
+
+<Solution level="breadth">
+A search engine keeps an **inverted index**: for each word, the list of documents that contain it (a book's index at the back works the same way). Before indexing, each text is split into words (**tokenization**), lower-cased, and reduced to a base form (**stemming**: "running" becomes "run"). A query goes through the same steps, then looks up each word's list and combines the lists, which is fast no matter how many documents there are. The engine then **ranks** the matches by relevance, with a scoring formula such as BM25 that favours rare words and documents where the words appear often. Small apps can use the database's own text search, such as PostgreSQL's `tsvector` with a GIN index. At larger scale, teams run a separate search cluster such as Elasticsearch or OpenSearch and keep it fed from the main database. The trade-off: the search index is a second copy of the data, so it lags the database and must be kept in sync.
+</Solution>
+
+<Keywords level="breadth">
+- **Inverted index**: a map from each word to the documents (and often positions) where it appears.
+- **Tokenization**: splitting text into words or other units that can be indexed.
+- **Stemming**: reducing words to a common base so "runs", "running", and "run" match each other.
+- **Relevance ranking (BM25)**: scoring matches so the most useful documents come first.
+</Keywords>
+
+<Diagram caption="Writes go to the database and flow to the search index. Searches read the index.">{`
+flowchart LR
+  App[App] -- writes --> DB[(Primary database)]
+  DB -- change stream --> IX[Indexer: tokenize and stem]
+  IX --> SE[(Search cluster: inverted index)]
+  App -- search query --> SE
+  SE -- ranked IDs --> App
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Tokenization and analyzers", "Relevance scoring (TF-IDF, BM25)", "Syncing the DB to the search index", "Prefix tries for typeahead"]} />
+
+<References level="detail" />

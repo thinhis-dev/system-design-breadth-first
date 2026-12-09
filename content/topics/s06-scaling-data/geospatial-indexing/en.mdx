@@ -1,0 +1,39 @@
+---
+id: geospatial-indexing
+title: Geospatial indexing
+stage: s06-scaling-data
+order: 11
+tier: advanced
+summary: Answer "what is near me?" fast by cutting the map into cells that a normal index can store and look up.
+prerequisites: [database-indexes]
+related: [database-indexes, sharding, shard-keys-hot-partitions, full-text-search]
+keywords: [geospatial index, geohash, quadtree, s2, h3, r-tree, proximity search]
+sources: [wiki-geohash, s2geometry, h3geo]
+---
+
+<Problem level="breadth">
+A food app must show restaurants within 2 km of the user. The table has `lat` and `lng` columns with an index on each. The query `lat BETWEEN ... AND lng BETWEEN ...` uses one index to find a thin band of rows that stretches across the whole planet, then checks every one of them for the second condition. With millions of places and thousands of searches per second, it is far too slow. A one-dimensional index does not understand two-dimensional closeness.
+</Problem>
+
+<Solution level="breadth">
+Geospatial indexes turn 2-D space into keys that a normal index can handle. The map is cut into a grid of **cells**, and each cell gets an ID. Cells are **hierarchical**: a big cell splits into smaller cells, and a small cell's ID can be traced back to its parent's. A place is stored with the ID of the cell it is in. A "near me" query finds the user's cell and its neighbours at a suitable size, fetches the places in those cells with a fast lookup, and then checks the exact distance only for that small set. Common schemes: **geohash** (a short text string; a longer shared prefix means a smaller shared cell), **quadtrees** (split a square into four, again and again, where places are dense), Google's **S2** (square cells on a sphere), and Uber's **H3** (hexagons, whose neighbours are all the same distance away). Spatial databases such as PostGIS use **R-trees**, which group nearby shapes into boxes. The trade-off: cell size. Too big, and you check too many places; too small, and you must search many cells.
+</Solution>
+
+<Keywords level="breadth">
+- **Geohash**: encodes a location as a short string. Nearby places usually share a prefix, but places on opposite sides of a cell edge may not.
+- **Quadtree**: a tree that splits a region into four quarters, and splits again only where there are many points.
+- **S2 and H3**: global cell systems from Google (squares on a sphere) and Uber (hexagons), each with many levels of cell size.
+- **R-tree**: an index that groups nearby shapes into nested bounding boxes, used by spatial SQL databases.
+</Keywords>
+
+<Diagram caption="Find the user's cell and its neighbours, fetch the places in them, then check exact distances.">{`
+flowchart LR
+  U[User location] --> C[Compute cell ID at chosen size]
+  C --> N[Add the 8 neighbouring cells]
+  N --> L[Index lookup: places in these cells]
+  L --> F[Filter by exact distance and sort]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Geohash", "Quadtree", "S2 and H3 cells", "R-trees and spatial SQL"]} />
+
+<References level="detail" />

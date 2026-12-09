@@ -1,0 +1,42 @@
+---
+id: stream-processing
+title: Stream processing
+stage: s07-async
+order: 11
+tier: advanced
+summary: Compute continuously over endless event streams, using windows, event time, and durable state, so results arrive in seconds instead of the next morning.
+prerequisites: [event-streaming-log, batch-processing]
+related: [batch-processing, event-streaming-log, time-and-ordering, delivery-semantics, change-data-capture, time-series-high-ingest, probabilistic-structures]
+keywords: [stream processing, unbounded data, window, event time, processing time, watermark, stateful operator, checkpoint, flink, kafka streams]
+sources: [flink-docs, kafka-streams-concepts]
+---
+
+<Problem level="breadth">
+Fraud checks run in the nightly batch job, so a stolen card is found eight hours after the thief has spent the money. The ops dashboard shows yesterday's error rate. You could run the batch job every five minutes, but each run re-reads hours of data, and the events never stop: there is no "end of the input" to wait for. And events arrive late and out of order. A phone that was offline in a tunnel sends its 9:58 clicks at 10:07. Which five-minute bucket do they belong to?
+</Problem>
+
+<Solution level="breadth">
+A **stream processor** such as Apache Flink or Kafka Streams runs all the time. It reads events from a log as they arrive, updates its results, and emits new output within seconds. Because the input never ends, aggregates are computed over **windows**: fixed **tumbling** windows (every 5 minutes), overlapping **sliding** windows, or **session** windows that close after a gap in activity. Each event has two times: **event time**, when it happened on the device, and **processing time**, when the processor sees it. Grouping by event time gives correct results even for late events, but the processor needs a rule for when a window is complete. A **watermark** is that rule: a marker meaning "events older than time T have probably all arrived". Running totals and counts are **state**, which the processor keeps locally and saves in periodic **checkpoints**, so after a crash it restores the state and replays the log from the matching position. The trade-off: more moving parts than a batch job, and a choice between waiting longer for late events and emitting results sooner.
+</Solution>
+
+<Keywords level="breadth">
+- **Unbounded stream**: an input that never ends, such as clicks or payments, as opposed to a fixed batch.
+- **Window**: a slice of time over which results are computed, such as "per user per 5 minutes".
+- **Event time vs processing time**: when the event happened, versus when the system processed it.
+- **Watermark**: the processor's estimate that all events up to a given event time have arrived, so a window can close.
+- **Checkpoint**: a saved copy of the processor's state and input positions, used to recover after a crash.
+</Keywords>
+
+<Diagram caption="Events flow through a stateful operator that groups them into windows by event time.">{`
+flowchart LR
+  L[(Event log)] --> K[Group by card ID]
+  K --> W[5-minute windows by event time]
+  W --> S[(Local state: counts per card)]
+  S -. checkpoint .-> CP[(Durable storage)]
+  W --> A[Alert: too many charges]
+  W --> D[(Dashboard store)]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Tumbling, sliding and session windows", "Event time vs processing time and watermarks", "Stateful operators and checkpoints", "Lambda vs kappa architecture"]} />
+
+<References level="detail" />

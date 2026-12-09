@@ -1,0 +1,57 @@
+- id: hs-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Which benefit does horizontal scaling give that vertical scaling cannot?
+  options:
+    - text: Capacity keeps growing by adding machines, and one machine failing no longer takes the service down.
+      correct: true
+      why: Scaling out has no single-machine ceiling and removes the lone server as a single point of failure.
+    - text: No code or architecture changes are ever needed.
+      why: That is the strength of vertical scaling. Scaling out needs stateless servers and a load balancer.
+    - text: Each request gets faster.
+      why: More machines add capacity. A single request runs at about the same speed on any one of them.
+- id: hs-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: When is scaling up (a bigger machine) a sensible choice?
+  options:
+    - text: As a quick first step when one server is CPU or memory bound and a bigger instance is still affordable.
+      correct: true
+      why: It buys time without redesign. Many systems run well for years on one larger database server.
+    - text: When you need the service to survive a machine failure.
+      why: A bigger single machine is still a single point of failure.
+    - text: When you expect traffic to grow without limit.
+      why: Every machine has a ceiling, and the largest sizes cost far more per unit of capacity.
+- id: hs-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A team adds two more app servers behind a load balancer. The app still keeps each user's login session in the memory of whichever server handled the login.
+  prompt: What do users notice first?
+  options:
+    - text: They are logged out at random, because later requests land on servers that do not hold their session.
+      correct: true
+      why: Scaling out needs interchangeable servers. Sessions must move to a shared store or a signed token.
+    - text: Pages get slower, because three servers share one CPU.
+      why: Each server has its own CPU. The visible problem is lost sessions.
+    - text: Nothing, because the load balancer copies sessions between servers.
+      why: A load balancer forwards requests. It does not replicate app memory.
+- id: hs-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: The app tier now scales out well, but every new copy opens more connections to the one database. What has really happened?
+  options:
+    - text: The bottleneck has moved to the shared database, which must now handle more connections and queries.
+      correct: true
+      why: Scaling one tier shifts load to the tiers behind it. Pools, caches, and replicas help next.
+    - text: Horizontal scaling has failed and should be undone.
+      why: The app tier did scale. The next limit is simply further back.
+    - text: The load balancer is now the bottleneck.
+      why: Possible later, but more database connections point at the database first.

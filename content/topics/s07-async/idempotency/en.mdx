@@ -1,0 +1,44 @@
+---
+id: idempotency
+title: Idempotency and idempotency keys
+stage: s07-async
+order: 6
+tier: core
+summary: Make a repeated request or message have the same effect as the first one, so that retries are safe, even for payments.
+prerequisites: [http-https, acid-transactions]
+related: [delivery-semantics, timeouts-retries-backoff, webhooks, transactional-outbox, message-queues, background-jobs, rest-api-basics, saga]
+keywords: [idempotency, idempotency key, retry, duplicate request, dedup table, upsert, idempotent consumer]
+sources: [stripe-idempotency, aws-bl-making-retries-safe-with-idempotent-apis]
+---
+
+<Problem level="breadth">
+A phone app sends "charge 50 dollars" to your payment API. The server charges the card, but the response is lost when the phone switches from Wi-Fi to mobile data. From the app's point of view, the request simply timed out. Did the charge happen? The app cannot tell. If it gives up, the order may be paid but never shipped. If it retries, the customer may pay twice. Every network call has this gap, and queues make it worse, because they redeliver messages on purpose.
+</Problem>
+
+<Solution level="breadth">
+An operation is **idempotent** if doing it twice has the same effect as doing it once. Some operations are idempotent by nature: "set the address to X" (an HTTP `PUT`) or "delete order 7" can be repeated safely. "Charge 50 dollars" or "add 1 to the counter" cannot. For those, use an **idempotency key**. The client creates a unique ID for each operation (not for each attempt) and sends it with every retry, for example in an `Idempotency-Key` header. The server stores the key with the result of the first attempt, ideally in the same database transaction as the work itself. When a request arrives with a key it has seen, it does not do the work again; it returns the stored result. Now the client has one simple rule for any error: retry with the same key. The same idea makes message consumers safe: record each processed message ID, and skip the ones already done. Stripe and AWS both build retries around this. The cost is a store of keys, kept for a limited time, and care to handle a retry that arrives while the first attempt is still running.
+</Solution>
+
+<Keywords level="breadth">
+- **Idempotent operation**: one that can be applied many times with the same effect as applying it once.
+- **Idempotency key**: a unique ID the client sends with an operation, reused on every retry of that operation.
+- **Dedup table**: a table of keys or message IDs already processed, with their results.
+- **Idempotent consumer**: a message handler that detects and skips messages it has already processed.
+</Keywords>
+
+<Diagram caption="The retry carries the same key, so the server returns the first result instead of charging again.">{`
+sequenceDiagram
+  participant App as Phone app
+  participant API as Payment API
+  participant DB as Database
+  App->>API: charge 50, key k-81
+  API->>DB: store k-81 and charge, one transaction
+  API--xApp: response lost
+  App->>API: retry: charge 50, key k-81
+  API->>DB: k-81 seen before
+  API-->>App: original result, charged once
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Client-supplied idempotency keys", "Dedup tables", "Naturally idempotent writes (PUT, upsert)", "Idempotent consumers"]} />
+
+<References level="detail" />

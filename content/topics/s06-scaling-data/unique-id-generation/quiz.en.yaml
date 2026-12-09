@@ -1,0 +1,57 @@
+- id: uid-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Why does a per-database AUTO_INCREMENT counter stop working after you shard?
+  options:
+    - text: Each shard counts on its own, so two shards can hand out the same ID.
+      correct: true
+      why: A counter is unique only inside one database. Shards need a scheme that is unique across all of them.
+    - text: Sharded databases do not support integer keys.
+      why: They do. The problem is uniqueness across shards, not the type.
+    - text: The counter becomes too slow on each shard.
+      why: A local counter is fast. The issue is duplicates.
+- id: uid-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What is the main downside of random UUIDv4 primary keys in a B-tree index?
+  options:
+    - text: New keys land at random places in the index, so inserts touch many pages and slow down as the table grows.
+      correct: true
+      why: Random keys have poor index locality. Time-ordered IDs append near the end of the index instead.
+    - text: Two machines often create the same UUID.
+      why: With 122 random bits, collisions are practically impossible.
+    - text: They need a central server to create them.
+      why: The point of UUIDs is that any machine can create one alone.
+- id: uid-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: Two app servers create Snowflake-style IDs. By mistake, both were deployed with machine ID 7. They both create IDs in the same millisecond.
+  prompt: What happens?
+  options:
+    - text: They can create the exact same ID, because time, machine ID, and sequence can all match.
+      correct: true
+      why: Snowflake uniqueness depends on unique machine IDs. Assigning them is part of the setup.
+    - text: Nothing, because the sequence number keeps them apart.
+      why: Each server keeps its own sequence, so both can start at 0 in the same millisecond.
+    - text: The IDs are unique but no longer sorted by time.
+      why: Sorting still works. Uniqueness is what breaks.
+- id: uid-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: You want IDs that need no coordination at all and still sort roughly by creation time. Which fits best?
+  options:
+    - text: UUIDv7.
+      correct: true
+      why: It starts with a millisecond timestamp and fills the rest with random bits, so no machine IDs are needed.
+    - text: UUIDv4.
+      why: Coordination-free, but fully random, so it does not sort by time.
+    - text: A single central counter.
+      why: It sorts perfectly, but every insert depends on one server.

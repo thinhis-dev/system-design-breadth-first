@@ -1,0 +1,57 @@
+- id: ch-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Keys are placed with hash(key) % N. What happens when N goes from 3 to 4?
+  options:
+    - text: Most keys map to a different server, so most of the data or cache must move.
+      correct: true
+      why: Changing the divisor changes the result for about three keys in four, not only for the keys the new server should take.
+    - text: Only a quarter of the keys move, to the new server.
+      why: That is what consistent hashing achieves. Plain modulo moves far more.
+    - text: Nothing moves until the servers are restarted.
+      why: The mapping changes as soon as the code uses the new N.
+- id: ch-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: On a hash ring, which server stores a key?
+  options:
+    - text: The first server found walking clockwise from the key's hash.
+      correct: true
+      why: Each server owns the arc of the ring that ends at its own position.
+    - text: The server whose hash is numerically closest in either direction.
+      why: Ownership is by direction, not by nearest distance, so lookups are always the same walk.
+    - text: A random server, chosen again on each lookup.
+      why: Placement is deterministic, so every client finds the same server for the same key.
+- id: ch-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: A cache cluster of 10 servers uses hash(key) % 10. One server fails, and the client library switches to % 9 at once. The database behind the cache was sized for a 95% hit ratio.
+  prompt: What breaks first?
+  options:
+    - text: Nearly every key now maps to a new server, the hit ratio collapses, and the database is overwhelmed by misses.
+      correct: true
+      why: Modulo remapping turns one lost server into a near-total cache flush. Consistent hashing would move only that server's keys.
+    - text: Only the failed server's keys miss, so the database sees about 10% more load.
+      why: That is the consistent hashing outcome. With modulo, most keys move.
+    - text: The remaining servers run out of memory.
+      why: They start empty for the remapped keys and fill slowly. Memory is not the first problem.
+- id: ch-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Why place each server at many points on the ring (virtual nodes)?
+  options:
+    - text: To spread load evenly, and so a leaving server's keys spread across many servers instead of one neighbor.
+      correct: true
+      why: With one point each, arcs vary a lot in size and a failure doubles one neighbor's load.
+    - text: To store each key several times for durability.
+      why: Replication is a separate choice. Virtual nodes are about how the key space is divided.
+    - text: To make lookups faster.
+      why: Lookups get slightly more work, not less. The gain is balance.

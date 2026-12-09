@@ -1,0 +1,43 @@
+---
+id: stateless-services
+title: Stateless services and session state
+stage: s03-app-tier
+order: 2
+tier: core
+summary: Keep user and session state out of the app servers, in a shared store or a signed token, so any instance can handle any request.
+prerequisites: [horizontal-scaling]
+related: [horizontal-scaling, load-balancer, distributed-cache, object-storage, authn-authz, serverless, monolith-vs-microservices]
+keywords: [stateless, session, sticky session, session store, token, twelve-factor]
+sources: [twelve-factor-processes, primer-horizontal-scaling, algomaster-vertical-vs-horizontal-scaling]
+---
+
+<Problem level="breadth">
+You now run three copies of the app behind a load balancer. Users complain that they get logged out, and that their cart empties when they refresh. The app keeps sessions and carts in the memory of the server that created them, and the next request often lands on a different server. Turning on sticky sessions hides the bug, but load becomes uneven, and when one server restarts during a deploy, every user pinned to it loses their session at once.
+</Problem>
+
+<Solution level="breadth">
+A stateless service keeps nothing between requests that a later request depends on. Each request carries or fetches what it needs, so any copy can serve it, copies can be added or removed at any time, and a crash loses no user data. The state still exists, it just moves out of the app process: sessions go to a shared, fast store such as Redis or to the database, or into a **signed token** (a cookie or a JWT) that the client sends with every request; uploaded files go to object storage. Local memory and disk are fine as a short-lived cache inside one request, never as the only copy. **Sticky sessions** pin each client to one server; they are a stopgap that makes balancing uneven and failures visible to users.
+</Solution>
+
+<Keywords level="breadth">
+- **Stateless service**: a server that keeps no per-user data between requests, so any instance can answer.
+- **Session**: data tied to one user's visit, such as login status or a cart.
+- **Sticky session**: a load balancer rule that sends every request from one client to the same server.
+- **Shared session store**: a database or cache, such as Redis, that every app instance reads sessions from.
+- **Signed token**: session data the client holds, protected by a signature so the server can trust it without a lookup.
+</Keywords>
+
+<Diagram caption="Any instance can serve the request, because the session lives in a shared store.">{`
+flowchart LR
+  U[User] --> LB[Load balancer]
+  LB --> A1[App 1]
+  LB --> A2[App 2]
+  LB --> A3[App 3]
+  A1 --> SS[(Session store)]
+  A2 --> SS
+  A3 --> SS
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Sticky sessions and their cost", "Shared session store", "Token-based sessions", "Twelve-factor processes"]} />
+
+<References level="detail" />

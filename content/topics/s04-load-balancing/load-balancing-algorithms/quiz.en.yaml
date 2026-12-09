@@ -1,0 +1,57 @@
+- id: lba-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Requests vary from 10 ms lookups to 5-second exports. Which algorithm spreads load best?
+  options:
+    - text: Least connections, because servers busy with slow requests get fewer new ones.
+      correct: true
+      why: It reacts to the work actually in flight, not only to the count of requests sent.
+    - text: Round robin, because it gives every server the same number of requests.
+      why: The same count is not the same work. A server holding several exports falls behind.
+    - text: IP hash, because it keeps each client on one server.
+      why: Hashing gives affinity, not balance. A heavy client still lands on one server.
+- id: lba-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: One of your servers has twice the CPU of the others. Which option uses it properly?
+  options:
+    - text: Weighted round robin with a weight of 2 for the bigger server.
+      correct: true
+      why: Weights give a server a share of requests in proportion to its capacity.
+    - text: Plain round robin.
+      why: It gives every server the same share, so the big server is underused.
+    - text: IP hash.
+      why: Hashing ignores capacity. The big server gets whichever clients hash to it.
+- id: lba-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A balancer uses IP hash so each client sticks to one server. Most traffic comes from one large company, whose thousands of users all reach you through a single office IP address.
+  prompt: What breaks first?
+  options:
+    - text: All of that company's traffic hashes to one server, which overloads while the others stay idle.
+      correct: true
+      why: A hash spreads load only as well as its keys vary. One shared IP means one server.
+    - text: The users lose their sessions on every request.
+      why: IP hash keeps them on the same server, so sessions stay. The problem is uneven load.
+    - text: The load balancer runs out of memory computing hashes.
+      why: Hashing an address is cheap. The overload is on the app server.
+- id: lba-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Why do hash-based algorithms trade away some evenness?
+  options:
+    - text: They must send the same key to the same server, even when that server is busier than others.
+      correct: true
+      why: Affinity fixes the destination by key, so the balancer cannot steer around a busy server.
+    - text: Hash functions are random, so they never spread keys evenly.
+      why: Good hash functions spread many distinct keys well. The problem is fixed placement and skewed keys.
+    - text: They ignore failed health checks.
+      why: Balancers still remove unhealthy servers; the keys on them move elsewhere.

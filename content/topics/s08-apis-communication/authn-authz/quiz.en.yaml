@@ -1,0 +1,57 @@
+- id: auth-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: A logged-in user requests another customer's invoice and the server returns it. Which part failed?
+  options:
+    - text: Authorization. The server knew who the user was but did not check whether they may see that invoice.
+      correct: true
+      why: Authentication worked. The missing step is the per-resource permission check.
+    - text: Authentication.
+      why: The user was correctly identified. The problem is what they were allowed to access.
+    - text: Encryption.
+      why: HTTPS can be perfect and the server can still hand data to the wrong user.
+- id: auth-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: A calendar app wants to read a user's Google calendar. What is the right mechanism?
+  options:
+    - text: OAuth 2.0, so the user grants the app limited access without giving it their password.
+      correct: true
+      why: OAuth issues a scoped, revocable token. The password never leaves the user and Google.
+    - text: The user types their Google password into the calendar app.
+      why: Then the app has full access to the account and the password can leak.
+    - text: A shared API key for all users.
+      why: An API key identifies the app, not the user, and cannot express one user's consent.
+- id: auth-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: An API issues JWT access tokens that are valid for 30 days and are checked only by signature and expiry. An employee's laptop is stolen, and their account is disabled the same hour.
+  prompt: What is the risk?
+  options:
+    - text: The stolen token keeps working until it expires, up to 30 days, because services do not look it up anywhere.
+      correct: true
+      why: Stateless tokens are hard to revoke. Use short lifetimes with refresh tokens, or a revocation check.
+    - text: None, because disabling the account invalidates all tokens at once.
+      why: Only if services check the account or a revocation list. Signature checks alone do not.
+    - text: The token stops working because the laptop is offline.
+      why: The thief can use the token from any machine.
+- id: auth-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: The API gateway already checks that each request has a valid token. Should the invoice service check permissions again?
+  options:
+    - text: Yes. The gateway proves who the caller is, but only the invoice service knows whether this user may see this invoice.
+      correct: true
+      why: Resource-level authorization belongs with the resource. Gateways handle coarse checks.
+    - text: No. A valid token means the caller may do anything.
+      why: A valid token proves identity, not permission for every resource.
+    - text: No, because internal services are always trusted.
+      why: Internal calls still act for a user, and that user's rights must be checked.

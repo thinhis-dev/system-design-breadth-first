@@ -1,0 +1,57 @@
+- id: stl-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What makes an app server stateless?
+  options:
+    - text: It keeps no per-user data between requests, so any instance can handle any request.
+      correct: true
+      why: State lives in shared stores or in the request itself, so instances are interchangeable.
+    - text: It does not use a database.
+      why: Stateless servers usually rely on a database. The state lives there instead of in the server.
+    - text: It never keeps anything in memory, even during a request.
+      why: Memory is fine within one request. The rule is about data that a later request depends on.
+- id: stl-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What do sticky sessions do?
+  options:
+    - text: They route all of a client's requests to the same server, so in-memory sessions keep working.
+      correct: true
+      why: Stickiness hides server-side state instead of removing it.
+    - text: They copy each session to every server.
+      why: That would be session replication, a different and heavier approach.
+    - text: They make sessions survive a server crash.
+      why: The opposite. When the pinned server dies, its sessions die with it.
+- id: stl-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: An app keeps sessions in server memory and uses sticky sessions on the load balancer. A rolling deploy restarts the servers one at a time during the day.
+  prompt: What do users see?
+  options:
+    - text: Each restart logs out every user pinned to that server.
+      correct: true
+      why: Sticky sessions tie users to one process. A restart loses its memory, so a shared store or token is safer.
+    - text: Nothing, because the load balancer moves sessions to another server first.
+      why: The load balancer moves future requests, not the memory where the sessions lived.
+    - text: Only slower pages during the deploy.
+      why: The lost sessions are visible as logouts, not just slowness.
+- id: stl-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Which change makes the app stateless while keeping users logged in?
+  options:
+    - text: Store sessions in a shared store such as Redis, or in a signed token the client sends with each request.
+      correct: true
+      why: Both remove the dependency on one server's memory, so any instance can check the session.
+    - text: Raise the session timeout so sessions last longer.
+      why: Sessions still live in one server's memory and still vanish on restart.
+    - text: Run fewer, bigger servers.
+      why: That reduces how often it happens, but each server is still a single place where sessions are lost.

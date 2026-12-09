@@ -1,0 +1,57 @@
+- id: zdm-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Why is renaming a column and deploying the new code in one step risky?
+  options:
+    - text: During a rolling deploy, old instances still use the old column name and start failing.
+      correct: true
+      why: Old and new code run side by side for a while, so the schema must suit both at every moment.
+    - text: Databases do not allow columns to be renamed.
+      why: They do. The problem is the code that still expects the old name.
+    - text: Renames always lose the data in the column.
+      why: A rename keeps the data. The risk is in the code, not the data.
+- id: zdm-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What is a backfill?
+  options:
+    - text: Copying existing rows into the new structure, in small batches, while the app keeps running.
+      correct: true
+      why: Dual writes cover new changes. The backfill covers data written before they started.
+    - text: Undoing a migration that failed.
+      why: That is a rollback.
+    - text: Filling a new column with NULL.
+      why: Adding a nullable column leaves it empty. The backfill is what fills it with real values.
+- id: zdm-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: To backfill first_name and last_name, an engineer runs one UPDATE over all 200 million rows on the primary at noon. Two read replicas serve most of the reads.
+  prompt: What breaks first?
+  options:
+    - text: The huge statement loads the primary and floods replication, so replicas fall far behind and serve stale reads.
+      correct: true
+      why: One giant write holds locks for a long time and produces a flood of changes. Small, throttled batches keep the primary and replicas healthy.
+    - text: Nothing, because UPDATE statements never lock rows.
+      why: Updates lock the rows they change until the transaction ends. Over 200 million rows, that is a long time.
+    - text: The new columns are dropped automatically.
+      why: Nothing drops columns on its own. The damage is load and lag.
+- id: zdm-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: When is it safe to drop the old column?
+  options:
+    - text: After every running version of the code has stopped reading and writing it.
+      correct: true
+      why: Contract is the last step, because it is the only one you cannot simply roll back.
+    - text: Right after the new column is added.
+      why: Old code still reads and writes the old column at that point.
+    - text: As soon as the backfill starts.
+      why: The backfill reads from the old column, and old code still uses it.

@@ -1,0 +1,44 @@
+---
+id: api-gateway-bff
+title: API gateway and backend-for-frontend
+stage: s04-load-balancing
+order: 5
+tier: core
+summary: One entry point that routes requests to many services and handles auth and rate limits in one place. A backend-for-frontend shapes the API for one client type.
+prerequisites: [reverse-proxy, monolith-vs-microservices]
+related: [reverse-proxy, load-balancer, monolith-vs-microservices, rate-limiting, authn-authz, graphql, service-discovery, strangler-fig]
+keywords: [api gateway, backend for frontend, request routing, aggregation, cross-cutting concerns, single entry point]
+sources: [msio-apigateway, azure-backends-for-frontends, hi-api-gateway]
+---
+
+<Problem level="breadth">
+The product page now needs data from five services: product info, prices, stock, reviews, and recommendations. The mobile app calls all five over a slow phone network, and the page takes four seconds. Every service checks login tokens and rate limits in its own slightly different way. The web team wants big, rich responses; the mobile team wants small ones; and both keep asking the same backend team to change one shared API, which slows everyone down. Clients also break whenever a service is split or renamed.
+</Problem>
+
+<Solution level="breadth">
+An **API gateway** is a single entry point in front of many services. It looks at each request, for example its path, and **routes** it to the right service, so clients never learn how the backend is split. Because every request passes through it, it is the natural place for **cross-cutting** work: checking authentication, rate limiting, request validation, and TLS. It can also **aggregate**: make several backend calls on the fast internal network and return one response. A **backend-for-frontend** (BFF) takes this one step further: one small backend per client type (web, iOS, partner API), owned by that client's team, that shapes data exactly for that client. Keep gateways thin: business logic placed in the gateway becomes a new shared bottleneck that every team must change.
+</Solution>
+
+<Keywords level="breadth">
+- **API gateway**: one entry point that routes client requests to backend services and applies shared policies.
+- **Request routing**: choosing the backend service for a request, usually from its path, host, or headers.
+- **Aggregation**: combining the results of several backend calls into one response for the client.
+- **Cross-cutting concerns**: work every service needs, such as auth, rate limits, and logging, done once at the edge.
+- **Backend-for-frontend (BFF)**: a backend built for one kind of client, owned by that client's team.
+</Keywords>
+
+<Diagram caption="Each client type has its own BFF behind the gateway; the BFFs call the shared services.">{`
+flowchart LR
+  WEB[Web app] --> GW[API gateway: auth, rate limits, routing]
+  MOB[Mobile app] --> GW
+  GW --> BW[Web BFF]
+  GW --> BM[Mobile BFF]
+  BW --> P[Product service]
+  BW --> R[Reviews service]
+  BM --> P
+  BM --> S[Stock service]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Routing and aggregation", "Offloading auth and TLS", "One BFF per client type", "Keeping the gateway thin"]} />
+
+<References level="detail" />

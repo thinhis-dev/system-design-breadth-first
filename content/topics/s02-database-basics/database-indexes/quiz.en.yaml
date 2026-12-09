@@ -1,0 +1,57 @@
+- id: idx-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Login by email gets slower every month as the users table grows, and the database CPU is high. What is the most likely first fix?
+  options:
+    - text: Add an index on the email column.
+      correct: true
+      why: Without an index every login scans the whole table. With one, the lookup takes a few page reads.
+    - text: Add more app servers.
+      why: The app servers all send the same slow query. The database does the scan either way.
+    - text: Put a cache in front of the users table.
+      why: A cache may hide some repeated lookups, but every miss still scans the table. Fix the access path first.
+- id: idx-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What does an index cost you?
+  options:
+    - text: Slower inserts, updates, and deletes, plus extra disk and memory.
+      correct: true
+      why: The database must keep every index in step with the table on each write.
+    - text: Slower reads on the indexed column.
+      why: Indexes exist to speed up reads. The cost lands on writes and storage.
+    - text: Nothing once it is built.
+      why: The index is maintained on every write for as long as it exists.
+- id: idx-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: keywords
+  scenario: An events table takes 50,000 inserts per second. To speed up a few dashboards, the team adds eight new indexes to it in one release.
+  prompt: What breaks first?
+  options:
+    - text: Insert throughput drops, because each new event now updates nine structures, and ingestion falls behind.
+      correct: true
+      why: Every index adds write work. On a high-ingest table, extra indexes can cost more than the reads they speed up.
+    - text: The dashboards get slower.
+      why: The dashboards are what the indexes help. The damage is on the write side.
+    - text: Disk reads for single events become slower.
+      why: Lookups by an indexed column get faster, not slower. Writes pay the price.
+- id: idx-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: You have a composite index on (user_id, created_at). Which query can it serve efficiently?
+  options:
+    - text: The newest posts of one user, filtered by user_id and sorted by created_at.
+      correct: true
+      why: The index is sorted by user_id first, then by created_at within each user, which matches this query exactly.
+    - text: All posts created in the last hour, for every user.
+      why: created_at is the second column, so matching rows are spread across every user's section of the index.
+    - text: Posts whose text contains a word.
+      why: A B-tree on these columns knows nothing about the text. That needs a full-text index.

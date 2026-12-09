@@ -1,0 +1,41 @@
+---
+id: pagination
+title: "Pagination: offset vs cursor"
+stage: s08-apis-communication
+order: 3
+tier: core
+summary: Offset pages get slower the deeper you go and drift when rows are added. Cursor (keyset) pages stay fast and stable.
+prerequisites: [database-indexes, rest-api-basics]
+related: [database-indexes, rest-api-basics, graphql, query-optimization-n-plus-one, api-versioning, secondary-indexes-at-scale]
+keywords: [pagination, offset pagination, cursor pagination, keyset pagination, seek method, opaque cursor, page drift]
+sources: [luke-no-offset, slack-api-pagination]
+---
+
+<Problem level="breadth">
+The messages API returns pages with `?page=N&size=50`, which becomes `LIMIT 50 OFFSET (N-1)*50` in SQL. Page 1 is instant. Page 2,000 takes four seconds, because the database must read and throw away 99,950 rows before it returns 50. A sync job that walks every page is slowest exactly where the data is largest. Meanwhile, users scrolling a busy channel see the same message twice, or miss one, because new messages arrive between page loads and shift every row.
+</Problem>
+
+<Solution level="breadth">
+**Offset pagination** tells the database how many rows to skip. The database cannot jump there; it must walk past every skipped row, so cost grows with the page number. And because "row 51" means something different after an insert, pages **drift**: items repeat or vanish. **Cursor pagination** (also called keyset or seek pagination) remembers where the last page ended instead of how many rows came before. Each response includes a **cursor**, built from the sort key of the last item, such as its timestamp and ID. The next request asks for "the 50 items after this cursor", which becomes `WHERE (created_at, id) < (last_created_at, last_id) ORDER BY created_at DESC, id DESC LIMIT 50`. With an index on those columns, the database jumps straight to the right place, so page 2,000 is as fast as page 1, and new rows at the top do not shift later pages. APIs usually make the cursor **opaque** (for example, encoded as a string) so clients cannot depend on its contents. The trade-off: no "jump to page 37" and no cheap total count, and the sort order must be on unique, indexed columns.
+</Solution>
+
+<Keywords level="breadth">
+- **Offset pagination**: skip N rows, then return the next page. Simple, but slow for deep pages and unstable under inserts.
+- **Cursor (keyset) pagination**: return items after the last seen sort key. Fast at any depth and stable.
+- **Opaque cursor**: a token the client passes back unchanged, so the server can change its format freely.
+- **Page drift**: duplicated or skipped items caused by rows being added or removed between page requests.
+</Keywords>
+
+<Diagram caption="Offset walks past every skipped row. A cursor jumps straight to the last seen key through the index.">{`
+flowchart LR
+  subgraph Offset[OFFSET 99950 LIMIT 50]
+    A1[Read rows 1 to 99,950] --> A2[Throw them away] --> A3[Return 50 rows]
+  end
+  subgraph Cursor[After last key, LIMIT 50]
+    B1[Index seek to the last key] --> B2[Return the next 50 rows]
+  end
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Cost of OFFSET", "Keyset/seek method", "Opaque cursors", "Consistency while data changes"]} />
+
+<References level="detail" />

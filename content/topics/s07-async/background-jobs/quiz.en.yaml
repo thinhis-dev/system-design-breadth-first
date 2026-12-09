@@ -1,0 +1,57 @@
+- id: bgj-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: A report takes 45 seconds to generate inside the web request. What is the main risk?
+  options:
+    - text: The request hits proxy or load balancer timeouts, and each report holds a web worker that normal requests need.
+      correct: true
+      why: Long inline work both fails at timeouts and starves the web tier of capacity.
+    - text: The report will be less accurate.
+      why: Where the work runs does not change its result.
+    - text: The database will refuse the connection.
+      why: Possible under heavy load, but the direct problem is timeouts and tied-up web workers.
+- id: bgj-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: After moving the work to a background worker, how does the client learn the result?
+  options:
+    - text: It gets a job ID at once and checks a status endpoint, or is notified when the job is done.
+      correct: true
+      why: The job record ties the quick request to the slow result.
+    - text: The original HTTP response is sent when the job finishes.
+      why: The original request has already returned. That is the point of the split.
+    - text: The worker calls the browser directly.
+      why: Workers do not hold the browser's connection. Notifications go through a channel the client listens on.
+- id: bgj-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A worker runs "charge the monthly invoice" jobs. It charges a card, then is killed by a deploy before it marks the job done. The queue gives the job to another worker.
+  prompt: What goes wrong if the job is not designed for this?
+  options:
+    - text: The customer is charged twice, because the second worker repeats the whole job.
+      correct: true
+      why: Retried jobs must be idempotent, for example by passing an idempotency key to the payment provider.
+    - text: The job is lost and the customer is never charged.
+      why: The queue redelivers the unfinished job, so the risk is repeating it, not losing it.
+    - text: Nothing, because the queue knows the charge succeeded.
+      why: The queue only knows the job was not marked done.
+- id: bgj-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: One import job fails on a malformed file every time. It is retried forever and keeps a worker busy. What should the system do?
+  options:
+    - text: Stop after a few retries, mark the job failed, and move it to a dead-letter queue for a person to look at.
+      correct: true
+      why: Poison messages need a retry limit, or they waste capacity and hide real failures.
+    - text: Keep retrying with more workers.
+      why: More workers only repeat the same failure.
+    - text: Delete the job silently.
+      why: The user never learns that their import failed.

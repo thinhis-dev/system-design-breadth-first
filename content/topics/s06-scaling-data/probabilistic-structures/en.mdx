@@ -1,0 +1,39 @@
+---
+id: probabilistic-structures
+title: Probabilistic data structures
+stage: s06-scaling-data
+order: 13
+tier: advanced
+summary: Bloom filters, HyperLogLog, and count-min sketch give approximate answers about huge sets using a tiny, fixed amount of memory.
+prerequisites: [caching-basics]
+related: [caching-basics, storage-engines, shard-keys-hot-partitions, stream-processing, oltp-vs-olap]
+keywords: [bloom filter, false positive, hyperloglog, cardinality, count-min sketch, top-k, approximate counting]
+sources: [wiki-bloom-filter, redis-bloom-filter, redis-hyperloglogs]
+---
+
+<Problem level="breadth">
+Three questions keep coming up. Has this user already seen this post, out of billions of (user, post) pairs? How many unique visitors did the site have today? Which 100 search terms are the most popular this hour? Answering exactly means keeping every ID you have seen, which takes gigabytes of memory per question, and it grows with traffic. For most of these questions, "about 2.31 million, give or take 1%" is just as useful as the exact number.
+</Problem>
+
+<Solution level="breadth">
+Probabilistic data structures give up a little accuracy for a huge saving in memory, and their size stays fixed no matter how much data flows through. A **Bloom filter** answers "have I seen this item?" with either "definitely not" or "probably yes". It never gives a false "no", but it can give a false "yes", at a rate you choose when you size it; at a 1% false-positive rate it needs only about 10 bits per item. That makes it a cheap filter in front of an expensive lookup, for example skipping a disk read for keys that do not exist. **HyperLogLog** estimates how many distinct items a stream has; Redis's version uses at most 12 KB and has a standard error of about 0.81%, whether you count a thousand visitors or a billion. A **count-min sketch** estimates how often each item appears, and with a small heap gives an approximate top-K list. The trade-off is in the name: answers are estimates, and a plain Bloom filter cannot delete items.
+</Solution>
+
+<Keywords level="breadth">
+- **Bloom filter**: a bit array plus several hash functions that tests set membership with no false negatives and a tunable false-positive rate.
+- **False positive**: the structure says "probably present" for an item that was never added.
+- **HyperLogLog**: estimates the number of distinct items (cardinality) in fixed, small memory.
+- **Count-min sketch**: a small table of counters that estimates how often each item appears. It can over-count, never under-count.
+</Keywords>
+
+<Diagram caption="A Bloom filter in front of a slow store skips lookups for keys that are certainly absent.">{`
+flowchart LR
+  Q[Lookup key] --> B{Bloom filter}
+  B -- definitely not present --> Miss[Return not found, no disk read]
+  B -- probably present --> S[(Slow store or disk)]
+  S --> Hit[Found, or a rare false positive]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Bloom filter false positives", "HyperLogLog cardinality", "Count-min sketch and approximate top-K", "Cuckoo filters"]} />
+
+<References level="detail" />

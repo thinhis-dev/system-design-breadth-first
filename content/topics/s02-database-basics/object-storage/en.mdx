@@ -1,0 +1,47 @@
+---
+id: object-storage
+title: Object (blob) storage
+stage: s02-database-basics
+order: 12
+tier: core
+summary: Cheap, durable storage for files and media, addressed by key over HTTP. Large bytes stay out of the database and away from app servers.
+prerequisites: [client-server]
+related: [relational-databases, back-of-envelope, stateless-services, cdn, http-caching, batch-processing]
+keywords: [object storage, blob, bucket, object key, presigned url, multipart upload, storage class, s3]
+sources: [aws-s3-docs, aws-s3-presigned-url, hi-large-blobs]
+---
+
+<Problem level="breadth">
+Users upload photos and videos. At first you store them as binary columns in the database: it grows by terabytes, backups take all night, replicas lag, and image bytes push hot rows out of the database's memory. You try the app server's local disk instead, and the second app server behind the load balancer cannot find files the first one saved. When a disk dies, the files go with it. And every 2 GB upload ties up an app server for minutes while it streams the bytes through.
+</Problem>
+
+<Solution level="breadth">
+Object storage (Amazon S3, Google Cloud Storage, Azure Blob Storage) keeps each file as an **object** inside a **bucket**, found by a unique **key** such as `photos/42/avatar.jpg`, and reached over HTTP. The provider copies objects across devices and sites, so durability is very high (S3 Standard is designed for eleven nines), capacity grows without planning, and you pay per gigabyte stored and per request. The usual pattern keeps metadata (owner, key, size, type) in the database and the bytes in the bucket. Clients upload and download directly with a **presigned URL**: a short-lived link that your server signs, which allows one operation on one object. The bytes never pass through your app servers, and a CDN in front of the bucket serves popular downloads. The trade-off: objects are written whole, not edited in place, and each request is slower than a local disk read.
+</Solution>
+
+<Keywords level="breadth">
+- **Object and bucket**: a file plus its metadata, stored in a named container called a bucket.
+- **Object key**: the unique name of an object inside its bucket, often written like a path.
+- **Presigned URL**: a time-limited link, signed with your credentials, that lets a client upload or download one object directly.
+- **Multipart upload**: sending a large object in parts that upload in parallel and can be retried one by one.
+- **Storage class**: a price and access tier, from frequent access to cheap archive, often moved by lifecycle rules.
+</Keywords>
+
+<Diagram caption="The app hands out a signed link; the bytes go straight between the client and the bucket.">{`
+sequenceDiagram
+  participant C as Client
+  participant A as App server
+  participant S as Object store
+  participant DB as Database
+  C->>A: I want to upload a photo
+  A->>DB: save metadata, status pending
+  A-->>C: presigned upload URL, valid 15 min
+  C->>S: PUT photo bytes to the URL
+  S-->>C: 200 OK
+  C->>A: upload finished
+  A->>DB: mark photo ready
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Presigned upload/download URLs", "Multipart upload", "Storage classes and lifecycle rules", "Metadata in the DB, bytes in the blob store"]} />
+
+<References level="detail" />

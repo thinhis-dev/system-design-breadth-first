@@ -1,0 +1,41 @@
+---
+id: workflow-orchestration
+title: Workflow orchestration and job scheduling
+stage: s07-async
+order: 16
+tier: advanced
+summary: Durable engines run multi-step, long-lived processes and scheduled jobs, and pick up where they left off after a crash.
+prerequisites: [background-jobs]
+related: [background-jobs, saga, event-driven-architecture, idempotency, timeouts-retries-backoff, coordination-services, distributed-transactions-2pc]
+keywords: [workflow engine, durable execution, orchestration, activity, temporal, step functions, distributed cron, timer, human in the loop]
+sources: [temporal-docs, aws-step-functions-docs]
+---
+
+<Problem level="breadth">
+Onboarding a business customer takes eight steps over two weeks: verify the documents, wait for a human to approve, create the account, charge the first invoice, send a welcome kit, and follow up if they do not log in within seven days. The team built it as a chain of queue messages plus a status column, plus a cron job that looks for stuck rows. When a worker crashes between steps, the customer is stuck halfway and nobody notices. Nobody can answer "where is customer 812 in onboarding, and why?" without reading logs from five services.
+</Problem>
+
+<Solution level="breadth">
+A **workflow engine** runs the whole process as one program that the engine keeps alive. You write the steps in order, in code (Temporal) or as a state machine definition (AWS Step Functions). Each step that touches the outside world, such as calling an API or charging a card, is an **activity** the engine runs, retries on failure, and times out. The engine saves the progress of every workflow after each step, so when a worker or machine crashes, the workflow continues on another worker from the last completed step. This is called **durable execution**. Waiting is cheap: a workflow can sleep for seven days or wait for a human's approval signal without holding a thread. You can ask the engine where any workflow is and see its full history. One central coordinator telling each service what to do is called **orchestration**, the opposite of choreography with events. The same engines also run **scheduled** jobs, such as a nightly report, without the duplicate or missed runs of cron on several machines. The trade-off: one more critical system to run, and activities must be idempotent, because the engine may retry them.
+</Solution>
+
+<Keywords level="breadth">
+- **Workflow engine**: a service that runs multi-step processes, stores their progress, and resumes them after failures.
+- **Durable execution**: code that keeps running to completion across crashes, because each step's result is saved.
+- **Activity (task)**: one step of a workflow that does real work in another system, retried by the engine on failure.
+- **Orchestration vs choreography**: one coordinator directs each step, versus services reacting to each other's events.
+</Keywords>
+
+<Diagram caption="The engine drives each step, saves progress, and resumes after a crash or a long wait.">{`
+flowchart LR
+  E[Workflow engine: saved history] --> A1[Verify documents]
+  A1 --> H{Wait for human approval}
+  H --> A2[Create account]
+  A2 --> A3[Charge first invoice]
+  A3 --> T[Sleep 7 days]
+  T --> A4[Send follow-up if no login]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Durable execution", "Distributed cron and job schedulers", "Timers and human-in-the-loop steps", "Orchestration vs choreography"]} />
+
+<References level="detail" />

@@ -1,0 +1,57 @@
+- id: qopt-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: A page lists 100 orders and sends 101 queries to the database, each one fast. Why is the page slow?
+  options:
+    - text: Each query is a separate round trip, and 101 small waits add up.
+      correct: true
+      why: Network and per-query overhead dominate when a loop sends one query per row. This is the N+1 problem.
+    - text: The database is out of disk space.
+      why: That causes errors, not a steady slowdown that grows with the list size.
+    - text: The orders table has too many columns.
+      why: Wide rows cost a little, but the count of round trips is the cause here.
+- id: qopt-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What does EXPLAIN show you?
+  options:
+    - text: The plan the database picked for a query, with estimated costs and row counts per step.
+      correct: true
+      why: It shows scans, index use, and joins, so you can see why a query is slow.
+    - text: A list of the slowest queries of the last hour.
+      why: That is the slow query log. EXPLAIN looks at one query at a time.
+    - text: A cached copy of the query's results.
+      why: EXPLAIN does not store results. Plain EXPLAIN does not even run the query.
+- id: qopt-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A blog API returns a page of posts with author names. The ORM loads each post's author lazily, one query per post. Product raises the page size from 20 to 500.
+  prompt: What happens to the endpoint?
+  options:
+    - text: It sends about 500 extra queries per call, so latency and database load grow with the page size.
+      correct: true
+      why: Lazy loading adds one round trip per row. Eager loading would keep it at two queries regardless of page size.
+    - text: Nothing changes, because the ORM caches authors.
+      why: Some ORMs cache within one request, but different authors still each need a query.
+    - text: The database rejects the request for returning too many rows.
+      why: 500 rows is small for a database. The cost is in the number of queries, not the rows.
+- id: qopt-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What is the usual fix for an N+1 pattern in an ORM?
+  options:
+    - text: Eager loading, which fetches all related rows in one batched query.
+      correct: true
+      why: One IN query or a join replaces the per-row loop.
+    - text: Put a cache in front of each per-row query.
+      why: That hides some of the load, but cold pages still make N queries and the cache adds stale data. Fix the access pattern.
+    - text: Add more app servers.
+      why: Each request still makes N+1 round trips. More servers only add more load on the database.

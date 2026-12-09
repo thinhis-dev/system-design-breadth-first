@@ -1,0 +1,57 @@
+- id: gw-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What is the core job of an API gateway?
+  options:
+    - text: Route each client request to the right backend service through one entry point.
+      correct: true
+      why: Routing is the reason it exists. Auth, rate limits, and aggregation are extras that fit there because every request passes through.
+    - text: Store the data that all services share.
+      why: A gateway holds no business data. Services and their databases do.
+    - text: Run the business logic of every service.
+      why: Logic in the gateway turns it into a shared bottleneck. Keep it thin.
+- id: gw-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: When does a backend-for-frontend help most?
+  options:
+    - text: When different client types, such as web and mobile, need very different shapes of data and their teams want to move on their own.
+      correct: true
+      why: A BFF per client lets each team tailor its API without negotiating with every other client.
+    - text: When there is only one client and one backend service.
+      why: With one of each, a BFF adds a hop and gives nothing back.
+    - text: When you need to store sessions.
+      why: Session storage is a separate concern. A BFF shapes API responses.
+- id: gw-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: Over two years, teams put pricing rules, discount logic, and order checks into the API gateway's plugins, because it was the easiest place to add code. Ten teams now edit and deploy the gateway.
+  prompt: What goes wrong?
+  options:
+    - text: The gateway becomes a shared bottleneck, where every release needs coordination and one bad change breaks every API.
+      correct: true
+      why: Business logic belongs in services. A thin gateway changes rarely and is safe to share.
+    - text: Requests get routed to the wrong services.
+      why: Routing still works. The problem is coupling and risk, not routing.
+    - text: Nothing, because gateways are designed for business logic.
+      why: Gateways are designed for routing and cross-cutting policies, not domain rules.
+- id: gw-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: A mobile app makes five sequential calls to five services over a slow network for one screen. What does aggregation at the gateway or BFF change?
+  options:
+    - text: The app makes one call; the gateway makes the five calls on the fast internal network and returns one response.
+      correct: true
+      why: Round trips move from the slow mobile link to the data center network, where they cost far less.
+    - text: The five services become one service.
+      why: The services stay separate. Only the client sees one call.
+    - text: The data no longer needs to be fetched at all.
+      why: The same data is still fetched, just from a better place.

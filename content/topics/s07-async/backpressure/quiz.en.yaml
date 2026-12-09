@@ -1,0 +1,57 @@
+- id: bp-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: When does a queue alone protect a slow consumer from a fast producer?
+  options:
+    - text: When bursts are short and the average arrival rate stays below what the consumer can process.
+      correct: true
+      why: Then the queue drains between bursts. A long overload only makes the backlog grow.
+    - text: Always, as long as the queue is durable.
+      why: Durability keeps messages safe. It does not make them processed in time.
+    - text: Only when the queue is in memory.
+      why: Where the queue is stored does not change the rate mismatch.
+- id: bp-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What does backpressure mean?
+  options:
+    - text: The slow side signals the fast side to slow down or stop sending.
+      correct: true
+      why: The pressure flows backwards, from consumer to producer.
+    - text: Retrying failed messages from the back of the queue.
+      why: That is a retry policy, not flow control.
+    - text: Compressing messages to fit more in the queue.
+      why: That changes size, not rate.
+- id: bp-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: An unbounded queue sits in front of workers that process 1,000 jobs per second. For two hours, 3,000 jobs per second arrive. Each job is only useful if it finishes within 5 minutes.
+  prompt: What breaks first?
+  options:
+    - text: Jobs wait far longer than 5 minutes, so the workers spend their time on work that is already useless.
+      correct: true
+      why: The backlog grows by 2,000 a second. Latency explodes long before anything crashes. A bound and early rejection would help.
+    - text: Nothing, because the queue holds every job safely.
+      why: Holding a job is not the same as finishing it in time.
+    - text: The producers crash.
+      why: Producers keep adding to an unbounded queue happily. The damage shows up downstream.
+- id: bp-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: The bounded queue is full. What should the API do with a new request?
+  options:
+    - text: Reject it at once with 503 or 429 and a Retry-After header, so the client backs off and tries later.
+      correct: true
+      why: A fast, clear refusal protects the work already accepted and tells the client what to do.
+    - text: Hold the connection open until there is room.
+      why: Waiting requests tie up threads and connections and push the overload onto the web tier.
+    - text: Accept it and drop the oldest job in the queue without telling anyone.
+      why: Dropping silently loses work that a client thinks was accepted.

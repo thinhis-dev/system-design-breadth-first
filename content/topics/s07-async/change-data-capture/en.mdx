@@ -1,0 +1,42 @@
+---
+id: change-data-capture
+title: Change data capture
+stage: s07-async
+order: 12
+tier: advanced
+summary: Turn the database's own change log into an event stream that keeps caches, search indexes, and other services in sync.
+prerequisites: [event-streaming-log, replication]
+related: [transactional-outbox, event-streaming-log, replication, full-text-search, cache-invalidation, cqrs, oltp-vs-olap, zero-downtime-migrations]
+keywords: [change data capture, cdc, write-ahead log, binlog, debezium, snapshot, dual write, kafka connect]
+sources: [debezium-architecture, algomaster-change-data-capture-cdc]
+---
+
+<Problem level="breadth">
+Products live in PostgreSQL, and copies live in Elasticsearch for search, in Redis for fast reads, and in the warehouse for reports. The app code writes to the database and then to each copy. When the Redis write fails, the cache shows the old price for hours. When two updates race, the search index ends up with the older one. A nightly job that re-copies everything takes six hours and still misses deletes. Every copy drifts a little, and nobody knows by how much.
+</Problem>
+
+<Solution level="breadth">
+Every database already keeps an ordered record of every committed change, for crash recovery and replication: the write-ahead log (WAL) in PostgreSQL, the binlog in MySQL. **Change data capture** (CDC) reads that log and turns each insert, update, and delete into an event, usually published to a stream such as Kafka. Tools such as Debezium do this as connectors. Other systems subscribe and apply the changes to their copy: the search index, the cache, the warehouse. The app writes only to its database, and every committed change, including deletes and changes made by scripts, flows out in commit order. A new consumer starts with an initial **snapshot** of the table, then follows the stream from the log position where the snapshot ended. Simpler CDC variants poll an `updated_at` column or use triggers, but polling misses deletes and adds load, and triggers slow every write. The trade-off: copies are a little behind the database, the events mirror the table layout, so a schema change can break consumers, and the log reader needs database permissions and careful operation.
+</Solution>
+
+<Keywords level="breadth">
+- **Change data capture (CDC)**: turning committed database changes into a stream of change events.
+- **Write-ahead log (WAL) or binlog**: the database's own ordered log of every committed change.
+- **Log-based vs polling CDC**: read the database log, or repeatedly query for rows changed since the last check.
+- **Initial snapshot**: a full copy of existing rows taken before the consumer starts following new changes.
+- **Dual write**: the app writing the same change to two systems separately, which can leave them out of sync when one write fails.
+</Keywords>
+
+<Diagram caption="The app writes once. A CDC connector reads the database log and feeds every other copy.">{`
+flowchart LR
+  App[App] --> DB[(PostgreSQL)]
+  DB -- write-ahead log --> CDC[CDC connector, for example Debezium]
+  CDC --> K[(Kafka topic: products changes)]
+  K --> ES[(Search index)]
+  K --> RC[(Cache)]
+  K --> WH[(Data warehouse)]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Log-based vs polling-based CDC", "Initial snapshot plus stream", "Feeding search and cache", "Schema changes in CDC streams"]} />
+
+<References level="detail" />

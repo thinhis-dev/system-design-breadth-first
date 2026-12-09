@@ -1,0 +1,41 @@
+---
+id: event-sourcing
+title: Event sourcing
+stage: s07-async
+order: 15
+tier: advanced
+summary: Store the full sequence of changes as the source of truth, and derive the current state by replaying them.
+prerequisites: [event-driven-architecture, event-streaming-log]
+related: [cqrs, event-driven-architecture, event-streaming-log, denormalization-materialized-views, encoding-and-schemas, change-data-capture]
+keywords: [event sourcing, event store, append-only, replay, snapshot, projection, audit log, event schema evolution]
+sources: [fowler-eventsourcing, msio-event-sourcing, azure-event-sourcing]
+---
+
+<Problem level="breadth">
+A bank account row says the balance is 120 dollars. A customer disputes it: "it was 500 last week, where did the money go?" The table stores only the current value, so the history is gone unless someone remembered to write an audit log, and that log may not match the table. A bug last month added interest twice; you can fix the code, but you cannot work out which balances it touched. Overwriting the current state throws away the story of how you got there.
+</Problem>
+
+<Solution level="breadth">
+In **event sourcing**, you do not store the current state. You store every change as an **event** in an **append-only** event store: "account opened", "deposited 500", "withdrew 380". Events are never updated or deleted. The current state is whatever you get by **replaying** the events of an entity in order. This gives a complete audit trail for free, lets you answer "what was the balance on 3 March?", and lets you fix a bug by correcting the code and replaying the history. Replaying thousands of events on every read is slow, so systems save **snapshots** of the state every so many events and replay only what came after. For queries across many entities, events are projected into read-optimized tables, which is why event sourcing is usually paired with CQRS. The costs are real: a very different programming model, events whose format must keep working for years, reads that are eventually consistent, and care during replay not to resend emails or other side effects to the outside world.
+</Solution>
+
+<Keywords level="breadth">
+- **Event store**: an append-only database of events, grouped per entity, that is the system of record.
+- **Replay**: rebuilding state by applying an entity's events in order, from the start or from a snapshot.
+- **Snapshot**: a saved copy of an entity's state at some event, so replay can start there.
+- **Projection**: a read model derived from events, such as a table of current balances.
+</Keywords>
+
+<Diagram caption="Events are appended, never changed. State and read models are derived by replaying them.">{`
+flowchart LR
+  C[Command: withdraw 380] --> ES[(Event store, append-only)]
+  ES --> E1[Opened]
+  E1 --> E2[Deposited 500]
+  E2 --> E3[Withdrew 380]
+  E3 --> ST[Current state: balance 120]
+  ES --> PR[Projector] --> RM[(Read model: balances table)]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Event store", "Snapshots", "Projections (with CQRS)", "Evolving event schemas"]} />
+
+<References level="detail" />

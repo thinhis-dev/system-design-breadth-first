@@ -1,0 +1,42 @@
+---
+id: backpressure
+title: Backpressure and load leveling
+stage: s07-async
+order: 9
+tier: core
+summary: Bounded buffers and explicit "slow down" signals stop a fast producer from overwhelming a slow consumer.
+prerequisites: [message-queues]
+related: [message-queues, load-shedding-degradation, rate-limiting, timeouts-retries-backoff, circuit-breaker-bulkhead, latency-throughput, stream-processing]
+keywords: [backpressure, load leveling, bounded queue, backlog, queue depth, 503 service unavailable, retry-after, pull-based flow control]
+sources: [primer-back-pressure, azure-queue-based-load-leveling, aws-bl-avoiding-insurmountable-queue-backlogs]
+---
+
+<Problem level="breadth">
+A flash sale sends 5,000 orders per second. The order workers can process 1,000 per second. The queue in between absorbs the burst at first, which is what you wanted. But the sale lasts an hour. The queue grows to millions of messages, each order now waits 40 minutes before it is processed, payment authorizations expire, and the broker runs out of memory and starts paging to disk, which makes everything slower still. The queue that was meant to protect the system has turned a spike into a long outage.
+</Problem>
+
+<Solution level="breadth">
+A queue is good at **load leveling**: it turns a short spike into a steady stream the consumer can handle, as long as the average rate stays below the consumer's capacity. When the producer is faster for longer than the buffer can hold, something must push back. **Backpressure** means the slow side tells the fast side to slow down. Put a **limit** on the queue (or on in-flight requests). When it is full, reject new work right away, for example with HTTP `503` or `429` and a `Retry-After` header, or make the producer wait before it can add more. In pull-based systems the consumer asks only for as much as it can handle, which gives backpressure for free. Rejecting early is better than accepting work you will finish too late to matter: a fast "try again later" lets clients back off, while a huge backlog fails slowly for everyone. Watch **queue depth** and the age of the oldest message, and add consumers when the backlog grows. The trade-off: some requests are refused at the peak, in exchange for the system staying fast for the ones it accepts.
+</Solution>
+
+<Keywords level="breadth">
+- **Load leveling**: using a queue to smooth bursts, so the consumer runs at a steady rate.
+- **Backpressure**: a signal from a slow consumer that makes the producer slow down or stop.
+- **Bounded queue**: a queue with a maximum size that refuses new work when full.
+- **Backlog (queue depth)**: how much work is waiting. Growing depth means arrivals exceed processing.
+</Keywords>
+
+<Diagram caption="A bounded queue absorbs short bursts and pushes back on long ones.">{`
+flowchart LR
+  P[Producers: 5,000 per second] --> G{Queue full?}
+  G -- no --> Q[(Bounded queue)]
+  G -- yes --> R[Reject: 503 with Retry-After]
+  Q --> W[Workers: 1,000 per second]
+  W -. queue depth alarm .-> S[Add workers]
+`}</Diagram>
+
+<Demo name="queue-backpressure" />
+
+<GoDeeper level="breadth" items={["Bounded queues", "Queue-based load leveling", "Pull-based flow control", "Managing queue backlogs"]} />
+
+<References level="detail" />

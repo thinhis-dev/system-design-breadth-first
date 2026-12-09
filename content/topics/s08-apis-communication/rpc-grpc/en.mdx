@@ -1,0 +1,41 @@
+---
+id: rpc-grpc
+title: RPC and gRPC
+stage: s08-apis-communication
+order: 1
+tier: core
+summary: Call a function on another service through a typed contract. gRPC uses Protocol Buffers over HTTP/2 and suits internal service-to-service calls.
+prerequisites: [rest-api-basics, encoding-and-schemas]
+related: [rest-api-basics, encoding-and-schemas, http-versions, graphql, api-versioning, timeouts-retries-backoff, service-discovery, api-gateway-bff]
+keywords: [rpc, grpc, protocol buffers, idl, stub, streaming rpc, deadline, http/2]
+sources: [primer-remote-procedure-call-rpc, grpc-introduction]
+---
+
+<Problem level="breadth">
+Your checkout service makes ten internal JSON-over-HTTP calls per order. Each team writes its own client by hand, guesses field names from a wiki page, and finds out about a renamed field when production breaks. Parsing big JSON bodies takes real CPU at 20,000 calls per second. And when the inventory service is slow, checkout waits forever, because nobody agreed on how long a call may take.
+</Problem>
+
+<Solution level="breadth">
+A **remote procedure call** (RPC) makes calling another service look like calling a local function: `inventory.Reserve(item, qty)`. You describe the service once in an **interface definition language** (IDL): its methods and the exact types of their inputs and outputs. A code generator then creates a client **stub** and server skeleton for each language, so field names and types are checked at compile time instead of in production. **gRPC**, from Google, is the most common RPC framework today. It uses **Protocol Buffers** as the IDL and as a compact binary format, and runs over HTTP/2, so many calls share one connection. Besides simple request-response calls, it supports **streaming** from the server, from the client, or in both directions, and it carries a **deadline** with each call, so the whole chain of calls knows when to give up. The trade-off: RPC is built around actions, not resources, binary messages are hard to read by eye, and browsers cannot call gRPC directly without a proxy. So the usual split is gRPC between internal services and REST or GraphQL at the public edge.
+</Solution>
+
+<Keywords level="breadth">
+- **RPC**: calling a procedure on a remote server as if it were local. The framework handles encoding and the network.
+- **IDL (interface definition language)**: a file that defines a service's methods and message types, used to generate code.
+- **Protocol Buffers (protobuf)**: Google's IDL and compact binary encoding, used by gRPC.
+- **Stub**: generated client code with the same methods as the remote service.
+- **Deadline**: the time by which a call must finish, passed along so every service in the chain can stop in time.
+</Keywords>
+
+<Diagram caption="One .proto contract generates both sides. Calls travel as binary protobuf over HTTP/2.">{`
+flowchart LR
+  P[inventory.proto: service and messages] --> G1[Generated client stub]
+  P --> G2[Generated server skeleton]
+  C[Checkout service] --> G1
+  G1 -- protobuf over HTTP/2, with deadline --> G2
+  G2 --> S[Inventory service code]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["REST vs RPC trade-offs", "Streaming RPCs", "Propagating deadlines and cancellation", "Thrift and other IDLs"]} />
+
+<References level="detail" />

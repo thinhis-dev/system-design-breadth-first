@@ -1,0 +1,57 @@
+- id: cqrs-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What does CQRS separate?
+  options:
+    - text: The model that handles changes (commands) from the models that answer reads (queries).
+      correct: true
+      why: Each side gets its own schema and store, shaped for its own workload.
+    - text: Reads that hit the cache from reads that hit the database.
+      why: That is caching. CQRS separates data models, not cache layers.
+    - text: Data for different customers.
+      why: That is sharding or multi-tenancy.
+- id: cqrs-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Which situation suggests CQRS might be worth its cost?
+  options:
+    - text: Writes need strict rules on normalized data, while reads need very different, denormalized shapes and much more scale.
+      correct: true
+      why: CQRS pays off when the two sides truly differ and one model serves both badly.
+    - text: A simple admin app with create, read, update and delete screens.
+      why: Plain CRUD fits one model well. CQRS would add complexity for no gain.
+    - text: The database is down too often.
+      why: CQRS does not improve availability on its own. That is a replication and failover problem.
+- id: cqrs-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A booking app uses CQRS. The write model saves a booking and publishes an event. A projector updates the "My bookings" read table, usually within a second. A user books a room and is sent straight to "My bookings".
+  prompt: What can go wrong?
+  options:
+    - text: The new booking may be missing for a moment, because the read model has not processed the event yet.
+      correct: true
+      why: Read models lag the write model. The UI can show the booking from the command response, or wait for the projection.
+    - text: The booking is saved twice.
+      why: Lag does not duplicate writes. Duplicates come from retries without idempotency.
+    - text: The write model rejects the next booking.
+      why: The write model does not depend on the read side being up to date.
+- id: cqrs-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: A read model was filled by a buggy projector and holds wrong data. What makes this fixable?
+  options:
+    - text: Read models are derived data, so you can fix the projector and fill them again from the write side's data or events.
+      correct: true
+      why: The write model is the source of truth. Projections can be thrown away and recreated.
+    - text: Users edit the read model directly to correct it.
+      why: Read models are read-only. Changes go through commands to the write model.
+    - text: It cannot be fixed. The read model is the source of truth.
+      why: In CQRS the write model is the source of truth.

@@ -1,0 +1,57 @@
+- id: se-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Which storage engine design turns many small random writes into large sequential ones?
+  options:
+    - text: An LSM-tree, which buffers writes in memory and flushes them as sorted files.
+      correct: true
+      why: Each flush and each compaction writes a whole file in one pass, which disks handle far better than scattered page updates.
+    - text: A B-tree, which updates sorted pages in place.
+      why: In-place updates touch whichever page the key belongs to, which is random I/O.
+    - text: Any engine, once you add more indexes.
+      why: Indexes add more writes. They do not change the write pattern.
+- id: se-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Why can reads be slower on an LSM-tree than on a B-tree?
+  options:
+    - text: A key may sit in the memtable or in any of several SSTables, so a read may check more than one place.
+      correct: true
+      why: Until compaction merges them, recent and older versions live in different files.
+    - text: LSM-trees keep no data in memory.
+      why: The memtable is in memory, and engines cache file blocks too.
+    - text: LSM-trees store data unsorted.
+      why: Both the memtable and the SSTables are sorted by key.
+- id: se-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: keywords
+  scenario: An LSM-based store has run fine for months. Write volume doubles, and the background compaction can no longer keep up with new SSTables being flushed.
+  prompt: What gets worse first?
+  options:
+    - text: Reads slow down and disk use grows, because each lookup checks more files and old versions are not cleaned up.
+      correct: true
+      why: Compaction keeps the file count and space under control. When it falls behind, both read cost and disk use climb.
+    - text: Writes start failing at once.
+      why: New writes still go to the memtable and flush quickly. Some engines slow writes later on purpose, but reads suffer first.
+    - text: Nothing, because compaction is optional.
+      why: Without compaction, files and stale versions pile up without limit.
+- id: se-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: How does an LSM-tree engine delete a key?
+  options:
+    - text: It writes a tombstone marker. Compaction removes the old values later.
+      correct: true
+      why: SSTables are immutable, so a delete is a new write that hides older versions until they are merged away.
+    - text: It finds every SSTable that holds the key and rewrites them at once.
+      why: That would turn each delete into heavy random I/O, the very thing LSM-trees avoid.
+    - text: It cannot delete keys, only overwrite them.
+      why: Deletes are supported through tombstones.

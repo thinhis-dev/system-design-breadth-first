@@ -1,0 +1,57 @@
+- id: sfig-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Why do big-bang rewrites of legacy systems often fail?
+  options:
+    - text: They take years, the old system keeps changing meanwhile, and undocumented behavior is missed until a risky switch-over day.
+      correct: true
+      why: Delivering nothing until the end concentrates all the risk in one cut-over.
+    - text: New programming languages are slower than old ones.
+      why: Language speed is rarely the cause. Scope, hidden behavior, and the single cut-over are.
+    - text: Legacy systems cannot be put behind a proxy.
+      why: Most can, which is exactly what makes the gradual approach possible.
+- id: sfig-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What does the facade do in a strangler fig migration?
+  options:
+    - text: It receives every client request and routes each one to the legacy system or to the new system.
+      correct: true
+      why: Changing the routing moves one slice at a time, and routing back undoes a step.
+    - text: It copies the legacy database into the new system every night.
+      why: Data sync may be needed, but the facade's job is request routing.
+    - text: It translates the legacy code into the new language.
+      why: The new code is written by people. The facade only decides where requests go.
+- id: sfig-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A team has moved invoice PDFs to a new service behind a facade. The new service reads invoices from its own store, which is filled from the legacy database once a night. Legacy screens still let staff edit invoices.
+  prompt: What goes wrong?
+  options:
+    - text: PDFs show yesterday's data after a staff edit, because the new store lags the legacy database by up to a day.
+      correct: true
+      why: Shared data is the hard part of the pattern. Both systems need a reliable, timely view of it, for example via change data capture.
+    - text: The facade stops routing PDF requests.
+      why: The routing is fine. The data behind it is stale.
+    - text: The legacy system can no longer edit invoices.
+      why: Legacy edits still work. They just do not reach the new service in time.
+- id: sfig-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: When can you switch off the legacy system?
+  options:
+    - text: When the facade no longer routes any request to it and nothing else depends on it.
+      correct: true
+      why: Decommissioning is the last step, after every slice has moved and been verified.
+    - text: As soon as the first slice runs in the new system.
+      why: The legacy system still serves all other routes.
+    - text: On a fixed date chosen at the start of the project.
+      why: The plan should follow progress, not a date. The pattern exists to avoid forced cut-overs.

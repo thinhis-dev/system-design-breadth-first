@@ -1,0 +1,37 @@
+---
+id: unique-id-generation
+title: Unique ID generation
+stage: s06-scaling-data
+order: 9
+tier: core
+summary: Create unique, roughly time-ordered IDs on many machines at once, without one database counter becoming the bottleneck.
+prerequisites: [sharding]
+related: [sharding, time-and-ordering, database-indexes, storage-engines, coordination-services]
+keywords: [auto-increment, uuid, uuidv4, uuidv7, snowflake id, k-sorted, ticket server, index locality]
+sources: [twitter-snowflake, rfc9562]
+---
+
+<Problem level="breadth">
+On one database, `AUTO_INCREMENT` hands out IDs 1, 2, 3 and nobody thinks about it. After sharding, each shard has its own counter, so two shards both create order 1001. You could ask one central database for every ID, but now every insert in the whole system waits on that one server, and when it is down nobody can write. You need IDs that are unique across all machines, cheap to create locally, and ideally sorted by time so "newest first" stays easy.
+</Problem>
+
+<Solution level="breadth">
+There are three common answers. **Random UUIDs** (UUIDv4) are 128 bits of randomness: any machine can create one with no coordination and collisions are practically impossible. But they have no order, so new rows land at random spots in a B-tree index, which hurts insert speed and cache use. **Time-ordered UUIDs** (UUIDv7, standardized in RFC 9562 in 2024) put a millisecond timestamp in the first 48 bits and fill the rest with random bits, so they are still coordination-free but sort roughly by creation time. **Snowflake-style IDs**, from Twitter, pack a 64-bit number: 41 bits of milliseconds since a custom epoch, 10 bits of machine ID, and 12 bits of per-millisecond sequence. They fit in a normal `BIGINT` and sort by time, but each machine needs a unique ID and a clock that does not jump backwards. The trade-off to remember: the more an ID encodes (time, machine), the better it sorts, and the more it depends on clocks and setup.
+</Solution>
+
+<Keywords level="breadth">
+- **UUIDv4**: a 128-bit random ID. No coordination, no order.
+- **UUIDv7**: a 128-bit ID that starts with a Unix timestamp in milliseconds, so it sorts by time.
+- **Snowflake ID**: a 64-bit ID made of timestamp, machine ID, and sequence number.
+- **K-sorted**: roughly in time order. IDs made close together may be slightly out of order, but not by much.
+- **Index locality**: new keys that sort near each other land in the same index pages, which keeps inserts fast.
+</Keywords>
+
+<Diagram caption="A 64-bit Snowflake-style ID. The time comes first, so IDs sort by creation time.">{`
+flowchart LR
+  T[41 bits: milliseconds since custom epoch] --- M[10 bits: machine ID] --- S[12 bits: sequence within the millisecond]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["UUIDv4 vs UUIDv7", "Snowflake-style IDs", "Ticket servers", "Sortable IDs and index locality"]} />
+
+<References level="detail" />

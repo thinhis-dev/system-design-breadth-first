@@ -1,0 +1,39 @@
+---
+id: message-ordering
+title: Event ordering in queues and streams
+stage: s07-async
+order: 8
+tier: advanced
+summary: Order is usually guaranteed only per partition or per key. Global order is expensive, and retries and parallel consumers can reorder messages.
+prerequisites: [event-streaming-log]
+related: [event-streaming-log, delivery-semantics, time-and-ordering, idempotency, shard-keys-hot-partitions, consistency-models]
+keywords: [message ordering, partition key, fifo queue, message group, sequence number, out-of-order events]
+sources: [aws-sqs-fifo, kafka-design, kafka-intro]
+---
+
+<Problem level="breadth">
+A user changes their email address twice in a minute: first to A, then to B. Both changes go on a queue, and three workers process the queue in parallel. Worker 1 takes "set A" and stalls on a slow database call; worker 2 takes "set B" and finishes first. Then worker 1 finishes. The profile now says A, though the user's last choice was B. Nothing crashed and no message was lost, yet the result is wrong.
+</Problem>
+
+<Solution level="breadth">
+Most queues and streams do not promise one global order, because that would force all messages through one consumer and kill parallelism. Instead they promise order **per key**. In Kafka, messages with the same key go to the same partition, and a partition is read in order by one consumer of a group. In Amazon SQS FIFO queues, messages with the same **message group ID** are delivered in order, one group at a time, while different groups are processed in parallel. So choose the key to match what must stay in order: the user ID for profile changes, the order ID for order events. Order can still break: a retry that puts a failed message at the back of the line, a consumer that processes a batch in parallel threads, or two producers with no shared order at all. For those cases, put a **sequence number** or version in each message, and have the consumer ignore anything older than what it has already applied. The trade-off: stronger ordering means less parallelism, and one slow key can hold up everything behind it.
+</Solution>
+
+<Keywords level="breadth">
+- **Per-key ordering**: messages that share a key are delivered in the order they were sent. Messages with different keys have no order between them.
+- **Partition key**: the field that decides which partition a message goes to, and so which messages stay ordered together.
+- **FIFO queue with message groups**: a queue that delivers messages in order within each group ID and runs groups in parallel.
+- **Sequence number (version)**: a counter in each message that lets the consumer detect and drop stale or out-of-order updates.
+</Keywords>
+
+<Diagram caption="Same key, same partition, one consumer: the two updates for user 7 stay in order.">{`
+flowchart LR
+  P[Producer] -- key user-7: set A, then set B --> P1[Partition 1]
+  P -- key user-9 --> P2[Partition 2]
+  P1 --> C1[Consumer 1 applies A, then B]
+  P2 --> C2[Consumer 2]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Ordering by partition key", "FIFO queues and message groups", "Sequence numbers", "Handling out-of-order events"]} />
+
+<References level="detail" />

@@ -1,0 +1,45 @@
+---
+id: batch-processing
+title: Batch processing and MapReduce
+stage: s07-async
+order: 10
+tier: core
+summary: Process a large, fixed dataset offline, in parallel stages spread over many machines, reading from and writing to a distributed file system.
+prerequisites: [object-storage]
+related: [object-storage, stream-processing, oltp-vs-olap, change-data-capture, event-streaming-log, back-of-envelope]
+keywords: [batch processing, mapreduce, map, shuffle, reduce, distributed file system, gfs, hdfs, spark, data locality]
+sources: [mapreduce-paper, gfs-paper]
+---
+
+<Problem level="breadth">
+Every night you must turn 20 TB of yesterday's logs into per-customer usage bills. One machine reading at 200 MB per second needs more than a day just to read the data once. So you split the work across 500 machines. Now you must cut the input into pieces, send each piece to a machine, bring together all the records for each customer from every machine, restart the pieces that ran on machines that died at 3 a.m., and do it again tomorrow. Writing that plumbing for every job is most of the work.
+</Problem>
+
+<Solution level="breadth">
+**Batch processing** runs a job over a bounded dataset (yesterday's logs, the whole user table) and produces an output, usually on a schedule, with throughput mattering more than latency. Google's **MapReduce** (2004) made it simple: you write two small functions and the framework handles the rest. **Map** reads each input record and emits key-value pairs, such as (customer, bytes used). The framework then **shuffles**: it groups all pairs with the same key and sends them to the same machine. **Reduce** gets each key with all its values and combines them, such as summing a customer's bytes. Input and output live on a **distributed file system** (Google's GFS, later Hadoop's HDFS) that splits files into large blocks, keeps about three copies of each on different machines, and lets the scheduler run tasks on the machines that already hold the data. When a machine dies, its tasks simply run again elsewhere, because inputs are never changed. Later engines such as Apache Spark keep the same idea but chain many steps and keep data in memory between them. The trade-off: results arrive minutes or hours after the data, not in real time.
+</Solution>
+
+<Keywords level="breadth">
+- **Batch job**: a computation over a bounded input that runs to completion and writes an output.
+- **Map, shuffle, reduce**: emit key-value pairs from each record, group them by key across machines, then combine each group.
+- **Distributed file system (GFS, HDFS)**: a file system that spreads large files over many machines, in replicated blocks.
+- **Data locality**: running a task on the machine that already stores its input, to avoid moving data over the network.
+</Keywords>
+
+<Diagram caption="Map tasks read file blocks, the shuffle groups pairs by key, reduce tasks combine each key.">{`
+flowchart LR
+  F1[Block 1] --> M1[Map]
+  F2[Block 2] --> M2[Map]
+  F3[Block 3] --> M3[Map]
+  M1 --> SH{Shuffle by key}
+  M2 --> SH
+  M3 --> SH
+  SH --> R1[Reduce: customers A to M]
+  SH --> R2[Reduce: customers N to Z]
+  R1 --> O[(Output files)]
+  R2 --> O
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["The MapReduce model", "Distributed file systems (GFS, HDFS)", "Spark-style DAG execution", "Data locality"]} />
+
+<References level="detail" />

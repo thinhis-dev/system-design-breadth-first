@@ -1,0 +1,43 @@
+---
+id: cache-stampede-hot-keys
+title: Cache stampede and hot keys
+stage: s05-caching-cdn
+order: 5
+tier: advanced
+summary: When a popular key expires, many requests rebuild it at once and flood the database. Separately, one very hot key can overload a single cache node.
+prerequisites: [cache-invalidation]
+related: [cache-invalidation, cache-write-strategies, distributed-cache, shard-keys-hot-partitions, load-shedding-degradation, backpressure, rate-limiting]
+keywords: [cache stampede, thundering herd, dogpile, request coalescing, single flight, jittered ttl, hot key]
+sources: [wiki-cache-stampede, aws-bl-caching-challenges-and-strategies, memcache-facebook-paper, hi-caching]
+---
+
+<Problem level="breadth">
+The home page feed is cached with a 60-second TTL and takes two seconds to build. At 12:01:00 the entry expires, and during the next two seconds 5,000 requests all miss, all run the same heavy query, and all try to write the result back. The database, sized for a handful of rebuilds a minute, falls over, and the site goes down even though the cache was "working". On the same day, a celebrity's profile key gets so many reads that the one cache node holding it maxes out its CPU and network, while the other nodes sit idle.
+</Problem>
+
+<Solution level="breadth">
+A **cache stampede** (thundering herd, dogpile) happens when many requests miss on the same key at the same moment. The fixes stop them from all going to the database. **Request coalescing** (single flight) lets only one request rebuild the key while the others wait for its result; a short lock or a lease in the cache does the same across servers. **Early refresh** rebuilds a popular entry shortly before it expires, either in the background or by having one lucky request refresh it with a small probability, so it never goes cold. **Jittered TTLs** add a random spread to expiry times, so keys written together do not expire together. A **hot key** is a different problem: the key is cached, but one node cannot serve all its reads. Copy it to several nodes or keys and spread reads across the copies, or keep it in each app server's local memory for a few seconds.
+</Solution>
+
+<Keywords level="breadth">
+- **Cache stampede**: a burst of concurrent misses on one key, all rebuilding it from the source at once.
+- **Request coalescing**: merging concurrent requests for the same missing key into one source call.
+- **Early refresh**: rebuilding an entry before its TTL runs out, so readers keep getting hits.
+- **Jittered TTL**: a TTL with a random offset, so many keys do not expire at the same instant.
+- **Hot key**: one key with so much traffic that the single node holding it becomes the bottleneck.
+</Keywords>
+
+<Diagram caption="With coalescing, one request rebuilds the key and the rest wait for that result.">{`
+flowchart LR
+  R1[Request 1] --> C{Key expired}
+  R2[Request 2] --> C
+  R3[Request 5000] --> C
+  C -->|without coalescing: 5000 queries| DB[(Database)]
+  C -->|with coalescing: 1 query| L[One rebuild]
+  L --> DB
+  L -->|result shared| W[Waiting requests]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Request coalescing (single-flight)", "Probabilistic early refresh", "Locks and leases", "Jittered TTLs", "Replicating hot keys"]} />
+
+<References level="detail" />

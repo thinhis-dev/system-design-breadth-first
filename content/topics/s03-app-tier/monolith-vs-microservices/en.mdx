@@ -1,0 +1,49 @@
+---
+id: monolith-vs-microservices
+title: Monolith vs microservices
+stage: s03-app-tier
+order: 3
+tier: core
+summary: One deployable unit, or many small services that teams own and deploy on their own. Splitting buys team independence and costs network complexity.
+prerequisites: [stateless-services]
+related: [stateless-services, strangler-fig, multi-tenancy, api-gateway-bff, service-discovery, rpc-grpc, distributed-fallacies, saga]
+keywords: [monolith, modular monolith, microservices, bounded context, database per service, distributed monolith]
+sources: [fowler-microservices, msio-monolithic, primer-microservices]
+---
+
+<Problem level="breadth">
+The product started as one codebase, and it served you well. Now 60 engineers work in it. A release needs every team to agree, the test suite takes an hour, and a bug in the reporting code took checkout down last week. The search feature needs ten times more servers than the rest, but you can only scale the whole app at once. People start asking whether to split it into microservices, and others warn that it will make everything slower and harder.
+</Problem>
+
+<Solution level="breadth">
+A **monolith** is one deployable unit: all features in one codebase and one process type, usually with one database. It is simple to build, test, debug, and run, and calls between features are fast function calls. A **microservice architecture** splits the system into small services, each built around one business capability, owned by one team, deployed on its own, and talking to the others over the network. Each service ideally owns its data. Teams can then release, scale, and choose technology independently, and a failure can stay inside one service. The price is a distributed system: calls can be slow or fail, a change across services needs coordination, and a transaction that spans services is no longer a simple ACID transaction. A **modular monolith**, one deployable with strict internal boundaries, is the common middle ground, and most teams should start there.
+</Solution>
+
+<Keywords level="breadth">
+- **Monolith**: an application built and deployed as a single unit.
+- **Modular monolith**: one deployable, split inside into modules with clear boundaries that do not reach into each other's data.
+- **Microservice**: a small service around one business capability, owned and deployed by one team.
+- **Database per service**: each service owns its data, and others reach it only through the service's API.
+- **Distributed monolith**: services that must be deployed together because they are tightly coupled, with the costs of both styles and the benefits of neither.
+</Keywords>
+
+<Diagram caption="Inside a monolith, features call each other in process. Microservices call over the network and own their data.">{`
+flowchart LR
+  subgraph MONO[Monolith]
+    O[Orders] --- P[Payments]
+    P --- S[Search]
+    O --> DB1[(One database)]
+    P --> DB1
+    S --> DB1
+  end
+  subgraph MS[Microservices]
+    OS[Orders service] -->|HTTP or RPC| PS[Payments service]
+    OS --> D1[(Orders DB)]
+    PS --> D2[(Payments DB)]
+    SS[Search service] --> D3[(Search index)]
+  end
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Modular monolith", "Bounded contexts as service boundaries", "Database per service", "The distributed-monolith anti-pattern"]} />
+
+<References level="detail" />

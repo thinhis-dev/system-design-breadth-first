@@ -1,0 +1,57 @@
+- id: esl-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What happens to an event in a Kafka topic after a consumer reads it?
+  options:
+    - text: It stays in the log until the retention period ends. The consumer only moves its offset forward.
+      correct: true
+      why: Reading does not delete. That is what lets other groups read it and lets anyone replay it.
+    - text: It is deleted, like in a queue.
+      why: Deleting on read is queue behaviour. A log keeps events for the retention time.
+    - text: It moves to an archive topic.
+      why: Nothing moves. Only the reader's position changes.
+- id: esl-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What ordering does Kafka guarantee?
+  options:
+    - text: Events are in order within one partition, so events with the same key stay in order.
+      correct: true
+      why: There is no order across partitions. Pick the key so that events that must stay ordered share it.
+    - text: Every event in a topic is in global order.
+      why: A topic with several partitions has no single global order.
+    - text: No ordering at all.
+      why: Each partition is a strictly ordered log.
+- id: esl-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A topic has 6 partitions. To process faster, the team scales its consumer group from 6 to 12 consumers.
+  prompt: What happens?
+  options:
+    - text: Only 6 consumers get partitions. The other 6 sit idle, so throughput does not improve.
+      correct: true
+      why: In one group, each partition goes to one consumer. More parallelism needs more partitions.
+    - text: Throughput doubles, because each partition is now shared by two consumers.
+      why: A classic consumer group never splits one partition between two members.
+    - text: Every event is processed twice.
+      why: Consumers in the same group split the partitions, they do not duplicate them.
+- id: esl-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: A bug corrupted yesterday's analytics. The events are still within Kafka's 7-day retention. How do you fix the numbers?
+  options:
+    - text: Fix the bug, reset the analytics group's offsets to yesterday, and process the events again.
+      correct: true
+      why: Replay is a core feature of a log. Make sure the reprocessing overwrites rather than double-counts.
+    - text: Ask producers to send yesterday's events again.
+      why: The events are already stored. Producers rarely still have them.
+    - text: It cannot be fixed, because consumed events are gone.
+      why: That is true for a queue, not for a log within its retention time.

@@ -1,0 +1,57 @@
+- id: enc-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Why must a schema change work for both old and new code at the same time?
+  options:
+    - text: Readers and writers are deployed at different times, and stored data written by old code stays around.
+      correct: true
+      why: Rolling deploys and stored messages mean several versions always coexist, so each change must work in both directions.
+    - text: Because the database rejects any schema with more than one version.
+      why: Databases and message brokers happily store mixed versions. That is exactly why compatibility rules matter.
+    - text: It does not matter if you deploy fast enough.
+      why: Even a fast deploy has a window where old and new instances run side by side, and stored data does not get redeployed.
+- id: enc-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What does backward compatibility mean for a data format?
+  options:
+    - text: New code can read data that old code wrote.
+      correct: true
+      why: Backward means looking back at older data. Forward is the other direction.
+    - text: Old code can read data that new code wrote.
+      why: That is forward compatibility.
+    - text: The format can be converted back to JSON.
+      why: Many formats can be shown as JSON, but that is not what compatibility means.
+- id: enc-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A Protobuf message had field 3 named discount, which was removed last year. A developer adds a new field tax and gives it number 3 again. Old events with discount are still stored and replayed.
+  prompt: What breaks?
+  options:
+    - text: Replayed old events are read as if their discount values were tax values, so totals come out wrong without any error.
+      correct: true
+      why: Protobuf identifies fields by number, so the old bytes for field 3 now decode as tax. Retired numbers must be reserved, never reused.
+    - text: The Protobuf compiler refuses the new schema.
+      why: The compiler only stops reuse if the number was marked reserved. Here it was simply deleted.
+    - text: Nothing, because the field names are different.
+      why: Names do not travel in Protobuf bytes. Only numbers do.
+- id: enc-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: In Avro, you add a field to the reader's schema, and old data does not have it. What keeps reads from failing?
+  options:
+    - text: A default value on the new field, which the reader uses when the writer's data has no such field.
+      correct: true
+      why: Avro resolves the writer's schema against the reader's. A missing field with no default is an error.
+    - text: A new field number.
+      why: Avro matches fields by name, not by number. Field numbers are a Protobuf idea.
+    - text: Switching the payload to JSON.
+      why: JSON has no rules for missing fields at all. The reader would have to guess.

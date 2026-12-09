@@ -1,0 +1,42 @@
+---
+id: query-optimization-n-plus-one
+title: Query optimization and the N+1 problem
+stage: s02-database-basics
+order: 7
+tier: core
+summary: Measure which queries are slow or too many, read the query plan, and replace one-query-per-row loops with batched fetches.
+prerequisites: [database-indexes]
+related: [database-indexes, relational-databases, connection-pooling, caching-basics, denormalization-materialized-views, graphql, latency-numbers]
+keywords: [n+1 queries, eager loading, query plan, explain, slow query log, round trip]
+sources: [primer-sql-tuning, pg-using-explain, rails-eager-loading]
+---
+
+<Problem level="breadth">
+The orders page takes three seconds, yet no single query looks slow. The logs show 201 queries for one page load: one that fetches 100 orders, then one per order for its customer, then one per order for its items. Each query takes a millisecond or two, but every one is a separate round trip, and they add up. On another page a single report query reads millions of rows, and nobody knows why it ignores the index that was added for it.
+</Problem>
+
+<Solution level="breadth">
+Measure before changing anything. A **slow query log** lists queries above a time limit, and counting queries per request exposes loops. The **N+1 problem**, one query for a list plus one more per item, usually comes from an ORM that loads related rows lazily. The fix is to fetch related rows in a batch: a join, or one `WHERE id IN (...)` query for all items. ORMs call this **eager loading** (`includes` in Rails), and it turns 201 queries into three. For one slow query, run `EXPLAIN` to see the **query plan**: which tables it scans, which indexes it uses, and how many rows it expects at each step. `EXPLAIN ANALYZE` also runs the query and shows the real row counts, so you can see where the estimate and the reality split. Then add the right index, rewrite the query, or refresh the table statistics.
+</Solution>
+
+<Keywords level="breadth">
+- **N+1 queries**: one query for a list, then one extra query per row of that list.
+- **Eager loading**: fetching related rows up front in one batched query instead of one per row.
+- **Query plan**: the tree of steps (scans, index lookups, joins, sorts) the database will run for a query.
+- **EXPLAIN**: the SQL command that shows a query's plan with estimated costs and row counts.
+- **Slow query log**: a database log of queries that took longer than a set threshold.
+</Keywords>
+
+<Diagram caption="Same page, same data. N+1 makes 101 round trips; the batched version makes two.">{`
+flowchart LR
+  subgraph NP[N+1: 101 round trips]
+    A1[1 query: 100 orders] --> A2[100 queries: one customer each]
+  end
+  subgraph BT[Batched: 2 round trips]
+    B1[1 query: 100 orders] --> B2[1 query: customers WHERE id IN the 100 ids]
+  end
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Eager loading and batch fetching", "Reading EXPLAIN plans", "Slow-query analysis", "SQL tuning checklist"]} />
+
+<References level="detail" />

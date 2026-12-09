@@ -1,0 +1,39 @@
+---
+id: cdn-invalidation
+title: CDN invalidation and asset versioning
+stage: s05-caching-cdn
+order: 9
+tier: advanced
+summary: Get new content to users quickly, either by putting a version in each asset's URL or by purging the old copies from the edges.
+prerequisites: [cdn]
+related: [cdn, http-caching, cache-invalidation, object-storage, api-versioning]
+keywords: [cache busting, fingerprinted url, asset versioning, purge, invalidation, stale content, immutable]
+sources: [aws-cloudfront-invalidation, mdn-caching]
+---
+
+<Problem level="breadth">
+You ship a fix to `app.js` and deploy at noon. An hour later, half your users still run the old, broken script: the CDN edges and their browsers cached it with a one-day lifetime. Worse, some users get the new HTML with the old script, and the page breaks in a new way. Long cache lifetimes made the site fast, and now they keep the wrong file alive.
+</Problem>
+
+<Solution level="breadth">
+There are two ways out. **Versioned (fingerprinted) URLs**, also called cache busting, put a version or a hash of the content into the file name, such as `app.3f9a1c.js`. Each release produces new URLs, so no cache has the new file yet and every user fetches it, while the old URL can keep its long lifetime because its content will never change (`Cache-Control: max-age=31536000, immutable`). The HTML page that lists these URLs gets a short lifetime or `no-cache`, so it picks up the new names quickly. **Invalidation** (purge) tells the CDN to drop cached copies of a path, or of everything tagged with a label, so the next request goes to the origin. Purging is useful for content whose URL cannot change, but it takes time to reach every edge, providers may charge for it, and it cannot reach copies already in browsers or office proxies. That is why CDN providers recommend versioned names for files that change often.
+</Solution>
+
+<Keywords level="breadth">
+- **Fingerprinted URL**: a URL that contains a hash or version of the file's content, so new content means a new URL.
+- **Cache busting**: forcing clients to fetch new content by changing its URL.
+- **Purge or invalidation**: asking the CDN to remove cached copies before they expire.
+- **Purge by tag**: removing every cached object that carries a given label, such as all pages of one product.
+- **Stale-content window**: the time in which some users still get the old version after a change.
+</Keywords>
+
+<Diagram caption="Versioned URLs make new files cache misses at once; the old URL can stay cached forever.">{`
+flowchart LR
+  H[index.html, short TTL] -->|release 1| V1[app.3f9a1c.js, cached 1 year]
+  H -->|release 2| V2[app.8b20de.js, new URL, fetched fresh]
+  P[Purge request] -. for files that keep their URL .-> E[CDN edges]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Fingerprinted URLs", "Purge by path vs by tag", "TTL tuning", "Stale-content windows"]} />
+
+<References level="detail" />

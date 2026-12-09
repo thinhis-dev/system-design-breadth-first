@@ -1,0 +1,41 @@
+---
+id: realtime-communication
+title: "Real-time updates: polling, SSE, WebSockets"
+stage: s08-apis-communication
+order: 7
+tier: core
+summary: Ways for a server to get new data to a browser quickly, and what it costs to hold many open connections.
+prerequisites: [http-https]
+related: [http-versions, pub-sub, load-balancer, webhooks, stateless-services, sync-vs-async, rpc-grpc]
+keywords: [short polling, long polling, server-sent events, websockets, persistent connection, connection server, pub/sub fan-out]
+sources: [mdn-websockets-api, mdn-server-sent-events]
+---
+
+<Problem level="breadth">
+A chat app checks for new messages by calling `GET /messages?since=...` every two seconds from every open tab. With 200,000 users online that is 100,000 requests per second, and almost all of them answer "nothing new". Messages still feel slow, because a new one can wait up to two seconds for the next poll. HTTP is request-response: the server cannot speak until the client asks.
+</Problem>
+
+<Solution level="breadth">
+There are four common ways to push updates, from simplest to most capable. **Short polling** asks on a timer: easy, but wasteful and always a bit late. **Long polling** sends a request that the server holds open until there is news (or a timeout), then the client asks again at once: updates arrive quickly over plain HTTP, at the cost of many waiting requests. **Server-sent events** (SSE) keep one HTTP response open and let the server stream events down it, in one direction only; the browser's `EventSource` reconnects by itself. **WebSockets** upgrade an HTTP connection into a long-lived, two-way channel where both sides can send messages at any time, which suits chat, games, and collaborative editing. The last three all keep connections open, and that changes the server design: each server holds tens of thousands of mostly idle connections, load balancers must allow long-lived connections, and a message for a user must reach whichever server holds that user's connection. The usual answer is a layer of connection servers that subscribe to a pub/sub channel and forward each message to their connected clients. The trade-off: real-time delivery in exchange for stateful servers that are harder to scale and to deploy.
+</Solution>
+
+<Keywords level="breadth">
+- **Long polling**: the server holds a request open until it has data, then the client immediately sends the next request.
+- **Server-sent events (SSE)**: one long HTTP response over which the server streams events to the browser. Server to client only.
+- **WebSocket**: a persistent, two-way connection, started as an HTTP upgrade, on which both sides send messages freely.
+- **Connection server**: a server that holds clients' open connections and forwards messages to them, often fed by pub/sub.
+</Keywords>
+
+<Diagram caption="Clients hold open connections to connection servers. Pub/sub routes each message to the server that holds the recipient.">{`
+flowchart LR
+  A[User A] <-- WebSocket --> CS1[Connection server 1]
+  B[User B] <-- WebSocket --> CS2[Connection server 2]
+  CS1 -- A sends a message --> API[Chat service]
+  API --> DB[(Messages DB)]
+  API --> PS((Pub/sub: channel for user B))
+  PS --> CS2
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Short vs long polling", "Server-sent events", "WebSockets", "Stateful connection servers fed by pub/sub", "WebRTC for peer media"]} />
+
+<References level="detail" />

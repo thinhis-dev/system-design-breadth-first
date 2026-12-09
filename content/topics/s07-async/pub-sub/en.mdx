@@ -1,0 +1,40 @@
+---
+id: pub-sub
+title: Publish-subscribe
+stage: s07-async
+order: 3
+tier: core
+summary: A publisher sends a message to a topic, and every subscriber gets its own copy. This is the basic fan-out building block.
+prerequisites: [message-queues]
+related: [message-queues, event-streaming-log, event-driven-architecture, realtime-communication, webhooks, delivery-semantics]
+keywords: [publish-subscribe, topic, subscription, fan-out, push subscription, pull subscription, message filtering]
+sources: [azure-publisher-subscriber, gcp-pubsub-overview]
+---
+
+<Problem level="breadth">
+When an order is placed, five things must happen: charge the card, reserve stock, send a receipt, update analytics, and tell the loyalty service. The order service calls all five, one by one. Each new team that wants to react to orders must ask the order team to add another call and redeploy. If the analytics service is down, order placement fails. The order service has become a switchboard that knows every other service in the company.
+</Problem>
+
+<Solution level="breadth">
+In **publish-subscribe** (pub/sub), the order service **publishes** one message, "order placed", to a **topic** and is done. Each interested service has its own **subscription** to that topic, and the broker gives every subscription its own copy of every message: this is **fan-out**. The publisher does not know or care who is listening. A new team adds a subscription without touching the publisher, and a slow or failed subscriber only delays its own copy. Inside one subscription, several workers can still share the load like a normal queue. Subscribers either **pull** messages when they are ready, or ask the broker to **push** each message to an HTTP endpoint. The trade-off: the publisher cannot tell whether the downstream work succeeded, and the overall flow is harder to see, because no single piece of code lists all the reactions to an order.
+</Solution>
+
+<Keywords level="breadth">
+- **Topic**: a named channel that publishers send messages to.
+- **Subscription**: one consumer group's own stream of copies from a topic.
+- **Fan-out**: one published message delivered to many subscriptions.
+- **Push vs pull subscription**: the broker calls the subscriber's endpoint, or the subscriber asks the broker for messages.
+</Keywords>
+
+<Diagram caption="One published message. Every subscription gets its own copy.">{`
+flowchart LR
+  O[Order service] -- order placed --> T((Topic: orders))
+  T --> S1[Subscription: payments]
+  T --> S2[Subscription: stock]
+  T --> S3[Subscription: email]
+  T --> S4[Subscription: analytics]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Topics and subscriptions", "Fan-out", "Push vs pull subscriptions", "Message filtering"]} />
+
+<References level="detail" />

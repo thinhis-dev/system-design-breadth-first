@@ -1,0 +1,52 @@
+---
+id: data-modeling
+title: Data modeling
+stage: s02-database-basics
+order: 2
+tier: core
+summary: Turn the product's entities and its most common queries into a schema, and decide where to store each fact once and where to copy it.
+prerequisites: [relational-databases]
+related: [nosql-data-models, database-indexes, acid-transactions, zero-downtime-migrations, denormalization-materialized-views, sharding, shard-keys-hot-partitions]
+keywords: [data model, schema, entity, access pattern, normalization, denormalization, many-to-many]
+sources: [hi-data-modeling, aws-dynamodb-best-practices, primer-denormalization]
+---
+
+<Problem level="breadth">
+The team added tables as features shipped. Six months later the user's display name is copied into five tables, and after a rename they disagree. The home feed needs a seven-table join and takes a second. Tags were squeezed into a comma-separated text column, so "all posts tagged go" scans every row. None of this is a database bug. The schema was never designed around what the product reads and writes most.
+</Problem>
+
+<Solution level="breadth">
+Data modeling turns the product into a schema in a few steps. List the **entities** (users, posts, likes). Give each a stable, system-generated id. Name the relationships: one-to-many (a user has many posts) uses a foreign key; many-to-many (users like many posts) uses a join table. Then check the model against the **access patterns**, the queries the product runs most, and add indexes for them. Start **normalized**: store each fact in one place, so an update touches one row. **Denormalize**, meaning copy data next to where it is read, only for a hot read path you have measured, and accept that every copy must now be kept in sync. NoSQL stores without joins push this further: there you design from the access patterns first.
+</Solution>
+
+<Keywords level="breadth">
+- **Entity**: a thing the product tracks, usually one table, such as users or orders.
+- **Access pattern**: a concrete read or write the product does often, such as "the 20 newest posts by people I follow".
+- **Normalization**: storing each fact exactly once and linking to it by key.
+- **Denormalization**: storing copies of data where it is read, to avoid joins at the cost of keeping copies in sync.
+- **Join table**: a table of pairs of keys, such as likes(user_id, post_id), that models a many-to-many relationship.
+</Keywords>
+
+<Diagram caption="Users and posts are one-to-many. Likes is a join table for the many-to-many link between them.">{`
+erDiagram
+  USERS ||--o{ POSTS : writes
+  USERS ||--o{ LIKES : gives
+  POSTS ||--o{ LIKES : receives
+  USERS {
+    bigint id PK
+    string username
+  }
+  POSTS {
+    bigint id PK
+    bigint user_id FK
+    text content
+  }
+  LIKES {
+    bigint user_id FK
+    bigint post_id FK
+  }
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["One-to-many vs many-to-many", "Document vs relational modeling", "Access-pattern-first design", "Single-table design"]} />
+
+<References level="detail" />

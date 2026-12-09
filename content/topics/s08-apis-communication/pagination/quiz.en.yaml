@@ -1,0 +1,57 @@
+- id: page-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Why does LIMIT 50 OFFSET 100000 get slow?
+  options:
+    - text: The database must read and discard 100,000 rows before it can return the 50 you asked for.
+      correct: true
+      why: OFFSET is just a count of rows to skip. The database cannot jump without walking past them.
+    - text: Because the result is too large to send.
+      why: Only 50 rows are returned. The cost is in the skipped rows.
+    - text: Because OFFSET disables all indexes.
+      why: An index can still supply the order, but the skipped rows are still read.
+- id: page-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What does a pagination cursor usually encode?
+  options:
+    - text: The sort key of the last item on the page, such as its timestamp and ID.
+      correct: true
+      why: The next query asks for items after that key, using the index to jump there.
+    - text: The page number.
+      why: A page number is offset pagination in disguise.
+    - text: A copy of all the results, cached on the server.
+      why: Cursors point into live data. They do not hold result sets.
+- id: page-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A feed uses offset pagination, newest first. A user loads page 1 (items 1 to 20). Five new posts arrive. The user loads page 2 with OFFSET 20.
+  prompt: What does the user see?
+  options:
+    - text: The last five posts of page 1 appear again at the top of page 2.
+      correct: true
+      why: The new posts pushed every row down by five, so OFFSET 20 now starts at an old item. Cursors avoid this.
+    - text: The five new posts.
+      why: The new posts are at the top, on page 1. OFFSET 20 skips them.
+    - text: Exactly the next 20 older posts.
+      why: That is what a cursor would give. Offsets shift when rows are inserted.
+- id: page-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What do you give up by switching from offset to cursor pagination?
+  options:
+    - text: Jumping straight to an arbitrary page number, such as page 37.
+      correct: true
+      why: Cursors only know "after this item". That suits infinite scroll and sync, not numbered page links.
+    - text: Speed on deep pages.
+      why: Cursors are faster on deep pages, not slower.
+    - text: The ability to sort results.
+      why: Cursors require a stable sort order. They depend on it.

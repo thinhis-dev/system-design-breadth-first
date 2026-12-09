@@ -1,0 +1,47 @@
+---
+id: cache-write-strategies
+title: Cache read/write strategies
+stage: s05-caching-cdn
+order: 2
+tier: core
+summary: Cache-aside, read-through, write-through, write-behind, and refresh-ahead. The patterns that decide who fills and updates the cache, and when.
+prerequisites: [caching-basics]
+related: [caching-basics, cache-invalidation, cache-stampede-hot-keys, distributed-cache, transactional-outbox, change-data-capture]
+keywords: [cache-aside, lazy loading, read-through, write-through, write-behind, write-back, refresh-ahead]
+sources: [primer-when-to-update-the-cache, azure-cache-aside, hi-caching]
+---
+
+<Problem level="breadth">
+You add Redis in front of the database, and now every read and every write has to answer a question: who puts data into the cache, and who changes it when the database changes? One team fills the cache on reads, another updates it on writes, and a third writes to the cache and lets a job copy it to the database later. Users see stale prices on one page, and the analytics team lost an hour of events when a cache node restarted.
+</Problem>
+
+<Solution level="breadth">
+A few standard patterns answer the question. In **cache-aside** (lazy loading), the app checks the cache, on a miss reads the database and stores the result, and on a write updates the database and deletes the cached entry; it is the default, and only data that is actually read gets cached. **Read-through** is the same idea moved into the cache layer: the app asks only the cache, and the cache loads from the database on a miss (a CDN works this way). In **write-through**, every write goes to the cache, which writes the database before confirming, so the cache stays fresh at the cost of slower writes. In **write-behind** (write-back), writes go to the cache and reach the database later in batches: fast, but a cache crash loses whatever was not yet written. **Refresh-ahead** reloads popular entries shortly before they expire, so readers rarely see a miss.
+</Solution>
+
+<Keywords level="breadth">
+- **Cache-aside**: the app reads the cache, loads from the database on a miss, and invalidates the entry on write.
+- **Read-through**: the cache itself loads missing data from the database.
+- **Write-through**: each write updates the cache and the database before it is confirmed.
+- **Write-behind**: each write updates the cache now and the database later, asynchronously.
+- **Refresh-ahead**: popular entries are reloaded before their TTL runs out.
+</Keywords>
+
+<Diagram caption="Cache-aside: the app owns both paths. Reads fill the cache; writes update the database and delete the cached copy.">{`
+sequenceDiagram
+  participant A as App
+  participant C as Cache
+  participant D as Database
+  A->>C: get product 42
+  C-->>A: miss
+  A->>D: SELECT product 42
+  D-->>A: row
+  A->>C: set product 42, TTL 10 min
+  Note over A,D: later, on a write
+  A->>D: UPDATE product 42
+  A->>C: delete product 42
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Cache-aside", "Read-through", "Write-through", "Write-behind", "Refresh-ahead"]} />
+
+<References level="detail" />

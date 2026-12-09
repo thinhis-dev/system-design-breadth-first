@@ -1,0 +1,58 @@
+- id: idem-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Which operation is naturally idempotent?
+  options:
+    - text: Set the shipping address of order 7 to "12 High Street".
+      correct: true
+      why: Doing it twice leaves the same address. The second call changes nothing.
+    - text: Add 1 to the like counter.
+      why: Each repeat adds another 1, so repeats change the result.
+    - text: Charge the card 50 dollars.
+      why: Each repeat is a new charge, unless it carries an idempotency key.
+- id: idem-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: A client sends a payment request and gets a timeout. What does it know?
+  options:
+    - text: Nothing certain. The payment may or may not have happened.
+      correct: true
+      why: A timeout can mean the request was lost, or that only the response was lost. That ambiguity is why retries need idempotency.
+    - text: The payment failed, so it is safe to retry.
+      why: The server may have charged the card and lost only the reply.
+    - text: The payment succeeded.
+      why: The client has no evidence either way.
+- id: idem-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: An app creates a new idempotency key for every attempt, including retries, and sends it with each "charge" request. A response is lost and the app retries.
+  prompt: What happens?
+  options:
+    - text: The server sees a new key, treats the retry as a new payment, and charges again.
+      correct: true
+      why: The key must identify the operation, so every retry of it must reuse the same key.
+    - text: The server spots the duplicate by the amount and card.
+      why: Two real payments can have the same amount and card. The server relies on the key.
+    - text: The second request is rejected as a duplicate.
+      why: With a fresh key it does not look like a duplicate at all.
+- id: idem-c2
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A consumer reads "add 100 points" messages from a queue with at-least-once delivery. It updates the balance, then crashes before acking. The message is delivered again.
+  prompt: Which design keeps the balance right?
+  options:
+    - text: Store the message ID in a processed-messages table in the same transaction as the balance update, and skip IDs already present.
+      correct: true
+      why: The update and the record of it commit together, so a redelivery is recognised and skipped.
+    - text: Ack the message before updating the balance.
+      why: Then a crash after the ack loses the points. You trade duplicates for losses.
+    - text: Make the queue deliver each message exactly once.
+      why: Queues cannot promise that across consumer crashes. The consumer must handle repeats.

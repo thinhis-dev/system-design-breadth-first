@@ -1,0 +1,46 @@
+---
+id: concurrency-control
+title: Isolation levels and locking
+stage: s02-database-basics
+order: 4
+tier: core
+summary: How a database keeps two writers from spoiling each other's work, such as two withdrawals that overspend one balance.
+prerequisites: [acid-transactions]
+related: [relational-databases, distributed-locks, idempotency, consistency-models, distributed-transactions-2pc, shard-keys-hot-partitions]
+keywords: [isolation level, race condition, lost update, pessimistic locking, optimistic locking, select for update, mvcc]
+sources: [pg-transaction-iso, pg-explicit-locking, hi-dealing-with-contention, wiki-acid]
+---
+
+<Problem level="breadth">
+An account holds $100. Two withdrawals of $80 arrive at the same moment, each in its own transaction. Both read the balance, both see $100, both decide there is enough, and both write $20. The customer took out $160 from $100. Every step ran inside a transaction, yet the bug is still there. The same race sells the last concert seat twice and lets two users claim one username.
+</Problem>
+
+<Solution level="breadth">
+Transactions isolate work only as strictly as the **isolation level** says, and the common default (Read Committed in PostgreSQL) allows this "read, then decide, then write" race. Three tools close it. An **atomic conditional update** does the check and the write in one statement, such as `UPDATE accounts SET balance = balance - 80 WHERE id = 7 AND balance >= 80`, and the app checks how many rows changed. A **pessimistic lock** (`SELECT ... FOR UPDATE`) locks the row when it is read, so the second withdrawal waits and then sees $20. **Optimistic locking** adds a version column and writes only if the version is unchanged; the loser gets zero rows and retries. A stricter isolation level such as Serializable also works, at the cost of more aborted transactions that the app must retry.
+</Solution>
+
+<Keywords level="breadth">
+- **Lost update**: two transactions read the same value and both write, so one change silently overwrites the other.
+- **Isolation level**: how much a transaction may see of others' work. From weak to strict: Read Uncommitted, Read Committed, Repeatable Read, Serializable.
+- **Pessimistic locking**: lock the row before changing it, so other writers wait. Good when conflicts are frequent.
+- **Optimistic locking**: change the row only if its version has not moved since you read it, and retry otherwise. Good when conflicts are rare.
+- **MVCC**: multiversion concurrency control. The database keeps old row versions so readers do not block writers.
+</Keywords>
+
+<Diagram caption="A lost update. Both transactions read 100 before either writes.">{`
+sequenceDiagram
+  participant T1 as Withdrawal 1
+  participant DB as Database
+  participant T2 as Withdrawal 2
+  T1->>DB: read balance
+  DB-->>T1: 100
+  T2->>DB: read balance
+  DB-->>T2: 100
+  T1->>DB: write 100 - 80 = 20
+  T2->>DB: write 100 - 80 = 20
+  Note over DB: 160 paid out, balance shows 20
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Anomalies (dirty read, lost update, write skew)", "SELECT ... FOR UPDATE", "Optimistic locking with a version column", "MVCC", "Atomic conditional updates"]} />
+
+<References level="detail" />

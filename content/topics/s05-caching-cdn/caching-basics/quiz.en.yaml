@@ -1,0 +1,57 @@
+- id: cb-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What decides whether a cache actually takes load off the database?
+  options:
+    - text: The hit ratio, the share of reads answered by the cache.
+      correct: true
+      why: Only hits save work. A cache with a low hit ratio adds a hop and saves little.
+    - text: The amount of memory the cache server has.
+      why: Memory helps hold the working set, but a large cache of rarely read keys still misses.
+    - text: Whether the cache is written in a fast language.
+      why: Speed per lookup matters little if most lookups miss.
+- id: cb-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: The database is overloaded by writes from an event pipeline. Will adding a read cache fix it?
+  options:
+    - text: No. A read cache serves repeated reads; it does nothing for write load.
+      correct: true
+      why: Caches help when the same data is read many times. Write load needs batching, queues, or more write capacity.
+    - text: Yes. Any cache reduces database load.
+      why: This is the classic mistake. The writes still have to reach the database.
+    - text: Yes, as long as the TTL is long enough.
+      why: TTLs control how long reads are served from the cache. Writes are untouched.
+- id: cb-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: keywords
+  scenario: A shop caches product pages with a 95% hit ratio, and the database was resized to handle only the 5% of reads that miss. One night the cache cluster restarts and comes back empty.
+  prompt: What happens first?
+  options:
+    - text: Every read misses at once, the database gets about 20 times its normal read load, and it slows down or falls over.
+      correct: true
+      why: A database sized for the miss rate depends on the cache. Plan for cold starts, for example by warming the cache or limiting traffic.
+    - text: Users see old prices until the cache refills.
+      why: An empty cache has nothing stale to serve. The problem is load, not staleness.
+    - text: Nothing, because the cache refills in a few milliseconds.
+      why: It refills only as requests miss, which is exactly the load spike.
+- id: cb-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Which data is the worst fit for a cache?
+  options:
+    - text: An account balance that must be exact on every read and changes on most requests.
+      correct: true
+      why: It is rarely read twice before it changes, and a stale copy is costly. Read it from the source.
+    - text: A product description that changes a few times a day and is read thousands of times a minute.
+      why: Many reads per change, and small staleness is fine. That is the ideal case.
+    - text: A list of countries for a sign-up form.
+      why: It almost never changes and is read constantly. Cache it with a long TTL.

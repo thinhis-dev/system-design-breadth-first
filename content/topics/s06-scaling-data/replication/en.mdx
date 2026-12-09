@@ -1,0 +1,41 @@
+---
+id: replication
+title: Leader-follower replication
+stage: s06-scaling-data
+order: 1
+tier: core
+summary: Keep copies of the database on several machines. One leader takes the writes, followers copy them and serve reads.
+prerequisites: [relational-databases, failover-redundancy]
+related: [replication-lag-read-your-writes, multi-leader-leaderless, sharding, failover-redundancy, consensus-leader-election, cap-pacelc, change-data-capture, multi-region]
+keywords: [replication, leader, follower, read replica, synchronous replication, asynchronous replication, failover, write-ahead log]
+sources: [primer-master-slave-replication, pg-high-availability]
+---
+
+<Problem level="breadth">
+Your product runs on one database server. Reads have grown to ten times the writes, and the CPU is busy all day answering the same kind of `SELECT`. Worse, the data lives on one disk in one machine. If that machine dies, the product is down until someone restores last night's backup, and every order since then is gone. You need more machines that can answer reads, and a second copy of the data that is ready to take over.
+</Problem>
+
+<Solution level="breadth">
+Replication keeps a copy of the same data on several servers. In the leader-follower setup, one server is the **leader** (also called primary): every write goes to it. The leader records each change in its log and streams the log to the **followers** (replicas), which apply the same changes in the same order. Followers can serve read queries, so read load spreads over many machines. If the leader fails, a follower is promoted to be the new leader. The key choice is when a write counts as done. With **synchronous** replication the leader waits until a follower has the change, so a failover loses nothing, but every write is slower. With **asynchronous** replication the leader answers at once, so writes stay fast, but followers lag a little behind and the last few writes can be lost if the leader dies.
+</Solution>
+
+<Keywords level="breadth">
+- **Leader (primary)**: the one server that accepts writes and sends the changes to the others.
+- **Follower (replica, standby)**: a server that copies the leader's changes and can serve reads.
+- **Synchronous replication**: a write is confirmed only after at least one follower has it. Safer, slower.
+- **Asynchronous replication**: a write is confirmed as soon as the leader has it. Faster, but followers lag and recent writes can be lost in a failover.
+- **Failover**: promoting a follower to leader when the old leader fails.
+</Keywords>
+
+<Diagram caption="Writes go to the leader. Followers replay its log and answer reads.">{`
+flowchart LR
+  App[App servers] -- writes --> L[(Leader)]
+  App -- reads --> F1[(Follower 1)]
+  App -- reads --> F2[(Follower 2)]
+  L -- change log --> F1
+  L -- change log --> F2
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Sync vs async replication", "Read replicas", "Failover and promotion", "Physical vs logical replication"]} />
+
+<References level="detail" />

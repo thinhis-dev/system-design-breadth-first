@@ -1,7 +1,7 @@
 ---
 phase: 8
 title: "Breadth content wave B: stages 6 to 9"
-status: pending
+status: in-progress
 priority: P1
 effort: "3d"
 dependencies: [6]
@@ -49,3 +49,9 @@ The topic data comes from [the topic inventory](research/researcher-01-topic-inv
 
 - `npm run check:content` passes, and all 55 topics exist.
 - A sample of two topics per stage passes the review checklist.
+
+## Progress (2026-12-10)
+
+- S6, S7 and S8 are done: 39 topics, written by one writer. The 7 new sources are merged and the `aws-sqs-fifo` URL is updated.
+- S9 is deferred by the mentor. The stage shows as "Coming soon". Links to S9 topic ids stay as pending links, so `--allow-pending` must stay in CI until S9 is written or those links are removed.
+- All 83 topics render on desktop (breadth and deep paths) and on a phone with no errors, failed diagrams, clipped labels or overflow.

@@ -1,0 +1,57 @@
+- id: acid-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: A transfer runs two separate UPDATE statements, one per account, with no transaction around them. What can go wrong?
+  options:
+    - text: A crash between the two statements leaves one account changed and the other not.
+      correct: true
+      why: Each statement commits on its own, so a failure in between leaves a half-done transfer.
+    - text: The second statement always fails because the first holds a lock.
+      why: A single-statement change releases its locks when it commits. The two do not block each other.
+    - text: Nothing, because the database runs statements from one request in order.
+      why: Order is not the issue. Without a transaction, nothing ties the two changes together if one fails.
+- id: acid-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What does durability promise?
+  options:
+    - text: After COMMIT returns, the change survives a crash or power loss of the database server.
+      correct: true
+      why: The database writes the change to an on-disk log before it confirms the commit.
+    - text: The change is copied to a second data center.
+      why: That is replication. Durability in ACID is about one database surviving its own crash.
+    - text: Changes are saved even if the transaction never commits.
+      why: The opposite. Uncommitted changes are thrown away.
+- id: acid-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: An app runs BEGIN, debits Alice's account, and then its process is killed before it sends COMMIT. The connection to the database drops.
+  prompt: What happens to the debit?
+  options:
+    - text: The database rolls it back, so Alice's balance is unchanged.
+      correct: true
+      why: An unfinished transaction is aborted when its session ends. Atomicity means a partial transfer never becomes visible.
+    - text: The debit stays, and the credit to Bob is lost.
+      why: That is what happens without a transaction. Inside one, the debit was never committed.
+    - text: The database waits for the app to come back and finish.
+      why: The database cannot resume app logic. It ends the transaction and undoes its work.
+- id: acid-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What does the "C" in ACID refer to?
+  options:
+    - text: Each transaction moves the data from one valid state to another under the declared rules, such as constraints.
+      correct: true
+      why: ACID consistency is about invariants like "balance never below zero" or "every order has a customer".
+    - text: All replicas of the database return the same value.
+      why: That is consistency in the CAP sense, a different idea about distributed copies.
+    - text: Queries always return rows in the same order.
+      why: SQL does not promise any row order without ORDER BY.

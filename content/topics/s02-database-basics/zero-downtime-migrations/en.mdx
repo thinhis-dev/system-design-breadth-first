@@ -1,0 +1,41 @@
+---
+id: zero-downtime-migrations
+title: Zero-downtime schema and data migrations
+stage: s02-database-basics
+order: 11
+tier: advanced
+summary: Change a live schema or move live data in small, reversible steps, so old and new code keep working while traffic flows.
+prerequisites: [data-modeling, acid-transactions]
+related: [data-modeling, acid-transactions, encoding-and-schemas, replication, replication-lag-read-your-writes, change-data-capture, strangler-fig, api-versioning]
+keywords: [online migration, expand and contract, dual write, backfill, online schema change, cut-over]
+sources: [stripe-online-migrations, gh-ost]
+---
+
+<Problem level="breadth">
+You need to split `name` into `first_name` and `last_name` on a users table with 200 million rows. A single `ALTER TABLE` and one big `UPDATE` would lock the table or flood the database for an hour, and the replicas would fall far behind. During a rolling deploy, the old app version is still running and still writes only `name`. The business will not accept a maintenance window, so the change has to happen while every request keeps working.
+</Problem>
+
+<Solution level="breadth">
+Make the change in small steps, each one deployed alone and each one safe for both the old and the new code. This is **expand and contract**. Expand: add the new columns or table without removing anything. **Dual write**: the app writes both the old and the new shape for every change. **Backfill**: copy existing rows to the new shape in small, throttled batches, so the database and replicas keep up. Switch reads to the new shape, and compare the two for a while. Stop writing the old shape. Contract: drop the old column once no running code reads or writes it. Every step can be rolled back until the last one. For changes to big MySQL tables, online schema-change tools such as gh-ost fill a copy of the table in the background, follow ongoing changes, and swap the copy in at a moment you choose.
+</Solution>
+
+<Keywords level="breadth">
+- **Expand and contract**: add the new structure first, move everything over, remove the old structure last.
+- **Dual write**: writing every change to both the old and the new structure during the move.
+- **Backfill**: copying existing data into the new structure in small batches.
+- **Online schema change**: a tool that changes a large table by creating and filling a copy while traffic continues.
+- **Cut-over**: the moment reads or the table itself switch from old to new.
+</Keywords>
+
+<Diagram caption="Each step is a separate deploy. Old and new code both work at every step.">{`
+flowchart LR
+  E[Expand: add new column] --> DW[Dual write old and new]
+  DW --> BF[Backfill old rows in batches]
+  BF --> SR[Switch reads, compare]
+  SR --> SW[Stop writing old]
+  SW --> C[Contract: drop old column]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Expand-migrate-contract", "Throttled backfills", "Dual writes and dual reads", "Online schema-change tools"]} />
+
+<References level="detail" />

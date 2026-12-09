@@ -1,0 +1,57 @@
+- id: mapr-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: In MapReduce, what happens between the map and reduce steps?
+  options:
+    - text: The shuffle groups all key-value pairs by key and sends each key's pairs to the same reducer.
+      correct: true
+      why: Reduce needs every value for a key in one place, so the framework moves data across machines.
+    - text: The results are written to the production database.
+      why: Intermediate data stays inside the job. Only the final output is written out.
+    - text: Each map task waits for user approval.
+      why: The job runs without humans. The shuffle is automatic.
+- id: mapr-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: When is batch processing the right tool?
+  options:
+    - text: When you process a large, fixed dataset and the result can arrive minutes or hours later, such as nightly billing.
+      correct: true
+      why: Batch trades latency for throughput and simplicity on bounded inputs.
+    - text: When a fraud check must run before a payment is approved.
+      why: That needs an answer in milliseconds, which is a request or stream problem.
+    - text: When users need to see a like count update instantly.
+      why: Instant updates need a write path or a stream, not a nightly job.
+- id: mapr-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A nightly MapReduce job runs on 300 machines. Halfway through, 4 machines die, taking their running map tasks with them.
+  prompt: What does the framework do?
+  options:
+    - text: It runs those tasks again on other machines, reading the same unchanged input blocks from their replicas.
+      correct: true
+      why: Inputs are immutable and replicated, so re-running a task is safe and simple.
+    - text: It fails the whole job and starts over from the beginning.
+      why: Only the lost tasks rerun. That is why the model copes well with failures.
+    - text: It skips the lost data and produces a partial result.
+      why: MapReduce reruns lost work rather than dropping it.
+- id: mapr-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Why does the scheduler try to run map tasks on the machines that store their input blocks?
+  options:
+    - text: Reading local disk avoids sending terabytes over the network, which is often the bottleneck.
+      correct: true
+      why: Moving the computation to the data is cheaper than moving the data.
+    - text: Because remote reads are not allowed in a distributed file system.
+      why: Remote reads work. They are just slower and load the network.
+    - text: To keep the output sorted.
+      why: Sorting happens in the shuffle. Locality is about input reads.

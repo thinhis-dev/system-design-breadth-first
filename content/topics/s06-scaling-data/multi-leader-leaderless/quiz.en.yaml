@@ -1,0 +1,57 @@
+- id: mll-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What new problem appears as soon as more than one node can accept writes?
+  options:
+    - text: Two nodes can accept different changes to the same record at the same time, and the system must resolve the conflict.
+      correct: true
+      why: With one leader, the leader orders all writes. With several writers, no single node sees the order first.
+    - text: Reads can no longer be served by replicas.
+      why: Replicas still serve reads. The new problem is on the write side.
+    - text: Writes become slower for every user.
+      why: Usually the opposite. Users write to a nearby node, so writes get faster.
+- id: mll-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Why would a team choose multi-leader replication over a single leader?
+  options:
+    - text: So users in each region can write to a nearby node, and writes keep working when a region or a link fails.
+      correct: true
+      why: Low write latency far from the leader and write availability during failures are the usual reasons.
+    - text: To get stronger consistency than a single leader.
+      why: Multi-leader gives weaker consistency, because concurrent writes can conflict.
+    - text: To remove the need for backups.
+      why: Replication copies mistakes too. A bad delete reaches every leader. Backups are still needed.
+- id: mll-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: Two leaders, one in Europe and one in Asia, use last-write-wins. Within the same second, an editor in Europe fixes a typo in an article title and an editor in Asia adds a word to the same title. The Asian server's clock runs 300 ms fast.
+  prompt: What happens?
+  options:
+    - text: One edit is silently lost. The Asian write wins because its timestamp looks later, even if it really happened first.
+      correct: true
+      why: Last-write-wins keeps one value and drops the rest, and it trusts clocks that can drift.
+    - text: Both edits are merged into one title.
+      why: Merging needs a merge rule or a data type built for it, such as a CRDT. LWW keeps exactly one value.
+    - text: Both writes are rejected and the editors must try again.
+      why: Multi-leader systems accept both writes locally. The conflict shows up only later, during replication.
+- id: mll-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Why did Dynamo keep conflicting versions of a shopping cart instead of using last-write-wins?
+  options:
+    - text: Last-write-wins could silently drop an item a customer added. Merging both versions keeps every added item.
+      correct: true
+      why: For a cart, losing an "add" costs a sale, while a removed item that comes back is a small annoyance.
+    - text: Keeping versions makes reads faster.
+      why: Returning several versions makes reads more work, not less.
+    - text: Dynamo has no clocks, so it cannot compare timestamps.
+      why: The reason is the business cost of lost writes, not missing clocks.

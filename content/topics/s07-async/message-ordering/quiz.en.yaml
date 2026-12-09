@@ -1,0 +1,57 @@
+- id: ord-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Why do most brokers offer ordering per key or per partition instead of one global order?
+  options:
+    - text: Global order would force every message through one consumer, so the system could not process in parallel.
+      correct: true
+      why: Per-key order keeps what must be ordered together and lets everything else run in parallel.
+    - text: Global order is impossible to implement.
+      why: It is possible, with one partition and one consumer. It just does not scale.
+    - text: Customers rarely care about order.
+      why: Many workloads care a lot, for example account changes. They usually need order per entity, not globally.
+- id: ord-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Order events must be processed in order for each order, across 12 Kafka partitions. What key should producers use?
+  options:
+    - text: The order ID.
+      correct: true
+      why: All events of one order land in one partition and stay in order. Different orders spread across partitions.
+    - text: A random key, for even spread.
+      why: Events of one order would land in different partitions and lose their order.
+    - text: The event type, such as created or shipped.
+      why: Events of one order would be split by type, and a few types would make hot partitions.
+- id: ord-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: A standard (non-FIFO) queue carries "set price" messages for products. Several workers run in parallel. A product's price is changed to 10, then quickly to 12.
+  prompt: What can the final price be?
+  options:
+    - text: Either 12 or 10, depending on which worker finishes last.
+      correct: true
+      why: Parallel workers on an unordered queue can apply updates in any order. Use per-product ordering or version checks.
+    - text: Always 12, because it was sent last.
+      why: Sent last does not mean applied last when workers race.
+    - text: Neither. The queue rejects the second update.
+      why: The queue accepts both. The race happens in the consumers.
+- id: ord-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Messages for one account can arrive out of order after retries. What lets the consumer still end in the right state?
+  options:
+    - text: Each message carries a version number, and the consumer ignores any message older than the version it has stored.
+      correct: true
+      why: Version checks make stale updates harmless, whatever order they arrive in.
+    - text: Process messages faster.
+      why: Speed does not fix order. Races still happen.
+    - text: Use the arrival time at the consumer to sort messages.
+      why: Arrival time is exactly what retries scramble.

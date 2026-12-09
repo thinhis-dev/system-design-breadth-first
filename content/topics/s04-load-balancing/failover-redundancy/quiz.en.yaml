@@ -1,0 +1,58 @@
+- id: fo-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What is the difference between active-passive and active-active?
+  options:
+    - text: In active-passive a standby waits and takes over on failure; in active-active all copies serve traffic all the time.
+      correct: true
+      why: Active-passive keeps spare capacity idle. Active-active uses it, but the survivors must absorb a failed copy's load.
+    - text: Active-active needs no health checks.
+      why: Both setups need to detect failure. Active-active must stop sending traffic to a dead copy too.
+    - text: Active-passive has no downtime at all during failover.
+      why: Takeover takes time, from seconds for a hot standby to minutes for a cold one.
+- id: fo-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: An instance is still starting up and warming its cache. Which check should fail so it gets no traffic yet?
+  options:
+    - text: The readiness check.
+      correct: true
+      why: Readiness says whether an instance can serve now. Failing it keeps traffic away without restarting the instance.
+    - text: The liveness check.
+      why: A failed liveness check gets the instance restarted, which would loop during a slow startup.
+    - text: Neither, the load balancer can tell on its own.
+      why: The balancer only knows what the checks tell it.
+- id: fo-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: The health check only tests that the server accepts a TCP connection on port 443. One night the app process deadlocks; the port stays open, but every request hangs until it times out.
+  prompt: What happens?
+  options:
+    - text: The balancer keeps sending traffic to the stuck server, so a share of users time out until a person notices.
+      correct: true
+      why: A shallow check only proves the port is open. The check must exercise the real request path.
+    - text: The balancer removes the server at once.
+      why: The TCP check keeps passing, so the balancer sees nothing wrong.
+    - text: The server restarts itself automatically.
+      why: Nothing triggers a restart unless a liveness check fails.
+- id: fo-c2
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: Two database servers run active-passive with heartbeats over one network link. The link fails, but both servers keep running and both can still reach the clients.
+  prompt: What is the danger?
+  options:
+    - text: Split brain, where the standby promotes itself while the old active keeps accepting writes, and the two copies diverge.
+      correct: true
+      why: Missing heartbeats look like a dead peer. Fencing or a quorum is needed to make sure only one side acts as active.
+    - text: Both servers shut down to be safe.
+      why: Without extra rules, neither side has a reason to stop. That is exactly why split brain happens.
+    - text: Nothing, because the clients pick the right server.
+      why: Clients cannot tell which side is the real active one.

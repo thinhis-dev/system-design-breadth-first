@@ -1,0 +1,57 @@
+- id: pds-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: A Bloom filter says an item is not in the set. How sure can you be?
+  options:
+    - text: Completely sure. Bloom filters have no false negatives.
+      correct: true
+      why: If any of the item's bits is 0, the item was never added. Only "probably yes" can be wrong.
+    - text: About 99% sure, depending on the error rate.
+      why: The error rate applies to "probably yes" answers, not to "no".
+    - text: Not sure at all. You must always check the real store.
+      why: A "no" is certain, which is why it can skip the real lookup.
+- id: pds-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: You need the number of unique visitors per day, and an error of about 1% is fine. Which tool fits?
+  options:
+    - text: HyperLogLog.
+      correct: true
+      why: It estimates distinct counts in a few kilobytes, however many visitors there are.
+    - text: A Bloom filter.
+      why: A Bloom filter tests membership. It does not report how many distinct items it holds.
+    - text: A set of every visitor ID in memory.
+      why: Exact, but its memory grows with every visitor. That is what HyperLogLog avoids.
+- id: pds-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A sign-up form uses a fixed-size Bloom filter of taken usernames to answer "is this name free?" quickly, and rejects any name the filter says is probably taken. The filter was sized for 1 million names and now holds 10 million.
+  prompt: What do users notice?
+  options:
+    - text: Many free names are rejected as taken, because an overfilled filter returns "probably present" far more often.
+      correct: true
+      why: The false-positive rate climbs as the filter fills. Confirm "probably taken" against the database, and size the filter for growth.
+    - text: Some taken names are accepted, causing duplicate accounts.
+      why: Bloom filters do not give false "no" answers, so a taken name is never reported free.
+    - text: Nothing, because the error rate is fixed at creation.
+      why: The chosen rate holds only up to the planned capacity.
+- id: pds-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Why can you not simply remove an item from a plain Bloom filter?
+  options:
+    - text: Its bits are shared by many items, so clearing them could make other items look absent.
+      correct: true
+      why: That would create false negatives. Counting Bloom filters or cuckoo filters support deletes.
+    - text: Removing items is allowed but slow.
+      why: The problem is correctness, not speed.
+    - text: Items are stored encrypted.
+      why: A Bloom filter stores only bits set by hashes, not the items.

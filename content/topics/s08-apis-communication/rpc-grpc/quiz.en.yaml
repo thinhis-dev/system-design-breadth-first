@@ -1,0 +1,57 @@
+- id: grpc-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What does an IDL such as a .proto file give two teams that call each other?
+  options:
+    - text: One shared contract from which typed client and server code is generated, so mismatched fields show up at compile time.
+      correct: true
+      why: The contract is the source of truth, and generated code keeps both sides in step.
+    - text: Faster network connections.
+      why: The binary encoding helps, but the main gain of an IDL is a checked contract.
+    - text: Automatic retries of failed calls.
+      why: Retries are a client policy. The IDL describes methods and types.
+- id: grpc-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Where does gRPC usually fit best?
+  options:
+    - text: Calls between internal services that you control on both sides.
+      correct: true
+      why: Typed contracts, binary encoding, and streaming pay off when both ends share the generated code.
+    - text: A public API called directly from any web browser.
+      why: Browsers cannot speak native gRPC without a proxy such as gRPC-Web. REST or GraphQL is the usual edge choice.
+    - text: Serving static files to users.
+      why: Static files belong on a web server or CDN.
+- id: grpc-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: Checkout calls Pricing, which calls Discounts. Checkout gives up after 2 seconds, but Pricing and Discounts have no deadlines and keep working for 30 seconds on each abandoned request. Traffic is high.
+  prompt: What breaks?
+  options:
+    - text: Pricing and Discounts fill up with work nobody is waiting for, and they slow down or fail for every caller.
+      correct: true
+      why: Passing the deadline down the chain lets each service stop work that can no longer be used.
+    - text: Nothing, because Checkout already returned an error.
+      why: The error stops Checkout's wait, not the work running in the other services.
+    - text: Checkout's 2-second timeout makes Discounts faster.
+      why: Discounts never learns about the timeout without a propagated deadline.
+- id: grpc-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: A dashboard needs a live feed of price updates from a service. Which gRPC call type fits?
+  options:
+    - text: A server-streaming RPC, where the client sends one request and the server sends a stream of updates.
+      correct: true
+      why: Streaming keeps one call open and pushes many messages, instead of polling.
+    - text: A unary RPC called in a tight loop.
+      why: That is polling with extra overhead.
+    - text: A client-streaming RPC.
+      why: That streams from client to server, the wrong direction here.

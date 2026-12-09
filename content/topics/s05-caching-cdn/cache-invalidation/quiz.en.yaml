@@ -1,0 +1,57 @@
+- id: cinv-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: After updating a row in the database, why do many systems delete the cache entry rather than write the new value into it?
+  options:
+    - text: Deletes are safe to repeat and cannot leave an older value in the cache when two updates arrive out of order.
+      correct: true
+      why: Two writers that each set their value can finish in either order. A delete just makes the next read load the latest row.
+    - text: Writing to a cache is slower than deleting from it.
+      why: Both are fast. The reason is correctness under concurrency.
+    - text: Caches do not support updating existing keys.
+      why: They do. Updating is allowed but more error-prone.
+- id: cinv-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Why keep a TTL on entries even when every write deletes its cache entry?
+  options:
+    - text: If a delete is ever missed or loses a race, the stale entry still expires in bounded time.
+      correct: true
+      why: Invalidation code can fail or race. The TTL caps the damage.
+    - text: Because deletes do not work without a TTL.
+      why: Deletes work on any key. The TTL is a backup.
+    - text: To make the cache use less CPU.
+      why: TTLs are about freshness, not CPU.
+- id: cinv-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A reader misses the cache, reads user 7 from the database, and then pauses for a garbage collection. Meanwhile a writer updates user 7 and deletes the cache entry. The reader resumes and stores what it read. Entries have a one-hour TTL.
+  prompt: What do users see?
+  options:
+    - text: The old profile for up to an hour, because the reader put the pre-update value back after the delete.
+      correct: true
+      why: This is the stale-set race. Leases, or versioned writes, stop the late fill.
+    - text: The new profile, because the writer deleted the entry.
+      why: The delete happened before the reader's set, so the set wins.
+    - text: An error, because the cache detects the conflict.
+      why: A plain cache does not detect it. That is why leases exist.
+- id: cinv-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Ten services write to the same tables, and some forget to delete cache entries. What fix removes that whole class of bug?
+  options:
+    - text: Drive invalidation from the database's change log, so every committed change triggers the delete.
+      correct: true
+      why: Change data capture sees every write, whichever service made it, so no path can skip the delete.
+    - text: Shorten all TTLs to one second.
+      why: That caps staleness but kills the hit ratio and multiplies database load.
+    - text: Add a second cache in front of the first.
+      why: More copies make consistency harder, not easier.

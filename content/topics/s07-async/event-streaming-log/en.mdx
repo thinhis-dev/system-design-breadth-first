@@ -1,0 +1,45 @@
+---
+id: event-streaming-log
+title: Event streaming and the distributed log
+stage: s07-async
+order: 4
+tier: core
+summary: A partitioned, append-only log that keeps events for days, so many consumer groups can read it at their own pace and replay it when needed.
+prerequisites: [pub-sub]
+related: [pub-sub, message-queues, message-ordering, delivery-semantics, stream-processing, change-data-capture, event-sourcing, replication]
+keywords: [kafka, distributed log, topic, partition, offset, consumer group, retention, replay, log compaction]
+sources: [kafka-intro, kafka-design]
+---
+
+<Problem level="breadth">
+A queue deletes each message once it is processed. That was fine until the analytics team shipped a bug that miscounted a day of clicks: the raw events are gone, so the numbers cannot be fixed. A new recommendation service wants last week's events to warm up, and there are none. And at 500,000 events per second, a broker that tracks the state of every single message, per consumer, becomes the bottleneck.
+</Problem>
+
+<Solution level="breadth">
+An event streaming platform such as Apache Kafka stores events in a **log**: an append-only list where new events go at the end and are never changed. Reading does not delete anything. Events stay for a set **retention** time, such as seven days, or forever. Each consumer just remembers its position in the log, its **offset**, so it can read at its own pace or rewind and **replay** old events after a bug. A topic is split into **partitions**, which are spread across brokers, so writes and reads scale out. Events with the same key (for example a user ID) go to the same partition, and order is kept within a partition. A **consumer group** shares the partitions among its members, so each partition is read by one member of the group, and many groups read the same topic independently. Partitions are also replicated across brokers for durability. The trade-off: ordering exists only within a partition, the number of partitions caps how many consumers in a group can work in parallel, and running a Kafka cluster is real operational work.
+</Solution>
+
+<Keywords level="breadth">
+- **Log**: an ordered, append-only sequence of events. Old entries are not changed by reading.
+- **Partition**: one ordered slice of a topic's log, stored on one leader broker and replicated to others.
+- **Offset**: the position of an event in a partition. A consumer stores the offset of the next event to read.
+- **Consumer group**: a set of consumers that split a topic's partitions between them, each partition read by one member.
+- **Retention**: how long the log keeps events, by time or size, regardless of whether they were read.
+</Keywords>
+
+<Diagram caption="Producers append to partitions. Each consumer group tracks its own offsets and reads at its own pace.">{`
+flowchart LR
+  P[Producers] -- key decides partition --> P0[Partition 0]
+  P --> P1[Partition 1]
+  P --> P2[Partition 2]
+  P0 --> GA1[Group A: consumer 1]
+  P1 --> GA1
+  P2 --> GA2[Group A: consumer 2]
+  P0 --> GB[Group B: replaying from last week]
+  P1 --> GB
+  P2 --> GB
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Partitions and consumer groups", "Offsets and replay", "Retention and log compaction", "Log vs queue"]} />
+
+<References level="detail" />

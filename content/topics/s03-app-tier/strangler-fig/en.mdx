@@ -1,0 +1,40 @@
+---
+id: strangler-fig
+title: Strangler fig migration
+stage: s03-app-tier
+order: 6
+tier: advanced
+summary: Replace a legacy system piece by piece, routing one slice of traffic at a time to new code, until the old system can be switched off.
+prerequisites: [monolith-vs-microservices]
+related: [monolith-vs-microservices, zero-downtime-migrations, reverse-proxy, api-gateway-bff, change-data-capture, api-versioning]
+keywords: [strangler fig, legacy modernization, facade, routing, incremental migration, anti-corruption layer]
+sources: [fowler-stranglerfigapplication, azure-strangler-fig]
+---
+
+<Problem level="breadth">
+A ten-year-old billing system is hard to change, and every release breaks something. The team proposes a full rewrite: two years of work, then one big switch-over weekend. Meanwhile the business still needs new features, so the old system keeps changing while the new one tries to copy it. Many such rewrites ship late, miss behavior nobody wrote down, and fail on the day of the switch with no easy way back.
+</Problem>
+
+<Solution level="breadth">
+The strangler fig pattern, named after a vine that grows around a tree until it replaces it, swaps the old system out gradually. First put a **facade**, usually a proxy or API gateway, in front of the legacy system, so every client calls the facade. Then build one piece of functionality in the new system, for example invoice PDFs, and change the facade's routing so only those requests go to the new code. Repeat, slice by slice. Each step is small, goes live on its own, and can be reverted by routing back. Clients never see the migration. When the legacy system no longer serves any route, switch it off and, if you like, remove the facade. The hard parts are data the old and new systems both need, and resisting the urge to rebuild everything at once.
+</Solution>
+
+<Keywords level="breadth">
+- **Strangler fig**: replacing a system gradually by routing more and more of its work to a new system.
+- **Facade**: a single entry point in front of the old and new systems that decides where each request goes.
+- **Incremental migration**: moving one feature or route at a time, each step live and reversible.
+- **Anti-corruption layer**: a translation layer that keeps the legacy system's data model from leaking into the new code.
+</Keywords>
+
+<Diagram caption="The facade routes migrated paths to the new system and everything else to the legacy one.">{`
+flowchart LR
+  C[Clients] --> F[Facade or proxy]
+  F -->|invoice PDFs: migrated| N[New service]
+  F -->|everything else| L[Legacy system]
+  N --> ND[(New data store)]
+  L --> LD[(Legacy database)]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Routing facade", "Anti-corruption layer", "Shadow traffic and parallel runs", "Branch by abstraction"]} />
+
+<References level="detail" />

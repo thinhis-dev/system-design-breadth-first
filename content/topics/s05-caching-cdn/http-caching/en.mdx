@@ -1,0 +1,43 @@
+---
+id: http-caching
+title: HTTP caching
+stage: s05-caching-cdn
+order: 7
+tier: core
+summary: Response headers that tell browsers and shared caches what they may store, for how long, and how to check whether it is still current.
+prerequisites: [http-https, caching-basics]
+related: [http-https, caching-basics, cdn, cdn-invalidation, reverse-proxy, rest-api-basics]
+keywords: [cache-control, max-age, etag, conditional request, 304 not modified, private cache, shared cache, vary]
+sources: [mdn-caching, rfc9111]
+---
+
+<Problem level="breadth">
+Every page view downloads the same 400 KB JavaScript bundle, logo, and fonts again, even for a user who visited a minute ago. Your servers and your bandwidth bill pay for bytes the browser already has. Meanwhile, a proxy in a customer's office once cached a page with a user's account details and showed it to a colleague. Without instructions, browsers and proxies either cache too little or cache the wrong things.
+</Problem>
+
+<Solution level="breadth">
+HTTP lets the server say, in response headers, how each response may be cached. The `Cache-Control` header carries the rules. `max-age=3600` means the response is **fresh** for an hour, and any cache may reuse it without asking. `private` limits storage to the user's own browser, while `public` lets **shared caches** such as CDNs and proxies keep it too. `no-cache` allows storing but requires a check with the server before each reuse, and `no-store` forbids storing at all. When a stored response is **stale**, the cache does not have to download it again: it sends a **conditional request** with the response's **ETag** (a version tag) in `If-None-Match`, and if nothing changed the server answers `304 Not Modified` with no body. `Vary` tells caches which request headers change the response, so they keep separate copies.
+</Solution>
+
+<Keywords level="breadth">
+- **Cache-Control**: the response header that sets caching rules, such as `max-age`, `private`, `no-cache`, and `no-store`.
+- **Fresh and stale**: a stored response is fresh until its max-age runs out, then stale until it is revalidated.
+- **Private vs shared cache**: a browser cache for one user, versus a proxy or CDN cache shared by many users.
+- **ETag and conditional request**: a version tag for a response, sent back in `If-None-Match` so the server can reply `304 Not Modified`.
+- **Vary**: the list of request headers that select different versions of the same URL.
+</Keywords>
+
+<Diagram caption="While fresh, the browser reuses its copy. Once stale, it revalidates and gets 304 if nothing changed.">{`
+sequenceDiagram
+  participant B as Browser cache
+  participant S as Server
+  B->>S: GET /app.css
+  S-->>B: 200, Cache-Control max-age=3600, ETag v7
+  Note over B: next hour: reused, no request sent
+  B->>S: GET /app.css, If-None-Match v7
+  S-->>B: 304 Not Modified, no body
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Cache-Control directives", "ETags and conditional requests", "Vary", "stale-while-revalidate"]} />
+
+<References level="detail" />

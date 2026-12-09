@@ -1,0 +1,46 @@
+---
+id: horizontal-scaling
+title: Vertical vs horizontal scaling
+stage: s03-app-tier
+order: 1
+tier: core
+summary: Buy a bigger machine, or add more machines. Only adding machines keeps growing and removes the single box as a point of failure.
+prerequisites: [availability-reliability, back-of-envelope]
+related: [stateless-services, load-balancer, load-balancing-algorithms, connection-pooling, failover-redundancy, sharding, replication, serverless]
+keywords: [vertical scaling, horizontal scaling, scale up, scale out, stateless, autoscaling, single point of failure]
+sources: [primer-horizontal-scaling, algomaster-vertical-vs-horizontal-scaling]
+---
+
+<Problem level="breadth">
+Your one app server sits at 100% CPU every evening, and response times climb from 100 ms to several seconds. Last month it rebooted for a kernel patch, and the whole product was down for ten minutes. You can keep moving to a bigger machine, but each step costs more than the one before, and the biggest machine on offer is still one machine. Sooner or later you hit the ceiling, and a single box going down still takes everything with it.
+</Problem>
+
+<Solution level="breadth">
+There are two ways to add capacity. **Vertical scaling** (scaling up) moves the same software to a bigger machine with more CPU, memory, or faster disks. It needs no code changes, so it is often the right first move, but it has a hard upper limit, large machines cost disproportionately more, and the upgrade usually means a restart. **Horizontal scaling** (scaling out) runs several copies of the app on ordinary machines behind a load balancer and spreads the requests across them. Capacity grows by adding copies, one failed copy no longer takes the product down, and the fleet can grow and shrink with load. The price is that the copies must be interchangeable: anything a request needs later, such as a session or an uploaded file, has to live in a shared store, not on one server.
+</Solution>
+
+<Keywords level="breadth">
+- **Vertical scaling**: making one machine bigger. Simple, but capped by the largest machine and still a single point of failure.
+- **Horizontal scaling**: adding more machines and spreading work across them.
+- **Stateless server**: a server that keeps no data between requests, so any copy can serve any request.
+- **Autoscaling**: adding or removing copies automatically based on a signal such as CPU, request rate, or queue length.
+</Keywords>
+
+<Diagram caption="Scaling up makes one box bigger. Scaling out adds interchangeable boxes behind a load balancer.">{`
+flowchart LR
+  subgraph UP[Vertical: scale up]
+    S1[App on 4 cores] --> S2[App on 64 cores]
+  end
+  subgraph OUT[Horizontal: scale out]
+    LB[Load balancer] --> A1[App copy 1]
+    LB --> A2[App copy 2]
+    LB --> A3[App copy 3]
+    A1 --> ST[(Shared database and session store)]
+    A2 --> ST
+    A3 --> ST
+  end
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Limits of scaling up", "Scaling out and statelessness", "Autoscaling signals", "Cost curves"]} />
+
+<References level="detail" />

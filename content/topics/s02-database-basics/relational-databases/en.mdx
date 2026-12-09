@@ -1,0 +1,48 @@
+---
+id: relational-databases
+title: Relational databases and SQL
+stage: s02-database-basics
+order: 1
+tier: core
+summary: Tables of typed rows linked by keys, queried with SQL. The sensible default place to keep data that must survive restarts.
+prerequisites: [client-server]
+related: [data-modeling, acid-transactions, database-indexes, nosql-data-models, query-optimization-n-plus-one, connection-pooling, replication, sharding]
+keywords: [relational database, sql, table, primary key, foreign key, join, query planner]
+sources: [primer-relational-database-management-system-rdbms, pg-tutorial, hi-data-modeling]
+---
+
+<Problem level="breadth">
+Your first version keeps orders in a JSON file on the app server. A restart in the middle of a write leaves the file half written. Two requests that save at the same moment overwrite each other. To answer "all orders for customer 42" the code reads the whole file, and every new question means new code. The data is the most valuable part of the product, and right now nothing protects it.
+</Problem>
+
+<Solution level="breadth">
+A relational database stores data in **tables**. Each table has named, typed columns, and each row is one record, such as one order. Every row has a **primary key** that identifies it. A **foreign key** in one table points at a row in another (an order's `customer_id` points at a customer), and the database refuses data that points at nothing. You ask questions in SQL, a declarative language: you describe the result you want, and the database's **query planner** decides how to fetch it. Joins combine tables at query time, so each fact is stored once and still reachable from many angles. Add crash-safe transactions on top, and you get the reason a relational database (PostgreSQL, MySQL, SQLite) is the default choice until a clear need says otherwise.
+</Solution>
+
+<Keywords level="breadth">
+- **Table, row, column**: a table holds rows of the same shape; each column has a name and a data type.
+- **Primary key**: a column (or set of columns) whose value is unique for each row, such as `id`.
+- **Foreign key**: a column that must match a primary key in another table, which keeps links between rows valid.
+- **Join**: a query that combines rows from two or more tables on a matching column.
+- **Query planner**: the part of the database that turns a SQL statement into a step-by-step plan.
+</Keywords>
+
+<Diagram caption="Two tables linked by a key. A join answers questions that span both.">{`
+erDiagram
+  CUSTOMERS ||--o{ ORDERS : places
+  CUSTOMERS {
+    int id PK
+    string name
+    string email
+  }
+  ORDERS {
+    int id PK
+    int customer_id FK
+    int total_cents
+    datetime created_at
+  }
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Primary and foreign keys", "Joins", "Normal forms", "Query planner"]} />
+
+<References level="detail" />

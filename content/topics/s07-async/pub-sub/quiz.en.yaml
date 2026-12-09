@@ -1,0 +1,57 @@
+- id: pubsub-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What is the key difference between a work queue and publish-subscribe?
+  options:
+    - text: In a work queue each message goes to one consumer. In pub/sub every subscription gets its own copy.
+      correct: true
+      why: Queues split work. Pub/sub fans out the same event to many independent readers.
+    - text: Pub/sub messages are never stored.
+      why: Many pub/sub services store messages until each subscription has received them.
+    - text: Work queues can only have one consumer.
+      why: Work queues often have many competing consumers, but each message goes to just one.
+- id: pubsub-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: A new fraud team wants to react to every order. With pub/sub, what must change in the order service?
+  options:
+    - text: Nothing. The fraud team adds its own subscription to the orders topic.
+      correct: true
+      why: Publishers do not know their subscribers. That is the decoupling pub/sub buys.
+    - text: The order service must add a call to the fraud service.
+      why: That is the direct-call design pub/sub replaces.
+    - text: The order service must publish to a second topic just for fraud.
+      why: One topic serves any number of subscriptions.
+- id: pubsub-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: The order service publishes "order placed" to a topic with four subscriptions. The analytics subscriber has been down for an hour. The other three are healthy.
+  prompt: What is the effect?
+  options:
+    - text: Orders keep flowing. Analytics messages wait in its own subscription and are processed when it comes back, within the retention limit.
+      correct: true
+      why: Each subscription is independent, so one slow reader only delays itself.
+    - text: Order placement fails, because one subscriber is down.
+      why: The publisher only talks to the broker. It does not wait for subscribers.
+    - text: The other three subscribers also stop, to keep them in step.
+      why: Subscriptions do not wait for each other.
+- id: pubsub-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: The email subscription gets 10,000 messages a minute, more than one worker can handle. What do you do?
+  options:
+    - text: Run several workers on the same email subscription, so they share its messages.
+      correct: true
+      why: Within one subscription, workers compete like a normal queue, so each message is still sent once.
+    - text: Give each email worker its own subscription.
+      why: Then every worker gets every message and each receipt is sent many times.
+    - text: Publish fewer order events.
+      why: The events are real business facts. Scale the consumer instead.

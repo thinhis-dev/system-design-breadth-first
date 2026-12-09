@@ -1,0 +1,58 @@
+- id: wfo-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What does a workflow engine such as Temporal or Step Functions add over a plain queue of jobs?
+  options:
+    - text: It stores the progress of a multi-step process and resumes it from the last finished step after a crash, with retries and timers built in.
+      correct: true
+      why: Durable execution keeps the whole process alive and visible, not just single jobs.
+    - text: It makes each step run faster.
+      why: Engines add some overhead. Their value is reliability and visibility.
+    - text: It removes the need for steps to be idempotent.
+      why: The engine retries activities, so they still must be safe to repeat.
+- id: wfo-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What is the difference between orchestration and choreography?
+  options:
+    - text: In orchestration one coordinator tells each service what to do next; in choreography services react to each other's events with no coordinator.
+      correct: true
+      why: Orchestration makes the flow explicit in one place. Choreography spreads it across services.
+    - text: Orchestration is synchronous and choreography is always faster.
+      why: Both can be asynchronous. Speed depends on the steps, not the style.
+    - text: They are two names for the same thing.
+      why: They place control in different places, which changes how you debug and change the flow.
+- id: wfo-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: A refund flow is a chain of queue messages, with a status column updated at each step. A worker crashes after "refund issued" but before it publishes the "notify customer" message.
+  prompt: What happens?
+  options:
+    - text: The refund is done but the customer is never told, and the row sits in a middle state until someone notices.
+      correct: true
+      why: Hand-made chains lose track between steps. A workflow engine would resume and run the next step.
+    - text: The queue rolls back the refund.
+      why: Queues do not undo work done in other systems.
+    - text: The next step runs anyway, because the status column was updated.
+      why: A status column does not trigger anything by itself unless something polls for stuck rows.
+- id: wfo-c2
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A nightly billing job is scheduled with cron on all three app servers "for redundancy". Each server runs the same script at 2 a.m.
+  prompt: What breaks?
+  options:
+    - text: The job runs three times, so customers may be billed three times.
+      correct: true
+      why: Plain cron on several machines has no coordination. A scheduler or a lock must ensure one run.
+    - text: The job never runs, because the servers block each other.
+      why: Separate cron daemons know nothing about each other, so all three run.
+    - text: The job runs once, because cron picks a leader.
+      why: Cron has no leader election.

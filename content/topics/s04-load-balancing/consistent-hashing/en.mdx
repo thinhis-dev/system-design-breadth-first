@@ -1,0 +1,42 @@
+---
+id: consistent-hashing
+title: Consistent hashing
+stage: s04-load-balancing
+order: 3
+tier: core
+summary: Place keys and nodes on a ring so that adding or removing a node moves only a small share of the keys.
+prerequisites: [load-balancing-algorithms]
+related: [load-balancing-algorithms, distributed-cache, sharding, shard-keys-hot-partitions, quorums-anti-entropy, multi-leader-leaderless, cdn]
+keywords: [consistent hashing, hash ring, modulo hashing, virtual nodes, rebalancing, rendezvous hashing]
+sources: [hi-consistent-hashing, dynamo-paper, wiki-consistent-hashing]
+---
+
+<Problem level="breadth">
+You spread cache keys over three cache servers with `hash(key) % 3`. Traffic grows, so you add a fourth and change the code to `% 4`. Suddenly almost every key maps to a different server, about three keys in four. The cache hit ratio drops from 95% to near zero in one deploy, and the database behind it takes the full load at once. The same thing happens when one server dies and the count drops to two.
+</Problem>
+
+<Solution level="breadth">
+Consistent hashing puts both servers and keys on the same circle of hash values, the **hash ring**. Each server sits at the point its own hash gives it. To find a key's server, hash the key and walk clockwise around the ring to the first server. When you add a server, it takes over only the keys between its point and the previous server; every other key stays put. When a server leaves, only its keys move, to the next server along. On average only about one key in N moves when the count changes, instead of nearly all of them. To keep the spread even, each physical server is placed at many points, called **virtual nodes**, so its load is cut into many small slices and a leaving server's keys spread over all the others. Distributed caches, Dynamo-style databases, and CDNs use this idea.
+</Solution>
+
+<Keywords level="breadth">
+- **Modulo hashing**: picking a server with `hash(key) % N`. Simple, but changing N moves most keys.
+- **Hash ring**: the circle of hash values on which keys and servers are both placed.
+- **Virtual node**: one of many points on the ring that belong to the same physical server, used to even out load.
+- **Rebalancing**: moving keys after the set of servers changes. Consistent hashing keeps it small.
+</Keywords>
+
+<Diagram caption="Each key belongs to the first server clockwise. Adding D at 65 moves only the keys from 50 to 65, which C held before.">{`
+flowchart LR
+  K1((key 17)) -->|clockwise| A[Server A at 25]
+  K2((key 40)) -->|clockwise| B[Server B at 50]
+  K3((key 62)) -->|clockwise, before D joined| C[Server C at 75]
+  K3 -.->|after D joins at 65| D[Server D at 65]
+  K4((key 90)) -->|wraps around| A
+`}</Diagram>
+
+<Demo name="consistent-hashing" />
+
+<GoDeeper level="breadth" items={["Virtual nodes", "Rendezvous hashing", "Jump consistent hash", "Bounded-load variants"]} />
+
+<References level="detail" />

@@ -1,0 +1,42 @@
+---
+id: distributed-cache
+title: Distributed cache
+stage: s05-caching-cdn
+order: 6
+tier: advanced
+summary: A cache cluster, such as Redis Cluster or Memcached, that splits keys across nodes and keeps replicas so it can grow and survive node loss.
+prerequisites: [caching-basics, consistent-hashing]
+related: [caching-basics, consistent-hashing, cache-stampede-hot-keys, cache-eviction, sharding, replication, failover-redundancy]
+keywords: [distributed cache, redis cluster, memcached, hash slots, sharding, replica, client-side sharding]
+sources: [redis-cluster-spec, hi-redis, memcache-facebook-paper]
+---
+
+<Problem level="breadth">
+One Redis server holds the cache for the whole product. The hot data has grown to 150 GB, bigger than the machine's memory, and at peak the server's network card and its single command thread are saturated. When it restarted last week, the cache was empty for twenty minutes, and the database nearly went down under the misses. One cache box has become both a capacity limit and a single point of failure.
+</Problem>
+
+<Solution level="breadth">
+A distributed cache spreads keys over many nodes, so memory and throughput grow by adding nodes, and keeps replicas, so losing a node does not empty the cache. Each key has exactly one owner node, chosen from a hash of the key. **Redis Cluster** splits the key space into 16,384 **hash slots** and assigns ranges of slots to primary nodes; each primary has replicas that take over if it fails, and moving slots between nodes rebalances the cluster. Clients keep a map of slots to nodes and are told to redirect if a slot has moved. With **Memcached**, the servers do not know about each other: the client library hashes each key to a server, usually with consistent hashing so adding a server moves few keys, and there is no built-in replication. Sharding can also be done by a proxy in front of the cluster instead of in the client. Either way, operations that touch several keys only work easily when those keys live on the same node.
+</Solution>
+
+<Keywords level="breadth">
+- **Hash slot**: one of a fixed number of buckets (16,384 in Redis Cluster) that keys hash into; slots, not keys, are assigned to nodes.
+- **Primary and replica**: the node that serves a slot's writes, and copies that can take over when it fails.
+- **Client-side sharding**: the client library picks the node for each key, as with most Memcached setups.
+- **Proxy sharding**: a proxy picks the node, so clients talk to one endpoint.
+- **Redis vs Memcached**: Redis has rich data types, persistence options, and replication; Memcached is a simpler key-value cache with no built-in replication.
+</Keywords>
+
+<Diagram caption="Keys hash to slots, slots belong to primaries, and each primary has a replica ready to take over.">{`
+flowchart LR
+  C[App client with slot map] -->|slots 0 to 5460| P1[Primary 1]
+  C -->|slots 5461 to 10922| P2[Primary 2]
+  C -->|slots 10923 to 16383| P3[Primary 3]
+  P1 --> R1[Replica 1]
+  P2 --> R2[Replica 2]
+  P3 --> R3[Replica 3]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Hash slots", "Replicas and failover", "Redis vs Memcached", "Client-side vs proxy sharding"]} />
+
+<References level="detail" />

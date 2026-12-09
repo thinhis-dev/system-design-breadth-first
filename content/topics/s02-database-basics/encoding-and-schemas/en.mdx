@@ -1,0 +1,40 @@
+---
+id: encoding-and-schemas
+title: Encoding formats and schema compatibility
+stage: s02-database-basics
+order: 10
+tier: advanced
+summary: How data is turned into bytes (JSON, Protobuf, Avro), and how to change its shape without breaking older readers or writers.
+prerequisites: [rest-api-basics]
+related: [rest-api-basics, api-versioning, rpc-grpc, event-streaming-log, message-queues, change-data-capture, zero-downtime-migrations]
+keywords: [encoding, serialization, json, protobuf, avro, backward compatibility, forward compatibility, schema registry]
+sources: [protobuf-overview, avro-docs]
+---
+
+<Problem level="breadth">
+The orders service sends JSON events to billing and also stores them for replay. A developer renames the field `amount` to `total_cents` and deploys. Billing still runs last week's code, finds no `amount`, and charges zero. A month of stored events now has a shape the new code does not expect either. At high volume, the JSON text is also large and slow to parse. You can never redeploy every reader and every writer at the same instant, so old and new versions of the data must coexist.
+</Problem>
+
+<Solution level="breadth">
+An encoding (or serialization format) turns in-memory objects into bytes for the network or disk. **JSON** is text, readable, and supported everywhere, but it is verbose, loosely typed, and has no built-in rules for change. Binary formats with a schema, such as **Protobuf** and **Avro**, are compact and typed, and they define how a schema may change safely. In Protobuf each field has a number, and the bytes carry the number, not the name: add fields with new numbers, never reuse an old number, and old readers simply skip fields they do not know. In Avro the reader compares the writer's schema with its own and matches fields by name; a new field needs a default value. The goal is both directions at once: **backward compatibility** (new code reads old data) and **forward compatibility** (old code reads new data). A **schema registry** stores every version and rejects changes that would break either direction.
+</Solution>
+
+<Keywords level="breadth">
+- **Encoding**: the format that turns objects into bytes and back, such as JSON or Protobuf.
+- **Backward compatibility**: new code can read data written by old code.
+- **Forward compatibility**: old code can read data written by new code, usually by ignoring what it does not know.
+- **Field number**: the number Protobuf writes for each field instead of its name, so names can change but numbers cannot.
+- **Schema registry**: a service that stores schema versions and checks each new version for compatibility.
+</Keywords>
+
+<Diagram caption="During a rolling deploy both directions happen at once, so a schema change must work both ways.">{`
+flowchart LR
+  OW[Old writer v1] -->|v1 bytes| NR[New reader v2]
+  NW[New writer v2] -->|v2 bytes| OLDR[Old reader v1]
+  NR --- BC[Backward compatible: new reads old]
+  OLDR --- FC[Forward compatible: old reads new]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Backward vs forward compatibility", "Protobuf field numbers", "Avro reader/writer schemas", "Schema registry"]} />
+
+<References level="detail" />

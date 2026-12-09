@@ -1,0 +1,57 @@
+- id: geo-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Why are separate indexes on latitude and longitude a poor fit for "places within 2 km"?
+  options:
+    - text: Each index narrows only one dimension, so the database still scans a long band of rows and checks the other condition one by one.
+      correct: true
+      why: A one-dimensional index cannot express two-dimensional closeness. Cell-based keys can.
+    - text: Latitude and longitude cannot be indexed.
+      why: They are plain numbers and can be indexed. The problem is combining two ranges.
+    - text: Distance must always be computed for every row in the table.
+      why: A spatial index lets you compute exact distance only for a small set of candidates.
+- id: geo-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What is the core idea of geohash, S2, and H3?
+  options:
+    - text: Cut the map into hierarchical cells with IDs, so nearby places share cell IDs a normal index can look up.
+      correct: true
+      why: Turning 2-D position into cell keys is what makes "near me" an ordinary index lookup.
+    - text: Store every place in memory and compute all distances on each query.
+      why: That is a full scan. Cells exist to avoid it.
+    - text: Shard places by country.
+      why: Country is a coarse and uneven split. It does not answer "within 2 km".
+- id: geo-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: keywords
+  scenario: A ride app finds drivers by taking the user's geohash at a fixed length and returning only drivers with the same prefix. A user stands right at the edge of a cell, and the closest driver is 50 m away across the edge.
+  prompt: What goes wrong?
+  options:
+    - text: The closest driver is missed, because the driver is in the neighbouring cell with a different prefix.
+      correct: true
+      why: Nearby points can have different prefixes. Always search the neighbouring cells too.
+    - text: Nothing. Same-prefix search always finds the closest points.
+      why: A shared prefix means close, but close does not always mean a shared prefix.
+    - text: The query fails because the user is on a cell edge.
+      why: Every point belongs to exactly one cell. The miss is silent, which makes it worse.
+- id: geo-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What happens if you choose cells that are much too large for a dense city?
+  options:
+    - text: Each query fetches many places from the big cell and must check the exact distance for all of them.
+      correct: true
+      why: Large cells mean few lookups but many candidates. Adaptive schemes such as quadtrees split dense areas further.
+    - text: Places near the user are never found.
+      why: A large cell still contains them. The cost is extra work, not misses.
+    - text: The index cannot be stored.
+      why: Cell size changes query cost, not whether the index works.

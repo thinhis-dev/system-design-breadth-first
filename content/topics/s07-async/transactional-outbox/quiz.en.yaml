@@ -1,0 +1,58 @@
+- id: obx-d1
+  kind: diagnostic
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: A service commits an order to its database, then publishes an "order placed" event to Kafka in a separate step. The process is killed between the two steps.
+  prompt: What is the result?
+  options:
+    - text: The order exists, but no other service ever hears about it.
+      correct: true
+      why: That is the dual-write problem. The database committed and the publish never happened.
+    - text: The database rolls back the order because the publish failed.
+      why: The commit already happened. The database does not know about the broker.
+    - text: Kafka publishes the event later on its own.
+      why: Kafka never received it, so there is nothing to publish.
+- id: obx-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: How does the outbox pattern make the data and the event agree?
+  options:
+    - text: It writes the event as a row in the same local database transaction as the data, so both commit or neither does.
+      correct: true
+      why: One local transaction is atomic. Publishing happens afterwards from the saved row.
+    - text: It uses a two-phase commit between the database and the broker.
+      why: Avoiding 2PC across the database and broker is the reason the pattern exists.
+    - text: It publishes the event first and retries the database write until it succeeds.
+      why: If the write never succeeds, consumers act on an order that does not exist.
+- id: obx-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: The message relay publishes an outbox row to the broker, then crashes before it marks the row as sent. It restarts and reads the outbox again.
+  prompt: What happens, and what must consumers do?
+  options:
+    - text: The event is published a second time, so consumers must recognise duplicates, for example with an inbox table of handled IDs.
+      correct: true
+      why: The outbox gives at-least-once publishing. Idempotent consumers make the duplicates harmless.
+    - text: The event is lost.
+      why: The row is still marked unsent, so it is published again rather than lost.
+    - text: The broker detects that it already has the event and drops it.
+      why: A plain broker has no way to know the two sends are the same event, unless it supports deduplication by ID.
+- id: obx-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What is the main cost of the transactional outbox?
+  options:
+    - text: An extra table and a relay process to run, and events reach the broker a moment after the commit.
+      correct: true
+      why: You trade a little latency and some machinery for never losing or inventing events.
+    - text: The service can no longer use transactions.
+      why: The pattern depends on local transactions.
+    - text: Events can arrive before the data is committed.
+      why: The relay only sees committed rows, so events always follow the commit.

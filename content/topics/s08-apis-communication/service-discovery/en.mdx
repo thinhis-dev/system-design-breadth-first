@@ -1,0 +1,42 @@
+---
+id: service-discovery
+title: Service discovery
+stage: s08-apis-communication
+order: 9
+tier: advanced
+summary: How one service finds the healthy instances of another when instances come and go all the time, through a registry, DNS, or a proxy.
+prerequisites: [load-balancer, monolith-vs-microservices]
+related: [load-balancer, dns, failover-redundancy, coordination-services, failure-detection-gossip, rpc-grpc, api-gateway-bff, monolith-vs-microservices]
+keywords: [service discovery, service registry, client-side discovery, server-side discovery, dns-based discovery, health check, service mesh, sidecar]
+sources: [primer-service-discovery, msio-client-side-discovery, msio-server-side-discovery]
+---
+
+<Problem level="breadth">
+The orders service used to call the payments service at a fixed address in a config file. Now payments runs in containers that autoscale from 4 to 40 instances, get new IP addresses on every deploy, and are replaced when they fail a health check. The config file is out of date within minutes. Some calls go to instances that no longer exist, and new instances sit idle because nobody knows they are there.
+</Problem>
+
+<Solution level="breadth">
+**Service discovery** keeps a live list of where each service's healthy instances are, and lets callers use a name ("payments") instead of an address. At its centre is a **service registry**, such as Consul, etcd, ZooKeeper, or the Kubernetes API. Each instance registers itself when it starts (or the platform registers it), sends health checks or heartbeats, and is removed when it stops or fails. Callers then find instances in one of two ways. With **client-side discovery**, the caller asks the registry for the list and picks an instance itself, with its own load balancing. This is one hop fewer, but every language needs a discovery library. With **server-side discovery**, the caller sends the request to a router or load balancer at a fixed name, and the router consults the registry. Callers stay simple, but the router is one more hop that must be highly available. **DNS-based discovery** returns instance addresses for a service name, which works with any client but is limited by DNS caching. A **service mesh** puts a small proxy (a **sidecar**) next to every instance to do discovery, retries, and encryption outside the app code. The trade-off: the registry becomes critical infrastructure, and stale entries send traffic to dead instances.
+</Solution>
+
+<Keywords level="breadth">
+- **Service registry**: a database of the current, healthy instances of each service and their addresses.
+- **Client-side discovery**: the caller queries the registry and chooses an instance itself.
+- **Server-side discovery**: the caller sends requests to a router, which queries the registry and forwards them.
+- **Sidecar proxy (service mesh)**: a proxy running next to each instance that handles discovery and routing for it.
+</Keywords>
+
+<Diagram caption="Instances register and send heartbeats. Callers find them by name, directly or through a router.">{`
+flowchart LR
+  P1[Payments instance 1] -- register and heartbeat --> REG[(Service registry)]
+  P2[Payments instance 2] -- register and heartbeat --> REG
+  O[Orders service] -- where is payments? --> REG
+  O -- client-side: call chosen instance --> P1
+  O2[Other caller] --> LB[Router or load balancer]
+  LB -- server-side: looks up registry --> REG
+  LB --> P2
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Client-side vs server-side discovery", "Service registries", "DNS-based discovery", "Service mesh sidecars"]} />
+
+<References level="detail" />

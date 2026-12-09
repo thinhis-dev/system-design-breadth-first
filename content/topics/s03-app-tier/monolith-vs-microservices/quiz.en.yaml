@@ -1,0 +1,57 @@
+- id: mvm-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What is the main thing microservices buy you?
+  options:
+    - text: Teams can build, deploy, and scale their part of the system independently.
+      correct: true
+      why: Independent ownership and deployment is the core benefit. Most other benefits follow from it.
+    - text: Every request becomes faster.
+      why: Network calls between services usually add latency compared with in-process calls.
+    - text: The system becomes simpler to run.
+      why: More services mean more deployments, monitoring, and failure modes. Operations get harder.
+- id: mvm-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: A small team is starting a new product. Which architecture is usually the best start?
+  options:
+    - text: A modular monolith with clear internal boundaries.
+      correct: true
+      why: It stays simple while the domain is still changing, and clean modules can be split out later if needed.
+    - text: One microservice per database table.
+      why: Table-sized services cut along the wrong lines and create heavy chatter between services.
+    - text: Microservices from day one, so you never need to migrate.
+      why: Early boundaries are often wrong, and changing them across services is far more expensive than inside one codebase.
+- id: mvm-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: keywords
+  scenario: A company split its monolith into eight services. All eight still read and write the same shared database tables, and most features need changes in three services at once, released together.
+  prompt: What have they built?
+  options:
+    - text: A distributed monolith, with network costs added and still no independent deploys.
+      correct: true
+      why: Shared tables and lockstep releases keep the services coupled. Each service should own its data and its release.
+    - text: A healthy microservice architecture.
+      why: Services that must ship together and share tables do not have the independence that justifies the split.
+    - text: A modular monolith.
+      why: A modular monolith is one deployable. These are eight deployables that behave like one.
+- id: mvm-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: An order must reserve stock in the inventory service and charge the card in the payments service. What changes compared with the monolith?
+  options:
+    - text: The two steps are no longer one ACID transaction, so you must handle partial failure across services.
+      correct: true
+      why: Each service has its own database. Cross-service consistency needs patterns such as sagas, retries, and idempotency.
+    - text: Nothing, because each service still uses transactions.
+      why: Each local transaction is fine, but none of them covers both services.
+    - text: The database handles it by locking both services' tables.
+      why: The services have separate databases, so no single database can lock both.

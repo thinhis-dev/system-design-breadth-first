@@ -1,0 +1,43 @@
+---
+id: serverless
+title: Serverless functions
+stage: s03-app-tier
+order: 4
+tier: advanced
+summary: Functions that a cloud platform runs on each event and scales from zero and back. You trade control and cold-start latency for less to operate.
+prerequisites: [stateless-services]
+related: [stateless-services, horizontal-scaling, connection-pooling, message-queues, background-jobs, event-driven-architecture, api-gateway-bff]
+keywords: [serverless, function as a service, aws lambda, cold start, event trigger, concurrency limit, pay per use]
+sources: [aws-lambda-docs, wiki-serverless-computing]
+---
+
+<Problem level="breadth">
+A small team runs an image-resize job and a webhook receiver. Most of the day they get a few requests an hour; twice a week a partner sends 50,000 at once. Keeping servers sized for the peak wastes money, and sizing for the quiet hours means the burst falls over. Someone also has to patch the operating system, renew instances, and wake up when a machine dies, for code that runs a few minutes a day in total.
+</Problem>
+
+<Solution level="breadth">
+With serverless functions (function as a service, such as AWS Lambda, Google Cloud Functions, or Azure Functions), you upload a function and attach it to a **trigger**: an HTTP request, a new file in object storage, a message on a queue, or a schedule. The platform starts an execution environment when an event arrives, runs as many copies in parallel as the load needs up to a **concurrency limit**, and scales back to zero when idle. You pay per invocation and per unit of compute time, not for idle servers, and you patch no machines. The costs: the first request to a new environment waits for a **cold start** while the platform loads your code, functions have time and memory limits, state must live outside them, and you depend on one vendor's runtime. Bursts of functions can also flood a database that is not ready for thousands of new connections.
+</Solution>
+
+<Keywords level="breadth">
+- **Function as a service**: a platform that runs your function per event and manages the servers for you.
+- **Trigger**: the event source that starts a function, such as an HTTP call, a queue message, or a file upload.
+- **Cold start**: the extra delay when the platform must create a new environment and load your code before the first call.
+- **Concurrency limit**: the most copies of your functions that may run at once in an account or region.
+- **Pay per use**: billing by number of calls and compute time used, with nothing charged while idle.
+</Keywords>
+
+<Diagram caption="Events start functions. The platform adds copies under load and removes them when idle.">{`
+flowchart LR
+  H[HTTP request] --> P{Platform}
+  Q[Queue message] --> P
+  F[File uploaded] --> P
+  P -->|warm environment| W[Function copy, ready]
+  P -->|no free copy| C[New copy: cold start]
+  W --> DB[(Database or other service)]
+  C --> DB
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Cold starts", "Event triggers", "Concurrency limits", "Pay-per-invocation cost model"]} />
+
+<References level="detail" />

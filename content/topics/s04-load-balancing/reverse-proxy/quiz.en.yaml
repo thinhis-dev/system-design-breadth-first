@@ -1,0 +1,57 @@
+- id: rp-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: You run a single app server. Can a reverse proxy still help?
+  options:
+    - text: Yes. It can end TLS, compress responses, serve static files, and shield the app from slow clients.
+      correct: true
+      why: Those benefits do not need several backends. Spreading load is the load balancer's extra job.
+    - text: No. A reverse proxy only helps when there are several servers to balance.
+      why: That describes a load balancer. A reverse proxy is useful even with one backend.
+    - text: Only if the app has no database.
+      why: The database is behind the app and does not affect what the proxy does.
+- id: rp-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What is the difference between a forward proxy and a reverse proxy?
+  options:
+    - text: A forward proxy acts for clients reaching out to the internet; a reverse proxy acts for servers receiving requests.
+      correct: true
+      why: Both forward traffic, but on opposite sides of the connection.
+    - text: A forward proxy is faster than a reverse proxy.
+      why: Speed is not what separates them. Whose side they work for does.
+    - text: A reverse proxy only handles responses, and a forward proxy only handles requests.
+      why: Both handle requests and responses.
+- id: rp-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: An app runs 16 worker processes and is exposed directly to clients, with no proxy. Many users are on slow mobile networks that take seconds to upload a form or download a page.
+  prompt: What runs out first at peak?
+  options:
+    - text: The worker processes, because each one is held for seconds by a slow client while doing almost no work.
+      correct: true
+      why: Slow clients tie up workers. A buffering proxy absorbs the slow network part so workers are freed quickly.
+    - text: Database connections.
+      why: The workers spend that time waiting on the network, not on the database.
+    - text: Disk space on the app server.
+      why: Slow clients cost time and connections, not disk.
+- id: rp-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Why end TLS at the reverse proxy?
+  options:
+    - text: The certificates and the decryption work live in one place, and the app servers speak plain HTTP on the private network.
+      correct: true
+      why: Fewer places to install and renew certificates, and the crypto cost moves off the app servers.
+    - text: Because app servers cannot speak HTTPS.
+      why: They can. Termination at the proxy is a choice for simplicity and cost.
+    - text: So that traffic is encrypted end to end inside the data center.
+      why: The opposite. After termination, traffic behind the proxy is plain unless you re-encrypt it.

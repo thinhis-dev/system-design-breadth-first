@@ -1,0 +1,58 @@
+- id: cst-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: A cache works well all day, yet the database spikes every 60 seconds. What is the most likely cause?
+  options:
+    - text: A popular key expires every 60 seconds, and many requests rebuild it at the same moment.
+      correct: true
+      why: That is a cache stampede. The spike lines up with the TTL.
+    - text: The cache is too small for the working set.
+      why: A small cache causes a steady stream of misses, not a regular spike.
+    - text: The database's own buffer cache is cold.
+      why: That would cause a slow warm-up, not a spike on a fixed period.
+- id: cst-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What does request coalescing (single flight) do?
+  options:
+    - text: Lets one request rebuild a missing key while the others wait for and share its result.
+      correct: true
+      why: The source sees one query instead of thousands.
+    - text: Sends every missing request to a different database replica.
+      why: That spreads the herd but still runs the heavy query thousands of times.
+    - text: Retries each failed request until it succeeds.
+      why: Retries make a stampede worse by adding more requests.
+- id: cst-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A nightly job warms 200,000 product keys at 02:00, all with the same 6-hour TTL. Every day at 08:00 the database CPU jumps to 100% for several minutes.
+  prompt: What is the cause, and what is the simplest fix?
+  options:
+    - text: All the keys expire together at 08:00; add random jitter to the TTLs so expiries spread out.
+      correct: true
+      why: Keys written together with the same TTL expire together. Jitter turns one cliff into a gentle slope.
+    - text: The morning traffic peak; add more database replicas.
+      why: Traffic matters, but the exact 6-hour timing points at synchronized expiry.
+    - text: The cache cluster restarts at 08:00; disable restarts.
+      why: Nothing suggests a restart. The timing matches the TTL.
+- id: cst-c2
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A sharded cache holds one celebrity profile key that gets 200,000 reads a second. The node that owns the key is at 100% CPU, and the other nodes are at 20%.
+  prompt: Which change helps most?
+  options:
+    - text: Copy the hot key to several nodes or a short-lived local cache on each app server, and spread reads across the copies.
+      correct: true
+      why: The problem is one key on one node. Copies let many nodes share its reads.
+    - text: Add more cache nodes.
+      why: The key still lives on one node, so new nodes take none of its load.
+    - text: Lower the key's TTL.
+      why: A shorter TTL adds rebuilds and does nothing for the read volume on one node.

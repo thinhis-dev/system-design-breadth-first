@@ -1,0 +1,57 @@
+- id: tsdb-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Why is partitioning by time the default for metric data?
+  options:
+    - text: Writes go to the newest chunk, range queries skip old chunks, and old data is removed by dropping whole chunks.
+      correct: true
+      why: It matches how the data is written, read, and expired.
+    - text: It spreads today's writes evenly over all servers.
+      why: The opposite. Time partitions concentrate current writes in the newest chunk, which is fine on one node but becomes a hot spot if each chunk lives on a single shard.
+    - text: It makes updates to old points cheap.
+      why: Time-series stores assume points are rarely updated.
+- id: tsdb-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: A nightly DELETE of rows older than 30 days runs for hours on a huge metrics table. What is a better approach?
+  options:
+    - text: Partition the table by day and drop the oldest partition each night.
+      correct: true
+      why: Dropping a partition is a quick metadata change, while a big DELETE rewrites and cleans up row by row.
+    - text: Run the DELETE more often with a bigger server.
+      why: It still deletes row by row. You pay the same total cost.
+    - text: Add an index on the timestamp column.
+      why: It speeds up finding the rows, but deleting millions of them is still slow.
+- id: tsdb-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: An IoT service writes each sensor reading as its own INSERT, one network round trip per point. Traffic grows to 200,000 readings per second, and the database CPU is busy mostly with per-statement work.
+  prompt: Which change helps most?
+  options:
+    - text: Buffer readings and write them in batches of thousands per insert.
+      correct: true
+      why: Batching spreads the per-statement and per-round-trip cost over many points.
+    - text: Add a cache in front of the database.
+      why: This is a write problem. A cache helps repeated reads.
+    - text: Add read replicas.
+      why: Replicas must apply every write too, so the write cost does not drop.
+- id: tsdb-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: A dashboard shows CPU usage over the last two years. What keeps that query cheap?
+  options:
+    - text: Downsampled rollups, such as hourly averages, so the query reads thousands of points instead of billions.
+      correct: true
+      why: Old data is rarely needed at full detail. Rollups keep the trend at a tiny fraction of the size.
+    - text: Keeping every raw point forever and scanning it all.
+      why: That works, but it is slow and costly at this volume.
+    - text: An index on the metric name.
+      why: The index finds the right series, but the query still reads every raw point in two years.

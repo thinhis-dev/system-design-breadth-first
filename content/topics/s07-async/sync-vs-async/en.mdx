@@ -1,0 +1,48 @@
+---
+id: sync-vs-async
+title: Synchronous vs asynchronous communication
+stage: s07-async
+order: 1
+tier: core
+summary: Either the caller waits for the work to finish, or it hands the work off and gets an answer at once. Handing off decouples services in time and absorbs spikes.
+prerequisites: [rest-api-basics]
+related: [message-queues, background-jobs, pub-sub, event-driven-architecture, timeouts-retries-backoff, realtime-communication, webhooks, backpressure]
+keywords: [synchronous, asynchronous, request-response, fire-and-forget, temporal coupling, 202 accepted, polling]
+sources: [primer-asynchronism, azure-async-request-reply]
+---
+
+<Problem level="breadth">
+A user uploads a video and the upload request also transcodes it, which takes three minutes. The load balancer gives up after 60 seconds and returns an error, even though the work keeps running. Checkout calls the email service inline, so when the email provider is slow, checkout is slow, and when it is down, nobody can pay. On a busy evening, a spike of uploads ties up every web worker, and simple page views start to time out too.
+</Problem>
+
+<Solution level="breadth">
+In **synchronous** communication, the caller sends a request and waits, blocked, until the answer comes back. It is simple and gives an immediate result, but the caller is only as fast and as available as everything it calls. In **asynchronous** communication, the caller hands off the work, usually as a message on a queue, and moves on without waiting for the result. Somebody else does the work later, at their own pace. This removes **temporal coupling**: the two sides no longer need to be up and fast at the same moment, and a burst of work waits in the queue instead of piling onto servers. When the client still needs the result, a common shape is **async request-reply**: the API checks the request, returns `202 Accepted` with a status URL, and the client polls that URL (or gets a callback) until the job is done. The trade-off: the caller no longer knows right away whether the work succeeded, so you need job status, retries, and a way to report failures.
+</Solution>
+
+<Keywords level="breadth">
+- **Synchronous call**: the caller waits for the response before doing anything else.
+- **Asynchronous call**: the caller hands off the work and continues. The result arrives later, or never reaches the caller at all.
+- **Temporal coupling**: two services must both be running and responsive at the same time for a request to succeed.
+- **202 Accepted**: an HTTP status meaning "request received, work will happen later", usually with a link to check progress.
+</Keywords>
+
+<Diagram caption="Async request-reply: accept fast, do the work in the background, let the client check the status.">{`
+sequenceDiagram
+  participant C as Client
+  participant A as API
+  participant Q as Queue
+  participant W as Worker
+  C->>A: POST /videos
+  A->>Q: enqueue transcode job
+  A-->>C: 202 Accepted, status at /jobs/42
+  Q->>W: job 42
+  C->>A: GET /jobs/42
+  A-->>C: running
+  W->>A: job 42 done
+  C->>A: GET /jobs/42
+  A-->>C: done, here is the video URL
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Request-response vs fire-and-forget", "Temporal coupling", "Async request-reply (202 Accepted plus a status URL)", "Push vs pull"]} />
+
+<References level="detail" />

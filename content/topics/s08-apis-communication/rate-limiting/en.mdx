@@ -1,0 +1,40 @@
+---
+id: rate-limiting
+title: Rate limiting
+stage: s08-apis-communication
+order: 5
+tier: core
+summary: Cap how fast each client may call you, to protect capacity and share it fairly. Watch for bursts at window boundaries.
+prerequisites: [api-gateway-bff, distributed-cache]
+related: [api-gateway-bff, distributed-cache, backpressure, load-shedding-degradation, timeouts-retries-backoff, authn-authz]
+keywords: [rate limiting, token bucket, leaky bucket, fixed window, sliding window, 429 too many requests, retry-after, redis counter]
+sources: [stripe-rate-limiters, wiki-token-bucket, mdn-http-429]
+---
+
+<Problem level="breadth">
+One customer's script has a bug and calls your search API 3,000 times a second in a tight loop. Search slows down for everyone, then the database falls over and the whole product is down. Another customer runs a nightly export that is perfectly valid, but it fires 10,000 requests in the first minute after midnight. You have no way to say "this caller may have this much, and no more", so the noisiest client decides how good the service is for all the others.
+</Problem>
+
+<Solution level="breadth">
+A **rate limiter** counts each client's requests (by API key, user, or IP address) and rejects those over the limit with HTTP `429 Too Many Requests`, ideally with a `Retry-After` header that tells the client when to try again. The most common algorithm is the **token bucket**: each client has a bucket that refills at a steady rate (say 10 tokens per second) up to a maximum (say 50). Each request takes one token; with no tokens left, it is rejected. This allows short bursts up to the bucket size while holding the average to the refill rate. A **fixed window** counter ("100 per minute, reset on the minute") is simpler but lets a client send 100 at 0:59 and 100 more at 1:00, double the limit in two seconds. **Sliding windows** smooth out that edge. With many API servers, the counts must be shared, usually in Redis with atomic increments, or each server enforces a share of the limit. Limits usually sit in the API gateway, before the expensive work. The trade-off: limits that are too tight reject good traffic, and the shared counter is one more dependency on the hot path.
+</Solution>
+
+<Keywords level="breadth">
+- **Token bucket**: tokens refill at a fixed rate up to a cap. A request spends a token. Allows bursts, bounds the average.
+- **Fixed window vs sliding window**: count per calendar interval (simple, bursty at the edges) or over the last N seconds (smoother).
+- **429 Too Many Requests**: the HTTP status for "you are over your limit".
+- **Retry-After**: a response header that tells the client how long to wait before retrying.
+</Keywords>
+
+<Diagram caption="Each request spends a token. An empty bucket means 429 until tokens refill.">{`
+flowchart LR
+  C[Client request] --> GW[API gateway]
+  GW --> RL{Token left for this API key?}
+  RL -- yes: take one --> S[Service]
+  RL -- no --> R[429 Too Many Requests, Retry-After: 2]
+  RF[Refill: 10 tokens per second, max 50] -.-> RL
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Token bucket", "Leaky bucket", "Fixed vs sliding window (boundary bursts)", "Shared counters in Redis", "429 and Retry-After"]} />
+
+<References level="detail" />

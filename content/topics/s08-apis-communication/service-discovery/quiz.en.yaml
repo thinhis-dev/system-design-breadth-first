@@ -1,0 +1,57 @@
+- id: sd-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Why does a fixed list of IP addresses in a config file stop working for a service that runs in autoscaled containers?
+  options:
+    - text: Instances start, stop, and change addresses all the time, so a static list is soon wrong.
+      correct: true
+      why: Discovery replaces the static list with a live registry of healthy instances.
+    - text: Containers do not have IP addresses.
+      why: They do, but the addresses change on every restart and deploy.
+    - text: Config files cannot hold more than one address.
+      why: They can. The problem is keeping the list current.
+- id: sd-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What is the difference between client-side and server-side discovery?
+  options:
+    - text: In client-side discovery the caller asks the registry and picks an instance; in server-side discovery a router does that for the caller.
+      correct: true
+      why: The choice moves the discovery logic either into every client or into one shared router.
+    - text: Client-side discovery runs in the browser.
+      why: The "client" here is the calling service, not an end user's browser.
+    - text: Server-side discovery needs no registry.
+      why: The router still needs a registry to know where instances are.
+- id: sd-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A registry removes an instance only when the instance deregisters on a clean shutdown. One instance's machine loses power, so it never deregisters.
+  prompt: What happens?
+  options:
+    - text: Callers keep getting the dead instance from the registry, and a share of requests fail until someone removes it.
+      correct: true
+      why: Registries need health checks or heartbeat timeouts, because crashed instances cannot clean up after themselves.
+    - text: The registry notices the power loss at once.
+      why: The registry learns about failures only through checks or missed heartbeats.
+    - text: Callers skip it automatically because it is slow.
+      why: Without health information, callers have no reason to avoid it, beyond their own timeouts.
+- id: sd-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Services are written in five languages. Which discovery style avoids writing a discovery library for each language?
+  options:
+    - text: Server-side discovery or a sidecar proxy, so each service just calls a local or fixed address.
+      correct: true
+      why: Moving discovery out of the app code keeps every language's client simple.
+    - text: Client-side discovery.
+      why: That needs registry-aware client code in each language.
+    - text: Hard-coding addresses per language.
+      why: That brings back the stale-config problem.

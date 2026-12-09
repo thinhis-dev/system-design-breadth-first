@@ -1,0 +1,44 @@
+---
+id: secondary-indexes-at-scale
+title: Secondary indexes on partitioned data
+stage: s06-scaling-data
+order: 8
+tier: advanced
+summary: Find rows by a field other than the shard key. Local indexes force queries to ask every shard; global indexes make every write touch more than one place.
+prerequisites: [sharding, database-indexes]
+related: [sharding, database-indexes, full-text-search, denormalization-materialized-views, change-data-capture, cqrs]
+keywords: [secondary index, local secondary index, global secondary index, scatter-gather, index table, eventual consistency]
+sources: [aws-dynamodb-secondary-indexes, azure-index-table]
+---
+
+<Problem level="breadth">
+Users are sharded by user ID, so "load user 42" goes straight to one shard. Then the login page needs "find the user with this email", and the support tool needs "all users in Berlin". Neither query has the user ID, so the router does not know which shard to ask. On one database you would just add an index on `email`. With 32 shards, where does that index live, and who keeps it up to date?
+</Problem>
+
+<Solution level="breadth">
+There are two ways to index a field that is not the shard key. A **local** index lives on each shard and covers only that shard's rows. Writes stay simple, because the row and its index entry are on the same shard. But a query by email must ask every shard and merge the answers (**scatter-gather**), which gets slower and more fragile as shards grow. A **global** index is partitioned by the indexed field itself: all entries for one email live on one index partition, so a lookup asks one place. The cost moves to writes: one row change now updates the base shard and a different index shard. Most systems update global indexes asynchronously, so a just-written row may not be found through the index for a moment. DynamoDB, for example, offers only eventually consistent reads on its global secondary indexes. When a store has no built-in secondary indexes, you can keep your own **index table** that maps the field to the shard key.
+</Solution>
+
+<Keywords level="breadth">
+- **Secondary index**: an index on a field other than the primary or shard key.
+- **Local secondary index**: each shard indexes only its own rows. Cheap writes, scatter-gather reads.
+- **Global secondary index**: the index is partitioned by the indexed value. One-place reads, writes that touch two places.
+- **Index table**: an application-maintained table that maps a field value to the key of the row, used when the store has no suitable index.
+</Keywords>
+
+<Diagram caption="Local index: ask every shard. Global index: ask one index partition, then fetch the row.">{`
+flowchart TB
+  subgraph Local[Local index]
+    Q1[Find email] --> A1[(Shard 1 index)]
+    Q1 --> A2[(Shard 2 index)]
+    Q1 --> A3[(Shard 3 index)]
+  end
+  subgraph Global[Global index]
+    Q2[Find email] --> G[(Index partition for this email)]
+    G -- user_id --> S[(Shard with the row)]
+  end
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Local vs global secondary indexes", "Scatter-gather reads", "Index-table pattern", "Asynchronous index maintenance"]} />
+
+<References level="detail" />

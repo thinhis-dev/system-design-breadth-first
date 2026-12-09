@@ -1,0 +1,40 @@
+---
+id: event-driven-architecture
+title: Event-driven architecture
+stage: s07-async
+order: 14
+tier: core
+summary: Services publish facts about what happened and react to each other's events instead of calling each other. Coupling drops, but the end-to-end flow gets harder to see.
+prerequisites: [pub-sub]
+related: [pub-sub, event-sourcing, cqrs, saga, workflow-orchestration, transactional-outbox, encoding-and-schemas, monolith-vs-microservices]
+keywords: [event-driven architecture, event, command, event notification, event-carried state transfer, choreography, orchestration, event schema]
+sources: [fowler-event-driven, confluent-event-driven-architecture]
+---
+
+<Problem level="breadth">
+Your services call each other directly. Signup calls billing, billing calls email, email calls analytics. A change in one service's API ripples through three others. A slow analytics service makes signups slow. To add a "welcome gift" feature, the signup team must change their code and wait for a release, even though the gift is another team's job. The system is split into services, yet it still behaves like one tangled program.
+</Problem>
+
+<Solution level="breadth">
+In an **event-driven architecture**, a service announces facts about what has happened, such as "customer signed up" or "order shipped", and does not decide who reacts. Other services subscribe to the events they care about and do their own work. An **event** describes something that already happened and cannot be refused; a **command** ("send this email") asks a specific service to do something. Events come in two common styles. **Event notification** carries little data ("order 42 changed") and receivers call back for details. **Event-carried state transfer** puts the needed data in the event, so receivers can keep their own copy and never call back. When several services react in turn with no central controller, that is **choreography**. The benefits: services are loosely coupled in time and in code, and new reactions are added without touching the publisher. The cost, as Martin Fowler warns, is that the overall flow is no longer written down in any one place, so it is hard to see, debug, and change. Events also become a contract, so their schemas must evolve carefully.
+</Solution>
+
+<Keywords level="breadth">
+- **Event**: a record of something that happened, named in the past tense, such as "payment received".
+- **Command**: a request for a specific service to do something. It can be refused.
+- **Event notification vs event-carried state transfer**: a thin event that says "something changed", versus an event that carries the changed data.
+- **Choreography**: services react to each other's events with no central coordinator.
+</Keywords>
+
+<Diagram caption="Signup publishes one event. Each service reacts on its own. No service calls another directly.">{`
+flowchart LR
+  S[Signup service] -- customer signed up --> B((Event broker))
+  B --> BL[Billing: create account]
+  B --> E[Email: send welcome]
+  B --> G[Gifts: send welcome gift]
+  B --> A[Analytics: count signup]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Events vs commands", "Event notification vs event-carried state", "Choreography vs orchestration", "Event schema versioning"]} />
+
+<References level="detail" />

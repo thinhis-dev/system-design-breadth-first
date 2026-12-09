@@ -1,0 +1,58 @@
+- id: obj-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Where should a photo-sharing app keep 5 MB user photos?
+  options:
+    - text: In an object store, with the object key and other metadata in the database.
+      correct: true
+      why: The object store handles size and durability cheaply. The database keeps the small, queryable facts.
+    - text: In a binary column of the main database.
+      why: Large blobs bloat backups, replication, and the database's memory, and hurt every other query.
+    - text: On the local disk of the app server that received the upload.
+      why: Other app servers cannot see that disk, and the files die with it.
+- id: obj-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What is a presigned URL?
+  options:
+    - text: A short-lived link, signed by your server, that lets a client upload or download one object directly.
+      correct: true
+      why: The signature grants one operation on one key until it expires, without sharing your credentials.
+    - text: A permanent public link to a whole bucket.
+      why: A presigned URL is limited in time and scope. A public bucket is a different, riskier setting.
+    - text: A URL that routes uploads through your app server.
+      why: The point is the opposite. Bytes go straight to the object store.
+- id: obj-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: Clients upload videos of up to 2 GB to the API servers, which then forward the bytes to the object store. Uploads grow tenfold after a marketing campaign.
+  prompt: What breaks first?
+  options:
+    - text: The API servers spend their bandwidth, memory, and connections streaming bytes, so normal API requests slow down.
+      correct: true
+      why: Proxying large files ties up app servers. Presigned URLs move that traffic straight to the object store.
+    - text: The object store runs out of space.
+      why: Object stores scale capacity for you. The bottleneck is the hop through your servers.
+    - text: The database fills with video bytes.
+      why: The bytes go to the object store here, not the database.
+- id: obj-c2
+  kind: check
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: Two app servers sit behind a load balancer. Each saves uploaded avatars to its own local disk and serves them from there.
+  prompt: What do users see?
+  options:
+    - text: Some avatar requests fail, because they reach the server that never received the file.
+      correct: true
+      why: Local disks are not shared. A shared object store makes every file reachable from every server.
+    - text: Every avatar loads, because the load balancer copies files between servers.
+      why: A load balancer forwards requests. It does not sync files.
+    - text: Avatars load more slowly but always appear.
+      why: The other server does not have the file at all, so the request fails rather than slows.

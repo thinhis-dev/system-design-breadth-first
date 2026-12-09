@@ -1,0 +1,57 @@
+- id: rep-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: In leader-follower replication, where do writes go?
+  options:
+    - text: Only to the leader, which then sends the changes to the followers.
+      correct: true
+      why: One writer keeps the order of changes simple. Followers replay the leader's log.
+    - text: To any server, because all copies are equal.
+      why: That describes multi-leader or leaderless replication, which must then resolve conflicting writes.
+    - text: To every follower at the same time, sent by the app.
+      why: The app writes once to the leader. Copying the change is the database's job.
+- id: rep-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Your database is slow because of heavy write traffic, not reads. Will adding read replicas fix it?
+  options:
+    - text: No. Every replica must apply every write too, so replicas add read capacity but not write capacity.
+      correct: true
+      why: All writes still pass through the one leader. Write load needs sharding or a cheaper write path.
+    - text: Yes. Each replica takes a share of the writes.
+      why: Followers only copy writes from the leader. They do not accept writes of their own.
+    - text: Yes, as long as replication is synchronous.
+      why: Synchronous replication makes each write slower, because the leader waits for a follower.
+- id: rep-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A shop uses one leader and two followers with asynchronous replication. The leader's disk fails a moment after it confirmed an order to a customer. A follower is promoted to leader.
+  prompt: What can happen to that order?
+  options:
+    - text: It can be lost, because the leader confirmed it before any follower had received it.
+      correct: true
+      why: Asynchronous replication trades this small loss window for faster writes. Synchronous replication closes it.
+    - text: Nothing. Followers always have every confirmed write.
+      why: That is only true with synchronous replication.
+    - text: The new leader rejects all writes until the old disk is repaired.
+      why: The promoted follower takes writes at once. The problem is the writes it never received.
+- id: rep-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What is the main cost of synchronous replication?
+  options:
+    - text: Each write waits for a follower to confirm, so writes are slower, and a slow follower can stall them.
+      correct: true
+      why: The leader cannot confirm until the copy exists elsewhere. That is the price of losing nothing in a failover.
+    - text: Followers can no longer serve reads.
+      why: Followers can still serve reads with either mode.
+    - text: Reads become stale.
+      why: Stale reads come from asynchronous lag. Synchronous replication reduces them.

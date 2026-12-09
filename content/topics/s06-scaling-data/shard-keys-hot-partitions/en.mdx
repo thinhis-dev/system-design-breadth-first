@@ -1,0 +1,44 @@
+---
+id: shard-keys-hot-partitions
+title: Shard key choice and hot partitions
+stage: s06-scaling-data
+order: 5
+tier: core
+summary: Pick a shard key that spreads data and traffic evenly, and have a plan for the few keys that get far more traffic than the rest.
+prerequisites: [sharding]
+related: [sharding, consistent-hashing, cache-stampede-hot-keys, time-series-high-ingest, unique-id-generation, multi-tenancy]
+keywords: [shard key, hot partition, hot key, cardinality, skew, key salting, write sharding]
+sources: [aws-dynamodb-partition-key-design, azure-sharding]
+---
+
+<Problem level="breadth">
+You sharded the events table over ten shards, keyed by the event date. Every write today goes to today's shard, so one shard runs at 100% while nine sit idle. In another table keyed by user ID, things look even, until a celebrity posts and a million fans like the same post in a minute. That one key lives on one shard, and that shard falls over while the cluster as a whole is half empty. Sharding only adds capacity if the load actually spreads.
+</Problem>
+
+<Solution level="breadth">
+A good shard key has three properties. It has high **cardinality** (many distinct values), so data can be split finely. Its traffic is spread evenly, so no value gets far more reads or writes than the others. And it matches the main queries, so most requests touch one shard. Keys that break these rules: a timestamp or auto-increment ID (all new writes hit one shard), a low-cardinality field such as country or status, and a tenant ID when one tenant is huge. Even a good key can have a few **hot keys**. For those, you spread one logical key over several physical ones: add a suffix (`post123#1` to `post123#10`) so writes spread over ten partitions, and sum the parts when you read. This is called **key salting** or write sharding. Hot reads are usually cheaper to fix with a cache in front of the shard.
+</Solution>
+
+<Keywords level="breadth">
+- **Hot partition (hot shard)**: one shard that gets much more traffic than the others and limits the whole system.
+- **Cardinality**: how many distinct values a key has. Low cardinality means few, large groups.
+- **Skew**: uneven traffic across keys, for example one celebrity account among millions of users.
+- **Key salting (write sharding)**: adding a small suffix to a hot key so its writes spread over several partitions.
+</Keywords>
+
+<Diagram caption="A date key sends every new write to one shard. A salted key spreads the same writes.">{`
+flowchart LR
+  subgraph Bad[Key = date]
+    W1[All writes today] --> H[(Shard for today, at full load)]
+  end
+  subgraph Good[Key = date plus suffix 1 to 4]
+    W2[All writes today] --> A[(Shard A)]
+    W2 --> B[(Shard B)]
+    W2 --> C[(Shard C)]
+    W2 --> D[(Shard D)]
+  end
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Cardinality and access skew", "Key salting and write sharding", "Adaptive capacity", "Time-based key pitfalls"]} />
+
+<References level="detail" />

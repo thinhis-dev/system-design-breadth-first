@@ -1,0 +1,57 @@
+- id: cws-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: In cache-aside, who loads data into the cache on a miss?
+  options:
+    - text: The application, which reads the database and then stores the result in the cache.
+      correct: true
+      why: In cache-aside the cache is passive. The app manages both the lookup and the fill.
+    - text: The cache, which fetches from the database by itself.
+      why: That is read-through.
+    - text: The database, which pushes every change into the cache.
+      why: Databases do not do that on their own. Change data capture can, but it is a separate pattern.
+- id: cws-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Which strategy makes writes fastest, and what is the risk?
+  options:
+    - text: Write-behind; writes not yet copied to the database are lost if the cache fails.
+      correct: true
+      why: The write returns after the cache update. The database catches up later, so a crash in between loses data.
+    - text: Write-through; the cache may hold stale data.
+      why: Write-through updates both before confirming, so it is slower and keeps the cache fresh.
+    - text: Cache-aside; every read becomes slower.
+      why: Cache-aside makes misses slower, not writes faster.
+- id: cws-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A metrics service uses write-behind on a single Redis node with no persistence, flushing to the database every 60 seconds. The node is restarted for an upgrade at a busy moment.
+  prompt: What is lost?
+  options:
+    - text: Up to about a minute of writes that were in the cache but not yet flushed to the database.
+      correct: true
+      why: Write-behind trades durability for speed. Without persistence or replication on the cache, the unflushed writes are gone.
+    - text: Nothing, because the database already has every write.
+      why: In write-behind the database receives writes later, so it does not have the latest ones yet.
+    - text: Only reads fail for a moment; no data is lost.
+      why: Reads fall back to the database, but the unflushed writes never arrive there.
+- id: cws-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Under cache-aside, what should the app do to the cache after it updates a row in the database?
+  options:
+    - text: Delete the cached entry, so the next read loads the fresh row.
+      correct: true
+      why: Deleting is simple and safe to repeat. The next miss fills the cache with current data.
+    - text: Nothing; the TTL will fix it.
+      why: Readers see stale data until the TTL runs out. TTL is a safety net, not the main mechanism.
+    - text: Flush the whole cache.
+      why: That causes a burst of misses for every key, not just the changed one.

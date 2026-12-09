@@ -1,0 +1,58 @@
+- id: strm-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: What is the main difference between stream processing and batch processing?
+  options:
+    - text: A stream processor runs continuously on input that never ends and updates results within seconds; a batch job runs over a fixed input and then stops.
+      correct: true
+      why: Bounded versus unbounded input is the core difference, and it drives latency.
+    - text: Stream processing cannot keep any state.
+      why: Stream processors keep a lot of state, such as counts per window.
+    - text: Batch processing cannot run on many machines.
+      why: Batch jobs are usually massively parallel.
+- id: strm-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: A click happened at 9:58 on a phone, and the server received it at 10:07. What is its event time?
+  options:
+    - text: 9:58, the time the click happened.
+      correct: true
+      why: Event time comes from the event itself. 10:07 is the processing or arrival time.
+    - text: 10:07, the time it arrived.
+      why: That is processing (or ingestion) time.
+    - text: There is no event time for late events.
+      why: Every event has an event time. Late events are exactly why the distinction matters.
+- id: strm-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A dashboard counts purchases per minute by processing time. A network problem holds back events from one region for 10 minutes, then they all arrive in one minute.
+  prompt: What does the dashboard show?
+  options:
+    - text: A dip in purchases for 10 minutes, then a big false spike when the delayed events arrive.
+      correct: true
+      why: Processing-time windows count when events arrive, not when they happened. Event-time windows would place them correctly.
+    - text: Correct numbers, because the events carry their timestamps.
+      why: The timestamps exist, but processing-time windows ignore them.
+    - text: No data at all for that region.
+      why: The events do arrive, just late, and are counted in the wrong minute.
+- id: strm-c2
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A stream job keeps running totals per customer in local memory and never takes checkpoints. Its machine crashes and the job restarts on another machine.
+  prompt: What breaks?
+  options:
+    - text: All the totals are lost, and the job cannot tell where in the log to resume to rebuild them correctly.
+      correct: true
+      why: Checkpoints save state and input positions together, so a restart continues from a consistent point.
+    - text: Nothing. The log stores the totals.
+      why: The log stores events, not the job's derived totals.
+    - text: Only the last event is lost.
+      why: Everything held only in memory is gone.

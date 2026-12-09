@@ -1,0 +1,58 @@
+- id: cdc-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Where does log-based change data capture get its events from?
+  options:
+    - text: The database's own log of committed changes, such as the PostgreSQL WAL or MySQL binlog.
+      correct: true
+      why: The database already writes this log for recovery and replication, in commit order.
+    - text: The application, which sends an event after each write.
+      why: That is a dual write from the app, the thing CDC replaces.
+    - text: A nightly export of all tables.
+      why: That is a batch copy. CDC streams each change as it commits.
+- id: cdc-d2
+  kind: diagnostic
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: The app saves a product to the database, then updates the search index in a second call. The second call fails because of a timeout, and the app does not retry.
+  prompt: What is the state afterwards?
+  options:
+    - text: The database has the new product data, and search shows the old version until something fixes it.
+      correct: true
+      why: Two separate writes can half-succeed. CDC avoids this by deriving the search update from the committed database change.
+    - text: Both are rolled back automatically.
+      why: The database and the search index do not share a transaction.
+    - text: The search index retries by itself.
+      why: The index does not know it missed a write.
+- id: cdc-c1
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: A sync job polls for rows with updated_at newer than its last run. Which change does it miss entirely?
+  options:
+    - text: Deleted rows, because a deleted row is no longer there to be found.
+      correct: true
+      why: Log-based CDC sees deletes as events. Polling needs soft deletes to notice them.
+    - text: Inserted rows.
+      why: New rows have a recent updated_at and are found.
+    - text: Updated rows.
+      why: Updates set updated_at, so polling finds them, if every writer sets the column.
+- id: cdc-c2
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A team renames a column in the products table. The CDC stream carries row changes that mirror the table layout. The search consumer reads the old column name.
+  prompt: What happens?
+  options:
+    - text: The search consumer breaks or silently drops that field, because the change events now use the new name.
+      correct: true
+      why: CDC events expose the table's internal schema, so schema changes must be coordinated with consumers.
+    - text: Nothing, because CDC hides schema changes.
+      why: Log-based CDC passes the table's shape straight through.
+    - text: The database refuses the rename while CDC is running.
+      why: The database allows it. The break shows up downstream.

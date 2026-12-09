@@ -1,0 +1,57 @@
+- id: mt-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What is the main trade-off between the silo and pool models?
+  options:
+    - text: Silo gives stronger isolation at higher cost; pool is cheaper and simpler to run but relies on correct filtering and limits.
+      correct: true
+      why: Dedicated resources isolate by design. Shared resources isolate only as well as your code and quotas do.
+    - text: Silo is cheaper because each tenant pays for their own servers.
+      why: Dedicated resources usually raise total cost and sit idle more often.
+    - text: Pool is always more secure because there is less infrastructure.
+      why: Fewer machines do not make data separation automatic. One missing filter can leak data.
+- id: mt-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What is a noisy neighbor?
+  options:
+    - text: A tenant whose heavy usage slows down the other tenants that share its resources.
+      correct: true
+      why: Shared CPU, disk, or connections let one tenant's load spill onto others.
+    - text: A tenant who files many support tickets.
+      why: The term is about resource use, not support volume.
+    - text: A server placed in the same rack as yours.
+      why: In multi-tenancy the term means another tenant on shared resources.
+- id: mt-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: A pooled SaaS app adds tenant filters by hand in every query. A developer writes a new export query and forgets the tenant_id condition.
+  prompt: What breaks?
+  options:
+    - text: The export returns rows from every tenant, leaking one customer's data to another.
+      correct: true
+      why: In a pool, isolation is only as good as each query. Enforcing it centrally, for example with row-level security, removes that risk.
+    - text: The query fails because the database requires a tenant filter.
+      why: A plain table does not require one. Only a policy such as row-level security would add it.
+    - text: The export is slower but still correct.
+      why: Without the filter the result is wrong, not just slow.
+- id: mt-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: One large tenant's imports keep slowing everyone else. Which step fits best first?
+  options:
+    - text: Add per-tenant quotas or rate limits, and consider moving that tenant to its own resources.
+      correct: true
+      why: Limits contain the noisy neighbor, and a bridge or silo setup for the biggest tenants removes the contention.
+    - text: Add a cache in front of the database.
+      why: Imports are writes. A read cache does little for write load.
+    - text: Give every tenant a dedicated database at once.
+      why: That solves it at a large cost and operational load. Start with limits and isolate the outliers.

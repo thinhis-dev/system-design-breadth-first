@@ -1,0 +1,48 @@
+---
+id: cache-invalidation
+title: Cache invalidation and cache-DB consistency
+stage: s05-caching-cdn
+order: 4
+tier: core
+summary: Keep the cache from serving stale data after writes, and avoid the races that come from updating two systems separately.
+prerequisites: [cache-write-strategies]
+related: [cache-write-strategies, cache-stampede-hot-keys, cdn-invalidation, replication-lag-read-your-writes, change-data-capture, transactional-outbox, consistency-models]
+keywords: [cache invalidation, stale data, delete on write, race condition, lease, change data capture, ttl]
+sources: [memcache-facebook-paper, aws-bl-caching-challenges-and-strategies, hi-caching]
+---
+
+<Problem level="breadth">
+A user changes their profile picture. The database has the new one, but the cache still holds the old profile, and for the next ten minutes other users see the old picture. Worse, now and then a value stays wrong until its TTL runs out, even though the code deletes the cache entry on every write. The database and the cache are two systems updated by separate calls, and nothing keeps them in step when requests run at the same time or a call fails halfway.
+</Problem>
+
+<Solution level="breadth">
+Invalidation means removing or replacing cached copies when the source changes. The usual rule is: write the database first, then **delete** the cache entry, and let the next read load fresh data. Deleting is safer than writing the new value into the cache, because two concurrent updates can reach the cache in the wrong order, while a delete can be repeated without harm. A race remains: a slow reader can load the old row just before the write and put it back into the cache just after the delete. Memcache at Facebook solved this with **leases**, a token the cache hands to the reader on a miss and cancels when a delete arrives, so the late, stale fill is refused. Large systems also drive deletes from the database's change log (**change data capture**), so no app path can forget one. Keep a **TTL** on every entry as a safety net, so any missed invalidation heals itself in bounded time.
+</Solution>
+
+<Keywords level="breadth">
+- **Invalidation**: removing or updating cached copies after the source data changes.
+- **Delete on write**: after updating the database, delete the cache entry instead of writing the new value into it.
+- **Stale set**: a race in which an old value is written into the cache after a newer change was made.
+- **Lease**: a token from the cache that lets one reader fill a missing key, and is cancelled if the key is deleted first.
+- **TTL as a safety net**: a bounded lifetime that limits how long any missed invalidation can serve stale data.
+</Keywords>
+
+<Diagram caption="The stale-set race: the old value is put back after the delete, and stays until the TTL ends.">{`
+sequenceDiagram
+  participant R as Reader
+  participant C as Cache
+  participant D as Database
+  participant W as Writer
+  R->>C: get user 7
+  C-->>R: miss
+  R->>D: read user 7
+  D-->>R: old picture
+  W->>D: update user 7: new picture
+  W->>C: delete user 7
+  R->>C: set user 7 = old picture
+  Note over C: stale until TTL, unless a lease blocks the set
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Delete vs update on write", "Race conditions between DB and cache writes", "Leases", "Invalidation driven by change data capture", "TTL as a safety net"]} />
+
+<References level="detail" />

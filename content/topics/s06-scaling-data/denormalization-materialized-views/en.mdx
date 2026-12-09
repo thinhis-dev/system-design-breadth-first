@@ -1,0 +1,39 @@
+---
+id: denormalization-materialized-views
+title: Denormalization and materialized views
+stage: s06-scaling-data
+order: 6
+tier: core
+summary: Store duplicated or precomputed data so hot reads skip joins and counts. You pay with extra write work and some staleness.
+prerequisites: [data-modeling, sharding]
+related: [cqrs, data-modeling, query-optimization-n-plus-one, caching-basics, change-data-capture, oltp-vs-olap, secondary-indexes-at-scale]
+keywords: [denormalization, materialized view, precomputed counter, fan-out on write, fan-out on read, join, staleness]
+sources: [primer-denormalization, azure-materialized-view]
+---
+
+<Problem level="breadth">
+The home page shows each post with its author's name and its like count. In a clean, normalized schema that is a join of three tables plus a `COUNT` over millions of like rows, for every post, on every page view. Reads outnumber writes a hundred to one, so the database spends most of its time recomputing the same answers. After sharding it gets worse: posts, users, and likes now live on different shards, and a join across shards is slow or impossible.
+</Problem>
+
+<Solution level="breadth">
+Do the work once at write time instead of on every read. **Denormalization** stores a redundant copy of data where it is read: the author's name stored on each post row, or a `like_count` column that goes up by one on each like instead of counting rows. A **materialized view** stores the result of a query as a table of its own, and the database or a background job refreshes it when the source data changes. Either way, the hot read becomes one simple lookup. The cost moves to writes: each change must update every copy, the copies can be briefly out of date, and if an update is missed they stay wrong until something repairs them. It is a good trade when reads far outnumber writes and slightly stale data is acceptable.
+</Solution>
+
+<Keywords level="breadth">
+- **Normalized schema**: each fact is stored once, and queries join tables to combine facts.
+- **Denormalization**: storing the same fact in more than one place so reads avoid joins.
+- **Materialized view**: a stored query result that is refreshed when the source data changes, unlike a normal view, which runs the query each time.
+- **Fan-out on write vs on read**: do the combining work when data is written (fast reads) or when it is read (cheap writes).
+</Keywords>
+
+<Diagram caption="A write updates the source tables and the precomputed copy. Reads hit only the copy.">{`
+flowchart LR
+  W[Like a post] --> Likes[(likes table)]
+  W --> V[(post_feed view: post, author name, like count)]
+  Likes -. refresh or update .-> V
+  R[Load home page] --> V
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Denormalization trade-offs", "Materialized views", "Precomputed counters", "Fan-out on write vs on read"]} />
+
+<References level="detail" />

@@ -1,0 +1,57 @@
+- id: rt-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: A live sports score page only needs the server to push updates to the browser. What is the simplest fitting choice?
+  options:
+    - text: Server-sent events.
+      correct: true
+      why: SSE streams server-to-client updates over plain HTTP, with automatic reconnects, and needs no two-way channel.
+    - text: WebSockets.
+      why: They work, but a two-way channel is more than one-way updates need.
+    - text: Short polling every 100 ms.
+      why: That floods the server with requests that mostly return nothing.
+- id: rt-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Why can a plain HTTP server not tell the browser about a new message on its own?
+  options:
+    - text: HTTP is request-response. The server can only answer a request that the client has sent.
+      correct: true
+      why: Push needs a held request (long polling) or a long-lived connection (SSE, WebSockets).
+    - text: Browsers block all incoming data.
+      why: Browsers receive data on connections they opened. The server just cannot start one.
+    - text: HTTPS encryption prevents it.
+      why: Encryption does not change who may speak first.
+- id: rt-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A chat app runs four WebSocket servers behind a load balancer. User A is connected to server 1 and user B to server 3. A sends B a message, and server 1 tries to deliver it from its own list of connections.
+  prompt: What happens?
+  options:
+    - text: B never gets the message, because server 1 does not hold B's connection.
+      correct: true
+      why: With stateful connections, messages must be routed to the right server, usually through pub/sub.
+    - text: The load balancer forwards the message to server 3.
+      why: The load balancer routes new connections, not messages inside existing ones.
+    - text: B gets it on the next reconnect, automatically.
+      why: Nothing stores or reroutes the message unless you build that.
+- id: rt-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What is the main operational cost of WebSockets compared with normal HTTP requests?
+  options:
+    - text: Servers hold many long-lived connections, so they keep state, need careful load balancing, and drop connections when they restart.
+      correct: true
+      why: Each server becomes stateful. Deploys and scaling must handle reconnecting clients.
+    - text: WebSocket messages cannot carry JSON.
+      why: They can carry text, including JSON, or binary data.
+    - text: Every WebSocket message opens a new TCP connection.
+      why: The point is one connection for many messages.

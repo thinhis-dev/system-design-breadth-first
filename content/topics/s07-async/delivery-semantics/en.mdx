@@ -1,0 +1,43 @@
+---
+id: delivery-semantics
+title: "Delivery guarantees: at-most, at-least, exactly once"
+stage: s07-async
+order: 7
+tier: core
+summary: What a broker can promise when things crash, and why "effectively once" in practice means at-least-once delivery plus idempotent consumers.
+prerequisites: [message-queues, idempotency]
+related: [idempotency, message-queues, event-streaming-log, transactional-outbox, message-ordering, stream-processing, webhooks]
+keywords: [at-most-once, at-least-once, exactly-once, effectively once, offset commit, acknowledgement, deduplication]
+sources: [kafka-semantics, confluent-exactly-once]
+---
+
+<Problem level="breadth">
+A consumer reads a batch of "send push notification" messages. Where it crashes decides what users see. If it marked the batch as done before sending and then crashed, some notifications are never sent. If it sent them and crashed before marking them done, the next consumer sends them again, and users get two pings. The vendor's page promises "exactly-once delivery", yet the team still sees duplicates in production. Which promise is real?
+</Problem>
+
+<Solution level="breadth">
+There are three possible guarantees. **At-most-once**: the consumer commits its position (or acks) first, then processes. A crash loses the message, but it is never repeated. Fine for metrics you can afford to drop. **At-least-once**: the consumer processes first, then commits. A crash means the message is delivered again, so nothing is lost but duplicates happen. This is the default for most queues and streams. **Exactly-once** means each message affects the result one time. A broker can provide it only inside its own walls: Kafka, for example, has idempotent producers and transactions that commit the output and the read position together, so a read-process-write pipeline from Kafka to Kafka counts each event once. The moment the effect leaves the broker (sending an email, charging a card, writing to another database), the broker cannot undo or repeat it for you. So the practical answer is **at-least-once delivery plus an idempotent consumer**, which is often called "effectively once".
+</Solution>
+
+<Keywords level="breadth">
+- **At-most-once**: each message is processed zero or one time. Losses are possible, duplicates are not.
+- **At-least-once**: each message is processed one or more times. Duplicates are possible, losses are not.
+- **Exactly-once**: each message affects the result exactly one time. Real only within a system that controls both the input position and the output.
+- **Offset commit**: a consumer recording how far it has read, so a restart continues from there.
+</Keywords>
+
+<Diagram caption="The order of process and commit decides whether a crash loses messages or repeats them.">{`
+flowchart TB
+  subgraph AMO[At-most-once]
+    A1[Read] --> A2[Commit position] --> A3[Process]
+    A2 -. crash here: message lost .-> A3
+  end
+  subgraph ALO[At-least-once]
+    B1[Read] --> B2[Process] --> B3[Commit position]
+    B2 -. crash here: message repeated .-> B3
+  end
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Duplicates under at-least-once", "When to commit offsets", "Transactional exactly-once in streams", "Dedup windows"]} />
+
+<References level="detail" />

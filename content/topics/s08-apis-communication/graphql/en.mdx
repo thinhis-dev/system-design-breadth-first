@@ -1,0 +1,41 @@
+---
+id: graphql
+title: GraphQL
+stage: s08-apis-communication
+order: 2
+tier: advanced
+summary: Clients ask one typed endpoint for exactly the fields they need. Fewer round trips for clients, more work and new risks on the server.
+prerequisites: [rest-api-basics]
+related: [rest-api-basics, rpc-grpc, api-gateway-bff, query-optimization-n-plus-one, http-caching, rate-limiting, pagination]
+keywords: [graphql, schema, resolver, query, mutation, over-fetching, under-fetching, n+1, dataloader, persisted query]
+sources: [graphql-learn, github-dataloader]
+---
+
+<Problem level="breadth">
+The mobile home screen needs a user's name, their last three orders, and the product image of each order. The REST API returns the whole user object with 60 fields, then needs one call for the orders and one call per product. On a slow phone network that is five round trips and many kilobytes the screen never shows. The web team wants different fields, so the backend team keeps adding special endpoints like `/home-screen-v3` for each client.
+</Problem>
+
+<Solution level="breadth">
+**GraphQL** exposes one endpoint and a typed **schema** that describes all the data and how it connects: a User has orders, an Order has products. The client sends a **query** that names exactly the fields it wants, nested as deep as it needs, and gets back JSON in the same shape, in one round trip. That ends **over-fetching** (getting fields you do not need) and **under-fetching** (needing more calls to get what you do need). Writes are **mutations**, and **subscriptions** push live updates. On the server, each field is filled by a small function called a **resolver**. The cost moves to the server. Naive resolvers cause the **N+1 problem**: fetching 50 orders, then one database query per order for its product. Tools such as DataLoader fix it by batching those lookups into one query per request. Because clients can write any query, a single deep or huge request can overload the server, so you need depth and complexity limits. And since requests usually go as a POST to one URL, each with a different body, plain HTTP caching does not work out of the box; **persisted queries** (a stored query sent by its ID or hash) help.
+</Solution>
+
+<Keywords level="breadth">
+- **Schema**: the typed description of all objects, fields, and relations the API offers.
+- **Resolver**: a server function that produces the value of one field.
+- **Over-fetching and under-fetching**: receiving fields you do not need, or needing extra calls for fields you do need.
+- **N+1 problem**: one query for a list, then one more query for each item in it.
+- **DataLoader**: a utility that collects the keys requested during one request and fetches them in a single batch.
+</Keywords>
+
+<Diagram caption="One query asks for exactly the fields the screen needs. Resolvers fetch each part, batched by DataLoader.">{`
+flowchart LR
+  M[Mobile app] -- query: user name, last 3 orders, product images --> G[GraphQL server]
+  G --> R1[User resolver] --> U[(Users DB)]
+  G --> R2[Orders resolver] --> O[(Orders service)]
+  G --> R3[Product resolver via DataLoader: one batched call] --> P[(Product service)]
+  G -- JSON in the shape of the query --> M
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Schemas and resolvers", "Over-fetching vs under-fetching", "N+1 in resolvers (DataLoader)", "Caching and persisted queries"]} />
+
+<References level="detail" />

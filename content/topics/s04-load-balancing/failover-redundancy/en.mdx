@@ -1,0 +1,42 @@
+---
+id: failover-redundancy
+title: Failover, health checks and redundancy
+stage: s04-load-balancing
+order: 6
+tier: core
+summary: Detect unhealthy instances and move traffic to peers or standbys. Active-passive keeps a spare waiting; active-active shares the load.
+prerequisites: [load-balancer, availability-reliability]
+related: [load-balancer, availability-reliability, replication, consensus-leader-election, failure-detection-gossip, multi-region, circuit-breaker-bulkhead, timeouts-retries-backoff]
+keywords: [failover, health check, liveness, readiness, active-passive, active-active, heartbeat, split brain, floating ip]
+sources: [primer-fail-over, azure-health-endpoint-monitoring, k8s-probes, wiki-split-brain-computing]
+---
+
+<Problem level="breadth">
+You have two app servers and a load balancer, but last night one server's process hung: it still answered TCP connections, so the balancer kept sending it half the traffic, and half the users saw timeouts for an hour. The load balancer itself is a single machine, and the database has one primary. Having spare machines is not enough. Something must notice a failure quickly and correctly, and move traffic to a working copy without anyone waking up.
+</Problem>
+
+<Solution level="breadth">
+Redundancy means running more than one copy of each critical part; failover is the act of moving work to a healthy copy when one fails. Detection comes first. A **health check** probes each instance, for example `GET /health`, and a good one tests that the instance can really serve, not only that the process exists. Platforms often split it in two: a **liveness** check asks "is it stuck, should it be restarted?", and a **readiness** check asks "can it take traffic right now?". Then the setup decides what happens next. In **active-passive**, one copy serves while a standby waits, watches the active one through **heartbeats**, and takes over its address when they stop; downtime depends on whether the standby is already running (hot) or must start (cold). In **active-active**, all copies serve traffic and the survivors absorb the load of a failed one. The big risk is **split brain**: if the copies cannot see each other but both are alive, both may act as active and write conflicting data.
+</Solution>
+
+<Keywords level="breadth">
+- **Failover**: switching work from a failed component to a healthy one.
+- **Liveness and readiness checks**: "is the process alive or stuck?" versus "is it able to serve requests now?"
+- **Active-passive**: one copy serves and a standby takes over on failure.
+- **Active-active**: every copy serves traffic, and the others absorb a failed copy's share.
+- **Split brain**: two copies both believe they are in charge, usually after a network cut between them.
+</Keywords>
+
+<Diagram caption="Active-passive: the standby watches heartbeats and takes over the shared address when they stop.">{`
+flowchart LR
+  C[Clients] --> VIP[Shared or floating IP]
+  VIP --> A[Active server]
+  VIP -. on failover .-> P[Passive standby]
+  A <-->|heartbeat| P
+  A --> DB[(Data)]
+  P -. after takeover .-> DB
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Liveness vs readiness checks", "Active-passive vs active-active", "Split brain", "Virtual or floating IPs"]} />
+
+<References level="detail" />

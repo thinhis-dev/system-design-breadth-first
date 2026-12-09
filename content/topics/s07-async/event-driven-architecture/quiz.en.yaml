@@ -1,0 +1,58 @@
+- id: eda-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Which message is an event rather than a command?
+  options:
+    - text: Order 42 was shipped.
+      correct: true
+      why: It states a fact in the past tense. Anyone may react; nobody is told what to do.
+    - text: Ship order 42.
+      why: That asks a specific service to act, which makes it a command.
+    - text: Charge customer 7 for 30 dollars.
+      why: That is an instruction to the payment service, so it is a command.
+- id: eda-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What is the main downside of a system where many services react to each other's events?
+  options:
+    - text: The end-to-end flow is not written down in any one place, so it is hard to see, debug, and change.
+      correct: true
+      why: Loose coupling hides the overall process. Tracing and clear event catalogues help.
+    - text: Services become tightly coupled.
+      why: Coupling drops. The cost is visibility.
+    - text: Events are always lost.
+      why: Durable brokers keep events. Losing them is not inherent to the style.
+- id: eda-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: The order service publishes thin events like "order 42 changed". Ten subscribers react to each event by calling the order service's API to fetch the order. A sale triples the number of order changes.
+  prompt: What breaks first?
+  options:
+    - text: The order service is flooded with callback reads from all ten subscribers, on top of its own traffic.
+      correct: true
+      why: Event notification keeps events small but makes every receiver call back. Event-carried state transfer avoids the callbacks.
+    - text: The broker runs out of disk, because thin events are large.
+      why: Thin events are small. The load lands on the order service instead.
+    - text: Subscribers miss events, because thin events are not durable.
+      why: Event size does not change durability.
+- id: eda-c2
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: The billing team renames the field amount to total_amount in their "invoice created" event and deploys. Four other teams consume that event.
+  prompt: What happens?
+  options:
+    - text: The consumers that read amount break or quietly treat invoices as zero, because the event is a contract they rely on.
+      correct: true
+      why: Events need the same care as APIs. Add fields instead of renaming, or version the event.
+    - text: Nothing, because consumers are decoupled from the publisher.
+      why: They are decoupled in time and deployment, not from the event's shape.
+    - text: The broker converts the old field name automatically.
+      why: Brokers pass messages through. Schema rules live in the producers, consumers, or a schema registry.

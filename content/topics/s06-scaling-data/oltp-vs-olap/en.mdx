@@ -1,0 +1,42 @@
+---
+id: oltp-vs-olap
+title: OLTP vs OLAP and data warehouses
+stage: s06-scaling-data
+order: 14
+tier: advanced
+summary: Keep the transactional database for the app, and copy data into a column-oriented warehouse for analytics over billions of rows.
+prerequisites: [storage-engines]
+related: [storage-engines, batch-processing, change-data-capture, denormalization-materialized-views, time-series-high-ingest, object-storage]
+keywords: [oltp, olap, data warehouse, column-oriented storage, parquet, star schema, etl, elt, data lake]
+sources: [wiki-online-analytical-processing, wiki-column-oriented-dbms, parquet-overview]
+---
+
+<Problem level="breadth">
+The finance team wants "revenue by country and product category, per month, for the last three years". An analyst runs it on the production database at 11 a.m. The query scans 2 billion order rows, pushes the hot data out of the memory cache, and keeps the CPU and disk busy for 40 minutes. Checkout gets slow for every customer, and the on-call engineer kills the query. The database that runs the app is the wrong place for this kind of question.
+</Problem>
+
+<Solution level="breadth">
+These are two different workloads. **OLTP** (online transaction processing) is what the app does: many small reads and writes, each touching a few rows by key, with low latency and strict correctness. **OLAP** (online analytical processing) is what analysts do: few, large queries that scan millions of rows but read only a few columns, then group and sum them. So the data is copied, usually every few minutes or hours, from the OLTP databases into a separate **data warehouse** (such as BigQuery, Redshift, or Snowflake) that is built for scans. Warehouses use **column-oriented storage**: all values of one column are stored together, so a query that needs 3 of 50 columns reads only those 3, and similar values next to each other compress very well. Open column formats such as Apache Parquet do the same for files in object storage, often called a **data lake**. The trade-off: analytics run on a copy, so they are minutes to hours behind, and you now run a data pipeline.
+</Solution>
+
+<Keywords level="breadth">
+- **OLTP**: the transactional workload. Many short queries that read and write a few rows each.
+- **OLAP**: the analytical workload. Few long queries that scan and aggregate many rows.
+- **Column-oriented storage**: values of each column are stored together, which makes scans of a few columns fast and compression strong.
+- **Data warehouse**: a separate database, usually columnar, that holds a copy of business data for analytics.
+- **ETL vs ELT**: extract, transform, then load into the warehouse; or load raw data first and transform it inside the warehouse.
+</Keywords>
+
+<Diagram caption="The app's databases handle transactions. A pipeline copies the data into a columnar warehouse for analytics.">{`
+flowchart LR
+  App[App] --> DB1[(OLTP: orders DB)]
+  App --> DB2[(OLTP: users DB)]
+  DB1 --> P[Pipeline: ETL or ELT]
+  DB2 --> P
+  P --> W[(Columnar data warehouse)]
+  W --> BI[Dashboards and analysts]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Column-oriented storage", "Star schemas", "ETL vs ELT", "Data lakes and lakehouses"]} />
+
+<References level="detail" />

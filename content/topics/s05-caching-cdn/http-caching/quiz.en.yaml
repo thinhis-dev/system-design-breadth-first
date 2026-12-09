@@ -1,0 +1,57 @@
+- id: hc-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What does Cache-Control no-cache mean?
+  options:
+    - text: Caches may store the response but must check with the server before each reuse.
+      correct: true
+      why: no-cache forces revalidation. Storing is still allowed, so a 304 can save the download.
+    - text: The response must never be stored anywhere.
+      why: That is no-store. The names are easy to mix up.
+    - text: The response may be reused for one hour.
+      why: That is max-age=3600.
+- id: hc-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: A browser has a stale copy with an ETag. What happens when it needs the file again?
+  options:
+    - text: It sends the ETag in If-None-Match, and the server replies 304 Not Modified if the file has not changed.
+      correct: true
+      why: Revalidation avoids downloading an unchanged body again.
+    - text: It always downloads the full file again.
+      why: Only if the server has no validator or the file changed.
+    - text: It keeps using the stale copy forever.
+      why: Stale copies must be revalidated before reuse in normal cases.
+- id: hc-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: An account page shows the user's name and balance and is served with Cache-Control public, max-age=600. Many users of one company reach the site through the same caching proxy.
+  prompt: What goes wrong?
+  options:
+    - text: The shared proxy may store one user's page and serve it to colleagues for up to ten minutes.
+      correct: true
+      why: Personalized responses must be private or no-store, so only the user's own browser may keep them.
+    - text: Nothing, because proxies never cache pages for logged-in users.
+      why: A proxy follows the headers. public tells it that sharing is allowed.
+    - text: Users see a 304 error.
+      why: 304 is a normal response to a conditional request, not an error, and it is not the risk here.
+- id: hc-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Which header best cuts repeat downloads of a large JavaScript bundle whose content rarely changes?
+  options:
+    - text: A long max-age, so browsers reuse the file without asking, combined with a new URL whenever it changes.
+      correct: true
+      why: Fresh responses need no request at all. Changing the URL on each release makes the long lifetime safe.
+    - text: no-store, so the browser always gets the latest version.
+      why: That forces a full download on every page view, the exact cost you want to remove.
+    - text: Vary on User-Agent.
+      why: That splits the cache into many copies and lowers the hit ratio.

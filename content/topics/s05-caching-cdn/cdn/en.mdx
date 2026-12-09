@@ -1,0 +1,42 @@
+---
+id: cdn
+title: Content delivery network
+stage: s05-caching-cdn
+order: 8
+tier: core
+summary: Cache servers spread around the world serve static (and some dynamic) content close to users, which cuts latency and takes load off the origin.
+prerequisites: [http-caching, dns]
+related: [http-caching, cdn-invalidation, dns, object-storage, reverse-proxy, caching-basics, multi-region, latency-numbers]
+keywords: [cdn, edge server, point of presence, origin, pull cdn, push cdn, origin shield, cache hit ratio]
+sources: [primer-content-delivery-network, wiki-content-delivery-network, aws-cloudfront-intro]
+---
+
+<Problem level="breadth">
+All your servers are in one region in Virginia. A user in Singapore loads a product page with 60 images and scripts, and each request crosses the Pacific: about 250 ms per round trip before the first byte arrives, so the page takes seconds. When a video goes viral, the origin's bandwidth is used up serving the same file millions of times, and the API on the same servers slows down with it.
+</Problem>
+
+<Solution level="breadth">
+A content delivery network (CDN) is a fleet of caching servers in many locations, called **points of presence** or **edge** locations, run by a provider such as Cloudflare, Akamai, Fastly, or Amazon CloudFront. DNS or anycast routing sends each user to a nearby edge. If the edge has the file and it is still fresh by its HTTP cache headers, it answers from there in tens of milliseconds. If not, it fetches the file once from your **origin** (your web servers or an object storage bucket), stores it, and serves later users from the copy. In a **pull CDN** the edges fetch on first request, as just described; in a **push CDN** you upload content to the CDN yourself ahead of time. Static assets are the classic use, but modern CDNs also cache public API responses and run small pieces of code at the edge. The trade-offs: you pay per byte delivered, and a change to a file can stay invisible until edge copies expire or are purged.
+</Solution>
+
+<Keywords level="breadth">
+- **Edge server or point of presence**: a CDN location near users that caches and serves content.
+- **Origin**: your own server or bucket that holds the true copy of the content.
+- **Pull CDN**: the edge fetches content from the origin the first time someone asks for it.
+- **Push CDN**: you upload content to the CDN in advance, and the edge never asks the origin.
+- **Origin shield**: an extra cache layer between the edges and the origin, so many edges missing at once still cause one origin request.
+</Keywords>
+
+<Diagram caption="Users reach the nearest edge. Only misses travel to the origin.">{`
+flowchart LR
+  U1[User in Singapore] --> E1[Edge in Singapore]
+  U2[User in Paris] --> E2[Edge in Paris]
+  E1 -->|hit: served locally| U1
+  E1 -. miss .-> SH[Origin shield]
+  E2 -. miss .-> SH
+  SH -. miss .-> O[Origin in Virginia]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Push vs pull CDNs", "Origin shield", "Anycast routing", "Edge compute"]} />
+
+<References level="detail" />

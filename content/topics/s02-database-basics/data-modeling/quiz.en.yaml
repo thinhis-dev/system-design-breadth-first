@@ -1,0 +1,57 @@
+- id: dm-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Before you settle on a schema, what should you check it against?
+  options:
+    - text: The access patterns, the reads and writes the product does most often.
+      correct: true
+      why: A schema is good or bad for specific queries. Knowing them tells you which keys, indexes, and copies you need.
+    - text: The layout of the screens in the design mockups.
+      why: Screens hint at queries, but one screen can need several queries and one table can serve many screens.
+    - text: Whatever tables the ORM generates by default.
+      why: ORM defaults follow your classes, not your query load. They are a starting point, not a check.
+- id: dm-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Users can like many posts, and each post can be liked by many users. How do you model that in a relational database?
+  options:
+    - text: A separate likes table with one row per (user_id, post_id) pair.
+      correct: true
+      why: A join table is the standard way to store a many-to-many relationship, and it can carry extra fields such as created_at.
+    - text: A comma-separated list of user ids in a column on posts.
+      why: The database cannot index or check that list, and two likes at once can overwrite each other.
+    - text: A post_id column on the users table.
+      why: That allows only one liked post per user.
+- id: dm-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: To avoid a join on the feed, every post row stores a copy of the author's username. The app updates users.username when someone renames, and nothing else.
+  prompt: What breaks?
+  options:
+    - text: Old posts keep showing the old name, because the copies were never updated.
+      correct: true
+      why: Denormalized copies must be updated too, often across many rows. That is the price of skipping the join.
+    - text: The rename fails because of a foreign key error.
+      why: A copied username is plain text, not a foreign key, so the database does not check it.
+    - text: The feed query becomes slower.
+      why: The copy was added to make the feed faster, and it still does that. The problem is stale data.
+- id: dm-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: When is denormalizing a field a reasonable choice?
+  options:
+    - text: When a hot, measured read path needs it and you have a plan to keep the copies in sync.
+      correct: true
+      why: Denormalization trades write work and consistency risk for faster reads. It should pay for a real, known read.
+    - text: Always, because joins are slow.
+      why: Joins on indexed keys are fast for most workloads. Copying by default creates sync bugs for no gain.
+    - text: Never, because a normalized schema is always fastest.
+      why: Some hot reads, such as counters on a feed, are cheaper with a stored copy than with a join or count each time.

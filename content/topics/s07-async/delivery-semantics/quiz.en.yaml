@@ -1,0 +1,57 @@
+- id: dlv-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: A consumer processes a message, then commits its offset. Which guarantee is that?
+  options:
+    - text: At-least-once. A crash between the two steps means the message is processed again.
+      correct: true
+      why: Nothing is lost, but the redelivered message repeats its effect unless the consumer is idempotent.
+    - text: At-most-once.
+      why: At-most-once commits first, so a crash loses the message instead of repeating it.
+    - text: Exactly-once.
+      why: Without making processing and commit atomic, a crash can still cause a repeat.
+- id: dlv-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: A broker advertises exactly-once delivery. Your consumer sends an email for each message. Can a customer still get the same email twice?
+  options:
+    - text: Yes. The broker cannot make the external email send atomic with its own commit, so a crash between them can repeat the send.
+      correct: true
+      why: Exactly-once holds inside the broker. Side effects outside it need an idempotent consumer.
+    - text: No, exactly-once covers everything the consumer does.
+      why: The broker cannot see or undo actions in other systems.
+    - text: Only if the network is slow.
+      why: The cause is a crash at the wrong moment, not network speed.
+- id: dlv-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A metrics pipeline counts page views for a rough dashboard. To keep it simple and fast, the consumer commits its offset before it updates the counters. A consumer restarts during a deploy.
+  prompt: What is the effect?
+  options:
+    - text: A few page views are never counted. That is acceptable for a rough dashboard.
+      correct: true
+      why: Commit-first is at-most-once. It loses messages on a crash but never double-counts them.
+    - text: Some page views are counted twice.
+      why: Double counting comes from processing before committing.
+    - text: The whole pipeline stops until someone resets it.
+      why: The new consumer continues from the committed offset.
+- id: dlv-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Payments must be neither lost nor repeated. What is the usual design?
+  options:
+    - text: At-least-once delivery, and a consumer that records processed payment IDs so repeats are skipped.
+      correct: true
+      why: At-least-once prevents loss. Idempotency removes the duplicates. Together they give an effectively-once result.
+    - text: At-most-once delivery with very reliable servers.
+      why: Any crash still loses a payment, and crashes happen.
+    - text: Rely on the broker's exactly-once setting alone.
+      why: The payment call leaves the broker, so the broker's guarantee does not cover it.

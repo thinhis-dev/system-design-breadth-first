@@ -1,0 +1,57 @@
+- id: gsi-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Users are sharded by user_id. Why is "find the user with this email" a problem?
+  options:
+    - text: The query has no user_id, so the router cannot tell which shard holds the row.
+      correct: true
+      why: Routing uses the shard key. Any other field needs an index that knows where rows live, or a query to every shard.
+    - text: Emails cannot be indexed in a sharded database.
+      why: They can. The question is where the index lives and how it stays up to date.
+    - text: Email lookups need a full-text search engine.
+      why: An exact email match is a simple index lookup, not text search.
+- id: gsi-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What is the main cost of a local secondary index on a sharded table?
+  options:
+    - text: Queries on the indexed field must ask every shard and merge the results.
+      correct: true
+      why: Each shard indexes only its own rows, so no single shard can answer alone.
+    - text: Every write must update an index on another shard.
+      why: That is the cost of a global index. A local index sits next to its rows.
+    - text: The index is always stale.
+      why: A local index is usually updated in the same write as the row.
+- id: gsi-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A sign-up flow writes a new user, then at once looks the user up by email through a global secondary index that is updated asynchronously. Under load, the index runs a second behind.
+  prompt: What breaks?
+  options:
+    - text: The lookup sometimes finds no user, and the flow reports "account not found" for an account that exists.
+      correct: true
+      why: Asynchronous global indexes lag the base table. Read by the primary key right after the write instead.
+    - text: The user is written twice.
+      why: Index lag does not cause duplicate writes.
+    - text: The write fails because the index is busy.
+      why: With asynchronous maintenance, the base write succeeds and the index catches up later.
+- id: gsi-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Your key-value store has no secondary indexes, and you must look up orders by order number while they are sharded by customer. What is a common fix?
+  options:
+    - text: Keep an index table that maps order number to customer ID, and update it whenever an order is written.
+      correct: true
+      why: The index table gives the shard key, then a normal lookup fetches the order. You own keeping it in sync.
+    - text: Reshard all orders by order number.
+      why: Then every "orders for this customer" query becomes scatter-gather. You only moved the problem.
+    - text: Scan every shard for each lookup.
+      why: It works for rare queries but grows with data and shard count.

@@ -1,7 +1,7 @@
 ---
 phase: 7
 title: "Breadth content wave A: stages 1 to 5"
-status: in-progress
+status: completed
 priority: P1
 effort: "3d"
 dependencies: [6]
@@ -80,3 +80,5 @@ Stages are independent folders. One writer (a subagent or a session) owns one st
 - Step 1 done: all 11 S1 topics have a breadth layer and quiz (2 diagnostic and 2 check questions each, at least one scenario per topic). Each topic renders on all three paths, on desktop and phone, with no errors.
 - Three Cloudflare Learning pages return 403 to scripts, so the S1 topics cite MDN and Wikipedia pages instead. Eight new sources were added to `content/sources.yaml`.
 - Waiting: the mentor reviews two S1 topics before S2 to S5 start.
+- Steps 2 to 4 done (2026-12-10): the mentor approved the S1 tone. S2 to S5 were written by one writer (the mentor asked for at most two writers at once). All 44 topics exist, the writer's 12 new sources are merged, and `related` fields are filled from the inventory; links to S9 and case studies stay pending.
+- `hi-dealing-with-contention` is now marked paywall: only its intro is readable for free.

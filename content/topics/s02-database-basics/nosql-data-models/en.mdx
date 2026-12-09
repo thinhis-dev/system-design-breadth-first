@@ -1,0 +1,41 @@
+---
+id: nosql-data-models
+title: NoSQL data models and SQL vs NoSQL
+stage: s02-database-basics
+order: 5
+tier: core
+summary: Key-value, document, wide-column, and graph stores. Each fits one kind of access pattern and gives up some relational features to do it.
+prerequisites: [data-modeling]
+related: [relational-databases, acid-transactions, storage-engines, distributed-cache, sharding, multi-leader-leaderless, cap-pacelc, time-series-high-ingest]
+keywords: [nosql, key-value store, document store, wide-column store, graph database, base, eventual consistency, schemaless]
+sources: [primer-nosql, primer-sql-or-nosql, hi-data-modeling, wiki-nosql]
+---
+
+<Problem level="breadth">
+Your relational database fits the core of the product, but some data does not fit it well. Shopping carts are read and written millions of times a day, always by one cart id. Sensors send 100,000 readings a second that you only ever read by device and time range. Catalog items have different fields per category, so the products table has 200 mostly empty columns. Forcing all of this into one relational box means sparse tables, slow joins, or a write load one server cannot absorb.
+</Problem>
+
+<Solution level="breadth">
+"NoSQL" names a family of non-relational stores, each built around one data model. A **key-value store** is a big hash table: get and put by key, very fast (Redis, DynamoDB). A **document store** keeps JSON-like documents with nested fields and a flexible shape (MongoDB, Firestore). A **wide-column store** groups rows by a partition key and keeps them sorted, which suits huge write volumes and time-ordered data (Bigtable, Cassandra, HBase). A **graph database** stores nodes and edges for queries that walk relationships (Neo4j). Most of them spread data across machines more easily than a classic relational database, because they give up joins, ad hoc queries, and often multi-record transactions or immediate consistency. Choose by access pattern. Relational stays the default, and many systems use both.
+</Solution>
+
+<Keywords level="breadth">
+- **Key-value store**: stores opaque values under unique keys; lookups only by exact key (some also support key ranges).
+- **Document store**: stores self-contained documents, usually JSON, and can query fields inside them.
+- **Wide-column store**: rows grouped by a partition key with sorted, flexible columns; built for large, write-heavy data sets.
+- **Graph database**: stores nodes and edges, and is fast at following many hops of relationships.
+- **BASE**: "basically available, soft state, eventually consistent", the trade many NoSQL stores make instead of full ACID.
+</Keywords>
+
+<Diagram caption="Pick the model that matches the main access pattern. Relational is the default.">{`
+flowchart TD
+  Q{Main access pattern?} -->|get and put by one id| KV[Key-value store]
+  Q -->|whole object with nested fields| DOC[Document store]
+  Q -->|huge append volume, read by key and range| WC[Wide-column store]
+  Q -->|many hops across relationships| G[Graph database]
+  Q -->|joins, ad hoc queries, transactions| SQL[Relational database]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Key-value stores", "Document stores", "Wide-column stores", "Graph databases", "SQL vs NoSQL decision factors"]} />
+
+<References level="detail" />

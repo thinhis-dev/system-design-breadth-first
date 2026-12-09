@@ -1,0 +1,58 @@
+- id: mq-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Three workers read from the same message queue. How many of them process a given message?
+  options:
+    - text: One. The queue hands each message to a single worker.
+      correct: true
+      why: That is the competing consumers model. Adding workers splits the work.
+    - text: All three, each getting its own copy.
+      why: Every subscriber getting a copy is publish-subscribe, not a work queue.
+    - text: Whichever two answer first, for safety.
+      why: Queues do not deliver to two workers on purpose. Duplicates happen only after failures.
+- id: mq-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Why does a consumer acknowledge a message only after it has finished the work?
+  options:
+    - text: So that if the consumer crashes midway, the message is offered again and the work is not lost.
+      correct: true
+      why: Unacked messages are offered again. Acking first would lose the job on a crash.
+    - text: So that the producer knows the result.
+      why: The ack goes to the queue, not to the producer.
+    - text: To make processing faster.
+      why: Acking late is about safety. It does not speed anything up.
+- id: mq-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A worker takes an "email receipt" message, sends the email, then crashes before it acks. The visibility timeout ends and another worker takes the same message.
+  prompt: What happens?
+  options:
+    - text: The customer gets the receipt twice, unless the worker checks whether this message was already handled.
+      correct: true
+      why: Queues redeliver unacked messages, so consumers must be idempotent.
+    - text: The message is lost, because the first worker took it.
+      why: The queue keeps the message until it is acked.
+    - text: The queue detects that the email was sent and drops the message.
+      why: The queue cannot see what the worker did. It only knows there was no ack.
+- id: mq-c2
+  kind: check
+  type: scenario
+  level: breadth
+  section: keywords
+  scenario: One message has a corrupt image. Every worker that takes it crashes, the message comes back, and the next worker crashes too. Other messages pile up behind it.
+  prompt: What is the standard fix?
+  options:
+    - text: After a few failed attempts, move the message to a dead-letter queue and alert someone.
+      correct: true
+      why: A DLQ takes poison messages out of the main flow so the rest can be processed.
+    - text: Add more workers.
+      why: Each new worker will take the poison message and crash too.
+    - text: Make the visibility timeout infinite.
+      why: The message would then stay hidden forever and never be fixed or reported.

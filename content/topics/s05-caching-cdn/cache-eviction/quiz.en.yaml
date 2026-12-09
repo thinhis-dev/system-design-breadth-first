@@ -1,0 +1,58 @@
+- id: cev-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Under LRU, which entry is evicted when the cache is full?
+  options:
+    - text: The entry that has gone the longest without being read or written.
+      correct: true
+      why: LRU bets that what was used recently will be used again soon.
+    - text: The entry that has been read the fewest times.
+      why: That is LFU.
+    - text: The entry that was added first, however often it is used.
+      why: That is FIFO, which can throw out a hot entry.
+- id: cev-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What is the difference between TTL expiry and eviction?
+  options:
+    - text: TTL removes entries when their time is up, to limit staleness; eviction removes entries when memory is full, to limit size.
+      correct: true
+      why: They solve different problems and are usually used together.
+    - text: They are two names for the same thing.
+      why: An entry can expire with plenty of memory free, and be evicted long before its TTL.
+    - text: Eviction only happens when every entry has a TTL.
+      why: Policies such as allkeys-lru evict any key. Only the volatile policies limit themselves to keys with a TTL.
+- id: cev-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: A cache uses LRU. Each night a reporting job reads two million old, cold records once, through the same cache, and the next morning the product pages are slow.
+  prompt: What happened?
+  options:
+    - text: The one-off scan filled the cache with cold records, so LRU evicted the hot product entries.
+      correct: true
+      why: Under LRU, anything just read looks valuable. LFU, or keeping the scan out of the cache, protects the hot set.
+    - text: The cache crashed overnight.
+      why: Nothing crashed. The hit ratio dropped because the hot set was pushed out.
+    - text: The TTLs on product pages all expired at once.
+      why: Possible in general, but the scan is the clear cause here.
+- id: cev-c2
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A Redis cache runs with the noeviction policy and a 4 GB maxmemory. Traffic grows, and the cached data reaches 4 GB.
+  prompt: What breaks?
+  options:
+    - text: Commands that add data start failing with out-of-memory errors, so the app cannot cache new entries.
+      correct: true
+      why: noeviction never drops keys. For a pure cache, an allkeys policy such as allkeys-lru is the usual choice.
+    - text: Redis evicts the oldest keys quietly.
+      why: That is what an eviction policy would do. noeviction does not.
+    - text: Redis grows past 4 GB until the machine runs out of RAM.
+      why: maxmemory is enforced. Writes are refused instead.

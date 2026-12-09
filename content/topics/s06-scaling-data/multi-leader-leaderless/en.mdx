@@ -1,0 +1,45 @@
+---
+id: multi-leader-leaderless
+title: Multi-leader and leaderless replication
+stage: s06-scaling-data
+order: 2
+tier: advanced
+summary: Let several nodes accept writes, for availability or for users far apart, and pay for it by resolving conflicting writes.
+prerequisites: [replication]
+related: [quorums-anti-entropy, crdts-collaborative-editing, time-and-ordering, multi-region, cap-pacelc, consistent-hashing, replication-lag-read-your-writes]
+keywords: [multi-leader replication, leaderless replication, write conflict, last-write-wins, dynamo, quorum, vector clock]
+sources: [primer-master-master-replication, dynamo-paper, pg-high-availability]
+---
+
+<Problem level="breadth">
+You have one leader database in Europe. Users in Asia wait 200 ms or more for every write, because each one crosses the world to the leader. When the link between regions drops, Asian users cannot write at all. And when the leader itself fails, writes stop until a follower is promoted. For a shopping cart, "you cannot add this item right now" is lost money. You want writes to succeed close to the user, even when some servers or links are down.
+</Problem>
+
+<Solution level="breadth">
+Let more than one node accept writes. In **multi-leader** replication, each region (or data center) has its own leader. Users write to the nearest one, and the leaders send their changes to each other in the background. In **leaderless** replication, made popular by Amazon's Dynamo paper, there is no leader at all: the client (or a coordinator) sends each write to several replicas and counts it as done when enough of them confirm. Both designs keep writes available and fast when parts of the system fail. The price is **write conflicts**: two users can change the same record on two nodes at the same time, and the system must decide what the final value is. Simple stores keep the write with the latest timestamp (last-write-wins) and silently drop the other. Others keep both versions and let the application merge them, the way Dynamo merges two versions of a shopping cart.
+</Solution>
+
+<Keywords level="breadth">
+- **Multi-leader replication**: several nodes accept writes and replicate to each other, often one leader per region.
+- **Leaderless replication**: any replica can take a write. The client writes to several replicas and reads from several.
+- **Write conflict**: two concurrent writes to the same record on different nodes, with no clear winner.
+- **Last-write-wins (LWW)**: keep the write with the latest timestamp and discard the others. Simple, but it can lose data.
+- **Version vector (vector clock)**: a per-node counter attached to each version, used to tell "this replaced that" from "these happened at the same time".
+</Keywords>
+
+<Diagram caption="Two leaders accept writes on the same record at the same time. Something must resolve the conflict.">{`
+sequenceDiagram
+  participant U1 as User in Europe
+  participant EU as Leader EU
+  participant AS as Leader Asia
+  participant U2 as User in Asia
+  U1->>EU: set title = A
+  U2->>AS: set title = B
+  EU-->>AS: replicate title = A
+  AS-->>EU: replicate title = B
+  Note over EU,AS: Conflict. Keep A, keep B, or merge?
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Write conflicts", "Last-write-wins", "Dynamo-style leaderless replication", "Conflict resolution strategies"]} />
+
+<References level="detail" />

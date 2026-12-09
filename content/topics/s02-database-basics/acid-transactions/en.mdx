@@ -1,0 +1,41 @@
+---
+id: acid-transactions
+title: ACID transactions
+stage: s02-database-basics
+order: 3
+tier: core
+summary: Group several writes so they all apply or none do, stay hidden from other users until done, and survive a crash once confirmed.
+prerequisites: [relational-databases]
+related: [concurrency-control, zero-downtime-migrations, storage-engines, transactional-outbox, idempotency, distributed-transactions-2pc, saga, consistency-models]
+keywords: [transaction, acid, atomicity, consistency, isolation, durability, commit, rollback, write-ahead log]
+sources: [pg-tutorial-transactions, wiki-acid, primer-relational-database-management-system-rdbms]
+---
+
+<Problem level="breadth">
+A payment moves $100 from Alice to Bob: one update takes money from Alice's balance, a second adds it to Bob's. The app server crashes between the two statements, and $100 is gone. At the same moment a report that sums all balances reads Alice's new balance and Bob's old one, and shows money missing. And when the power fails a second after the app said "done", the change may never have reached the disk.
+</Problem>
+
+<Solution level="breadth">
+A transaction wraps several statements between `BEGIN` and `COMMIT`, and the database treats them as one unit with four guarantees, called ACID. **Atomicity**: either every statement takes effect or none does; on an error or a `ROLLBACK`, the database undoes the partial work. **Consistency**: the rules you declared (constraints, foreign keys) hold before and after. **Isolation**: other sessions do not see the half-done state. **Durability**: once `COMMIT` returns, the change survives a crash, because the database first writes it to a log on disk. For the payment, the debit and the credit go into one transaction, so the books always balance.
+</Solution>
+
+<Keywords level="breadth">
+- **Transaction**: a group of statements that the database applies as one all-or-nothing unit.
+- **Atomicity**: all of the transaction's changes apply, or none of them do.
+- **Consistency (in ACID)**: every transaction leaves the data valid under the declared rules. This is not the "consistency" of replicas in CAP.
+- **Isolation**: transactions running at the same time do not see each other's unfinished changes. How strictly depends on the isolation level.
+- **Durability and the write-ahead log**: a committed change is first written to an on-disk log, so it can be replayed after a crash.
+</Keywords>
+
+<Diagram caption="Both updates commit together. A crash or error before COMMIT rolls back both.">{`
+flowchart LR
+  B[BEGIN] --> D[Debit Alice 100]
+  D --> C[Credit Bob 100]
+  C --> OK[COMMIT: both saved]
+  D -. crash or error .-> R[ROLLBACK: neither saved]
+  C -. crash or error .-> R
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Write-ahead log and durability", "Atomic commit", "BASE as the contrast", "Savepoints"]} />
+
+<References level="detail" />

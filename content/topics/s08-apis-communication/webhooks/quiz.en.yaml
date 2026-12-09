@@ -1,0 +1,58 @@
+- id: whk-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Why must a webhook receiver verify a signature on each request?
+  options:
+    - text: The endpoint is public, so without a signature anyone could send a fake "payment succeeded" event.
+      correct: true
+      why: The HMAC proves the sender knows the shared secret and that the body was not changed.
+    - text: To make the request faster.
+      why: Verification adds a little work. It is about trust, not speed.
+    - text: Because HTTPS does not encrypt webhook bodies.
+      why: HTTPS encrypts the body in transit but does not prove who sent it.
+- id: whk-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Why are webhooks often better than polling the provider's API?
+  options:
+    - text: You learn about events when they happen, including late ones like refunds, without making constant calls that mostly return nothing.
+      correct: true
+      why: Push removes both the waste and the delay of polling.
+    - text: Webhooks are always delivered exactly once.
+      why: Webhooks are delivered at least once, so duplicates happen.
+    - text: Webhooks need no endpoint on your side.
+      why: You must run a public endpoint to receive them.
+- id: whk-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A webhook handler marks the order paid, then sends the receipt, then generates a PDF invoice, all before it returns 200. This takes 25 seconds. The provider times out after 10 seconds and retries.
+  prompt: What happens?
+  options:
+    - text: The provider keeps retrying, so the handler runs several times, and customers may get several receipts.
+      correct: true
+      why: Answer 2xx fast and move slow work to a background job, and deduplicate by event ID.
+    - text: The provider waits patiently for 25 seconds.
+      why: Senders use timeouts, and a timeout counts as a failed delivery.
+    - text: The event is lost after the first timeout.
+      why: Providers retry for hours or days, so the event comes back, again and again.
+- id: whk-c2
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A receiver gets "subscription updated" before "subscription created" for the same customer, because the first delivery of "created" failed and was retried later.
+  prompt: What should the receiver do?
+  options:
+    - text: Not rely on arrival order. Fetch the current state from the provider, or use the event's own version or timestamp, before acting.
+      correct: true
+      why: Retries reorder webhooks. Providers say so in their docs.
+    - text: Trust arrival order, because HTTP keeps requests in order.
+      why: Separate requests with separate retries have no shared order.
+    - text: Reject the update event forever.
+      why: Then the update is lost. Handle it in a way that works in any order.

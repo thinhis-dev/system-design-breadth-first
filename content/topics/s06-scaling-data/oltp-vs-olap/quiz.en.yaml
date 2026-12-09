@@ -1,0 +1,57 @@
+- id: olap-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Which query is a typical OLAP query?
+  options:
+    - text: Total revenue per country per month over three years.
+      correct: true
+      why: It scans many rows, reads a few columns, and aggregates them.
+    - text: Load order 8812 with its items.
+      why: A small lookup by key is an OLTP query.
+    - text: Insert a new order and decrease the stock count.
+      why: A short write transaction is OLTP.
+- id: olap-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Why is column-oriented storage fast for analytics?
+  options:
+    - text: A query reads only the columns it needs, and values of one column compress well because they are similar.
+      correct: true
+      why: Reading 3 of 50 columns means reading a small fraction of the bytes.
+    - text: It keeps whole rows together, so each row is read in one go.
+      why: That describes row-oriented storage, which suits OLTP.
+    - text: It keeps all data in memory.
+      why: Columnar stores are usually on disk or object storage. Their speed comes from reading less.
+- id: olap-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: A startup runs a weekly report directly on its single PostgreSQL primary. The report scans the full orders table, now 800 million rows, and runs during business hours.
+  prompt: What breaks first?
+  options:
+    - text: The app slows down for users, because the report competes with checkout for CPU, disk, and cache on the same server.
+      correct: true
+      why: Mixing OLAP scans with OLTP traffic hurts the latency users feel. Move analytics to a replica or a warehouse.
+    - text: The report returns wrong totals.
+      why: PostgreSQL gives the report a consistent snapshot. The problem is load, not correctness.
+    - text: Nothing, because reads never affect writes.
+      why: A huge scan uses the same CPU, disk, and memory that writes need.
+- id: olap-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What is the main trade-off of moving analytics to a separate warehouse?
+  options:
+    - text: Reports run on a copy that is minutes to hours behind, and you must run a pipeline to keep it filled.
+      correct: true
+      why: Isolation and fast scans come at the cost of freshness and one more system.
+    - text: The production database must become column-oriented too.
+      why: The app keeps its row-oriented OLTP database. Only the copy is columnar.
+    - text: Analysts can no longer use SQL.
+      why: Most warehouses speak SQL.

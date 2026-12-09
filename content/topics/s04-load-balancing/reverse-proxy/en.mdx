@@ -1,0 +1,39 @@
+---
+id: reverse-proxy
+title: Reverse proxy
+stage: s04-load-balancing
+order: 4
+tier: core
+summary: A server in front of your app that hides the backends and takes over TLS, compression, static files, and buffering of slow clients.
+prerequisites: [http-https]
+related: [load-balancer, api-gateway-bff, http-caching, cdn, rate-limiting, strangler-fig, failover-redundancy]
+keywords: [reverse proxy, forward proxy, tls termination, compression, static files, request buffering]
+sources: [primer-reverse-proxy-web-server, wiki-reverse-proxy, nginx-proxy-module]
+---
+
+<Problem level="breadth">
+Your app server is exposed straight to the internet. Each app process does its own TLS handshakes, compresses its own responses, and serves the logo and JavaScript files along with the API. A user on a slow phone network downloads a 2 MB page over ten seconds, and the app worker that built the page stays busy the whole time, waiting on the network. Every new rule, such as blocking an abusive IP, means changing app code, and attackers can see exactly which server and framework you run.
+</Problem>
+
+<Solution level="breadth">
+A reverse proxy is a server that clients talk to as if it were your website, and that forwards each request to the real app servers behind it. Because every request passes through it, it can take over common work. It ends **TLS** so app servers speak plain HTTP on the private network. It compresses responses and serves static files straight from disk or its cache. It **buffers**: it reads a slow client's request in full before passing it on, and takes the app's response quickly and feeds it to the client at the client's own pace, so app workers are freed in milliseconds. It also hides the backends, and gives one place for IP blocks, connection limits, and URL-based routing. nginx, HAProxy, and Envoy are common choices, and most of them also load-balance. A reverse proxy helps even with a single app server; a load balancer only makes sense with several.
+</Solution>
+
+<Keywords level="breadth">
+- **Reverse proxy**: a server in front of your servers that receives client requests and forwards them on.
+- **Forward proxy**: the opposite: a proxy that acts for clients, for example an office proxy that fetches pages from the internet.
+- **TLS termination**: decrypting HTTPS at the proxy, so the servers behind it do not each need certificates.
+- **Request and response buffering**: the proxy absorbs slow client connections so app workers finish fast.
+</Keywords>
+
+<Diagram caption="Clients see only the proxy. It serves static files itself and forwards the rest.">{`
+flowchart LR
+  C[Client] -->|HTTPS| RP[Reverse proxy]
+  RP -->|static files| ST[Local disk or cache]
+  RP -->|plain HTTP, private network| APP[App server]
+  APP --> DB[(Database)]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Load balancer vs reverse proxy", "TLS termination", "Static file serving", "Request buffering against slow clients"]} />
+
+<References level="detail" />

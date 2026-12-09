@@ -1,0 +1,41 @@
+---
+id: api-versioning
+title: API versioning and evolution
+stage: s08-apis-communication
+order: 4
+tier: core
+summary: Change an API without breaking the clients that already depend on it.
+prerequisites: [rest-api-basics, encoding-and-schemas]
+related: [rest-api-basics, encoding-and-schemas, rpc-grpc, graphql, event-driven-architecture, zero-downtime-migrations, api-gateway-bff]
+keywords: [api versioning, breaking change, backward compatibility, additive change, deprecation, url versioning, header versioning, date-based version]
+sources: [stripe-api-versioning, google-aip-185]
+---
+
+<Problem level="breadth">
+Your API returns `"verified": true` on bank accounts. The product now needs more states, so a developer replaces the field with `"status": "verified" | "pending" | "failed"` and ships it on a Tuesday. By Wednesday, hundreds of customer integrations are broken, including a mobile app version that 30% of users will not update for months. You cannot redeploy your customers' code. Once an API is public, every field and behaviour is a promise.
+</Problem>
+
+<Solution level="breadth">
+First, prefer changes that do not break anyone. **Additive** changes are safe: a new endpoint, a new optional field in a request, a new field in a response (as long as clients ignore fields they do not know). Removing or renaming a field, changing its type or meaning, or making an optional input required are **breaking changes**. When a breaking change is truly needed, ship it as a new **version** and keep the old one running. Common schemes: a major version in the URL (`/v1/charges`, `/v2/charges`), which Google's API guidelines require; a version in a header; or **date-based versions**, as Stripe does, where each account is pinned to the version that was current at its first request and moves only when it chooses to. Inside the server, a translation layer turns current responses into the shape each older version expects, so the core code has one model. Old versions are retired with a long, announced **deprecation** period. The trade-off: every version you keep is code to test and maintain, so versions should be rare and the bar for breaking changes high.
+</Solution>
+
+<Keywords level="breadth">
+- **Breaking change**: a change that can make existing, correct client code fail, such as removing or renaming a field.
+- **Additive (non-breaking) change**: adding something new that old clients can safely ignore.
+- **Version pinning**: tying each client to the version it was built against until it chooses to upgrade.
+- **Deprecation window**: the announced period during which an old version still works before it is turned off.
+</Keywords>
+
+<Diagram caption="Each client stays on its version. A thin layer adapts the current model to older shapes.">{`
+flowchart LR
+  A[Old mobile app: version 2023-01] --> GW[API]
+  B[New web app: version 2026-06] --> GW
+  GW --> T{Version adapter}
+  T -- 2023-01 shape: verified true --> A2[Response for old clients]
+  T -- 2026-06 shape: status verified --> B2[Response for new clients]
+  T --> CORE[Core logic: one current model]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["URL vs header versioning", "Additive, non-breaking changes", "Deprecation windows", "Date-based versions"]} />
+
+<References level="detail" />

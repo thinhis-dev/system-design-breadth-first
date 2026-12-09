@@ -1,0 +1,57 @@
+- id: cdni-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: How do fingerprinted asset URLs get new code to users at once?
+  options:
+    - text: Each release gives changed files new URLs, which no cache holds yet, so every client fetches them fresh.
+      correct: true
+      why: Caches key on the URL. A new URL is a guaranteed miss, with no purge needed.
+    - text: The CDN detects the changed file and updates every edge.
+      why: CDNs do not watch your origin for changes. They serve what they cached until it expires or is purged.
+    - text: Browsers check every file with the server on each page load.
+      why: That only happens with no-cache. Fingerprinting lets files be cached for a long time instead.
+- id: cdni-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Why is purging the CDN alone not enough to stop users from seeing an old file?
+  options:
+    - text: A purge clears the CDN edges, but copies already in browsers and office proxies stay until they expire.
+      correct: true
+      why: Only the CDN gets the purge. Other caches along the way keep their copies.
+    - text: Purges are always ignored by the CDN.
+      why: They work, but they take some time to reach every edge.
+    - text: Purging deletes the file from the origin.
+      why: A purge only drops cached copies. The origin keeps the file.
+- id: cdni-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: A site serves app.js and index.html, both with a one-day max-age and no version in the names. A release changes both files so they only work together.
+  prompt: What do users see right after the release?
+  options:
+    - text: Many still get the old files from caches for up to a day, and some get a new page with an old script, which breaks.
+      correct: true
+      why: Each file expires on its own schedule. Versioned asset URLs and a short-lived HTML page avoid the mismatch.
+    - text: Everyone gets both new files within seconds.
+      why: Caches keep the old copies until they expire, up to a day here.
+    - text: The CDN refuses to serve either file until it is purged.
+      why: The CDN keeps serving its cached copies normally.
+- id: cdni-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Which caching setup fits a site that uses fingerprinted asset URLs?
+  options:
+    - text: Assets with a very long max-age and immutable, and the HTML page with a short max-age or no-cache.
+      correct: true
+      why: Asset content never changes at a given URL, so it can live forever. The HTML must update quickly to point at new names.
+    - text: Everything with no-store.
+      why: That throws away all caching benefit.
+    - text: The HTML page with a one-year max-age.
+      why: Users would keep the old page, which points at the old asset names, for a year.

@@ -1,0 +1,45 @@
+---
+id: cache-eviction
+title: Cache eviction policies
+stage: s05-caching-cdn
+order: 3
+tier: core
+summary: Which entry to drop when cache memory is full, and how expiry by TTL works alongside eviction.
+prerequisites: [caching-basics]
+related: [caching-basics, cache-invalidation, distributed-cache, cache-stampede-hot-keys, probabilistic-structures]
+keywords: [eviction, lru, lfu, ttl expiry, maxmemory, eviction policy]
+sources: [redis-eviction, wiki-cache-replacement-policies, hi-caching]
+---
+
+<Problem level="breadth">
+The Redis cache was given 4 GB, and the data set people would like to cache is 40 GB. Once memory fills, something must go each time a new entry is added. With the wrong rule, the cache throws out the hot product pages and keeps a nightly report that nobody will read again, and the hit ratio falls from 90% to 50%. With no rule at all, writes to the cache start failing with out-of-memory errors.
+</Problem>
+
+<Solution level="breadth">
+An eviction policy decides which entry to remove when the cache is full. **LRU** (least recently used) drops the entry that has gone longest without a read; it is the common default because recently used data tends to be used again. **LFU** (least frequently used) drops the entry with the fewest reads, which protects keys that are popular over a long time from a one-off scan. FIFO and random eviction are simpler and usually worse. **TTL expiry** is a separate mechanism: it removes an entry when its time is up, whether memory is full or not, so it controls freshness while eviction controls size. Redis, for example, is given a memory limit (`maxmemory`) and a policy such as `allkeys-lru`, `allkeys-lfu`, or `volatile-ttl`; under `noeviction` it refuses new writes when full. Real caches use approximations of LRU and LFU, sampling a few keys instead of tracking exact order.
+</Solution>
+
+<Keywords level="breadth">
+- **Eviction**: removing an entry to make room when the cache is full.
+- **LRU**: evict the entry that was used least recently.
+- **LFU**: evict the entry that was used least often.
+- **TTL expiry**: removing an entry once its time to live has passed, independent of memory pressure.
+- **Eviction policy setting**: the cache's configured rule, such as Redis's `allkeys-lru` or `noeviction`.
+</Keywords>
+
+<Diagram caption="A full LRU cache: reading B makes it the newest, so adding E evicts A, the least recently used.">{`
+flowchart LR
+  subgraph BEFORE[Full cache, oldest to newest]
+    A1[A] --- B1[B] --- C1[C] --- D1[D]
+  end
+  subgraph AFTER[After read B, then add E]
+    C2[C] --- D2[D] --- B2[B] --- E2[E]
+  end
+  BEFORE -->|A is evicted| AFTER
+`}</Diagram>
+
+<Demo name="cache" />
+
+<GoDeeper level="breadth" items={["LRU", "LFU", "TTL expiry", "Eviction policies in Redis"]} />
+
+<References level="detail" />

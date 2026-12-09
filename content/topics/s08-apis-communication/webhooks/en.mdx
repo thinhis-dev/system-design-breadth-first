@@ -1,0 +1,45 @@
+---
+id: webhooks
+title: Webhooks
+stage: s08-apis-communication
+order: 6
+tier: core
+summary: Server-to-server HTTP callbacks when something happens. Senders sign and retry; receivers verify, deduplicate, and answer fast.
+prerequisites: [http-https, idempotency]
+related: [idempotency, timeouts-retries-backoff, pub-sub, realtime-communication, message-ordering, authn-authz, background-jobs]
+keywords: [webhook, callback url, hmac signature, shared secret, retry with backoff, idempotent receiver, replay attack]
+sources: [standard-webhooks, stripe-webhooks]
+---
+
+<Problem level="breadth">
+Your shop uses an external payment provider. A customer pays, and you need to mark the order as paid. Polling the provider's API every few seconds for every open order wastes thousands of calls and still adds delay. Worse, some events happen long after checkout, such as a refund or a chargeback a week later, and you have no idea when to ask. You need the provider to tell you when something happens.
+</Problem>
+
+<Solution level="breadth">
+A **webhook** is an HTTP request that one service sends to another when an event happens. You register a **callback URL** with the provider, and it sends a `POST` with the event (for example "payment succeeded") to that URL. Because the URL is public, anyone could send fake events to it, so the sender **signs** each request, usually with an **HMAC** of the event ID, a timestamp, and the body, using a secret only the two sides share. The receiver recomputes the signature and rejects mismatches, and rejects old timestamps to stop replayed requests. Delivery is at-least-once: if your endpoint is down or slow, the sender **retries** with growing delays (Stripe keeps trying for up to three days). So the receiver must be **idempotent**: record each event ID and skip ones already processed. It should also answer with a `2xx` quickly and do slow work in a background job, so the sender does not time out and retry. Events can arrive out of order, so check the current state rather than trusting arrival order. The trade-off: you now run a public endpoint that must be secure, fast, and always available.
+</Solution>
+
+<Keywords level="breadth">
+- **Webhook**: an HTTP POST a provider sends to your URL when an event occurs.
+- **HMAC signature**: a hash of the message made with a shared secret, which proves the sender knew the secret and the body was not changed.
+- **At-least-once retries**: the sender keeps retrying until it gets a success response, so duplicates are possible.
+- **Idempotent receiver**: a handler that records event IDs and processes each event only once.
+</Keywords>
+
+<Diagram caption="The receiver verifies the signature, records the event ID, replies fast, and processes later.">{`
+sequenceDiagram
+  participant P as Payment provider
+  participant E as Your webhook endpoint
+  participant Q as Job queue
+  P->>E: POST event evt_9 with signature
+  E->>E: verify HMAC and timestamp
+  E->>E: evt_9 seen before? no, record it
+  E->>Q: enqueue mark order paid
+  E-->>P: 200 OK, within a second
+  P->>E: retry of evt_9 after a timeout
+  E-->>P: 200 OK, already processed
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["HMAC signature verification", "Retries with backoff", "Idempotent receivers", "Ordering and replay"]} />
+
+<References level="detail" />

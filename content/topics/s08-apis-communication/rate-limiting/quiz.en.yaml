@@ -1,0 +1,58 @@
+- id: rl-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: What does rate limiting mainly protect against?
+  options:
+    - text: One client using so much capacity that the service gets slow or fails for everyone else.
+      correct: true
+      why: Limits cap each caller's share, so one buggy or greedy client cannot take the system down.
+    - text: Slow database queries.
+      why: Limits reduce load from many requests. A slow query needs a query fix.
+    - text: Attackers reading data they should not see.
+      why: That is authorization. Rate limits only control volume.
+- id: rl-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Which HTTP response should a rate-limited request get?
+  options:
+    - text: 429 Too Many Requests, with a Retry-After header.
+      correct: true
+      why: It tells the client the problem and when to try again, so well-behaved clients back off.
+    - text: 500 Internal Server Error.
+      why: That signals a server bug and invites blind retries.
+    - text: 200 OK with an empty body.
+      why: The client cannot tell that it was limited.
+- id: rl-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: An API allows 100 requests per minute per key using fixed windows that reset at the start of each minute. A client sends 100 requests at 12:00:59 and 100 more at 12:01:00.
+  prompt: What happens?
+  options:
+    - text: All 200 are accepted within two seconds, double the intended rate, because they fall in two different windows.
+      correct: true
+      why: That is the boundary burst of fixed windows. Sliding windows or a token bucket prevent it.
+    - text: The second 100 are rejected.
+      why: A new window started at 12:01:00, so the counter was reset.
+    - text: Only 100 in total are accepted across both minutes.
+      why: Each fixed window has its own count of 100.
+- id: rl-c2
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: Ten API servers each keep their own in-memory counter and allow 100 requests per minute per key. A load balancer spreads one client's requests across all ten.
+  prompt: What is the client's real limit?
+  options:
+    - text: About 1,000 requests per minute, because each server counts only the requests it sees.
+      correct: true
+      why: Local counters multiply the limit by the server count. Use a shared counter such as Redis, or give each server a share.
+    - text: Exactly 100, because the servers share memory.
+      why: Separate servers do not share memory.
+    - text: 10, because the limit is divided automatically.
+      why: Nothing divides it unless you configure each server with a share.

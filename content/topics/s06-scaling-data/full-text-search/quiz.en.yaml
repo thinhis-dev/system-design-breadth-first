@@ -1,0 +1,57 @@
+- id: fts-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Why is a query with LIKE '%shoes%' slow on a large table even with a normal index on the column?
+  options:
+    - text: A B-tree index sorts whole values, so it cannot find a word in the middle of the text. The database reads every row.
+      correct: true
+      why: A leading wildcard defeats the sorted order. Text search needs an index from words to rows.
+    - text: Because the index is too large to fit in memory.
+      why: Even a small index cannot answer a leading-wildcard pattern.
+    - text: Because LIKE always locks the table.
+      why: Reads with LIKE do not lock the table in common databases.
+- id: fts-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What does an inverted index store?
+  options:
+    - text: For each word, the list of documents that contain it.
+      correct: true
+      why: A query looks up its words and combines the lists, without reading every document.
+    - text: For each document, the list of words it contains.
+      why: That is a forward index. Search needs the inverse direction.
+    - text: The documents sorted in reverse alphabetical order.
+      why: The word "inverted" refers to the word-to-document direction, not to sort order.
+- id: fts-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: Products are written to PostgreSQL and copied to an Elasticsearch cluster by a job that reads new changes every 30 seconds. A seller changes a price and immediately searches for the product.
+  prompt: What does the seller see?
+  options:
+    - text: The old price in the search results for up to about 30 seconds, while the product page shows the new price.
+      correct: true
+      why: The search index is a second copy that lags the database. Show prices from the database, or accept the lag.
+    - text: The new price, because Elasticsearch reads from PostgreSQL on each search.
+      why: The search cluster answers from its own index, not from the database.
+    - text: No results, because the product is removed during the update.
+      why: The old indexed document stays searchable until the new one replaces it.
+- id: fts-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: A user searches "running" but your product text says "runs". What makes them match?
+  options:
+    - text: Stemming, which reduces both words to the base form "run" at index time and at query time.
+      correct: true
+      why: The same analysis must run on documents and queries, or they will not meet.
+    - text: Relevance ranking.
+      why: Ranking orders matches. It does not create a match between different word forms.
+    - text: A bigger shard count.
+      why: Scale does not change which words match.

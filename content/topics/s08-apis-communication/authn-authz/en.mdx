@@ -1,0 +1,47 @@
+---
+id: authn-authz
+title: Authentication and authorization
+stage: s08-apis-communication
+order: 8
+tier: core
+summary: First prove who the caller is, then decide what they may do, using sessions or tokens, OAuth 2.0 and OpenID Connect, and roles.
+prerequisites: [http-https]
+related: [http-https, api-gateway-bff, stateless-services, rate-limiting, webhooks, multi-tenancy, distributed-cache]
+keywords: [authentication, authorization, session cookie, bearer token, jwt, oauth 2.0, openid connect, rbac, api key]
+sources: [owasp-authentication, oauth2, rfc7519]
+---
+
+<Problem level="breadth">
+Your API started with one check: "is there a user ID in the request?". Now there are a web app, a mobile app, partner integrations, and twenty internal services. A support agent can see every customer's invoices because nobody checks roles. A partner wants to read a user's calendar, and the only way today is for the user to hand over their password. When an employee leaves, nobody is sure which of their tokens still work. Knowing who someone is and knowing what they may do have become two separate problems.
+</Problem>
+
+<Solution level="breadth">
+**Authentication** (authn) answers "who are you?". The user proves it once, with a password plus ideally a second factor, and gets a credential to send with later requests. A **session cookie** holds a random ID that the server looks up in a session store: easy to revoke, but every request needs that lookup. A **bearer token** such as a **JWT** (JSON Web Token) carries signed claims (user ID, roles, expiry) that any service can verify with a key, with no lookup: fast and stateless, but hard to revoke before it expires, so keep it short-lived and pair it with a refresh token. **Authorization** (authz) answers "what may you do?", checked on every request, on the server, for the specific resource. **Role-based access control** (RBAC) grants permissions to roles such as "support agent"; attribute-based rules can add conditions like "only invoices of your own company". **OAuth 2.0** lets a user grant a third-party app limited access (scopes) to their data without sharing their password, and **OpenID Connect** adds a standard login layer on top of it. Services and scripts often use **API keys**. The trade-off: stateless tokens scale well but are harder to revoke; server-side sessions are easy to revoke but need a shared store.
+</Solution>
+
+<Keywords level="breadth">
+- **Authentication vs authorization**: proving identity, versus deciding what that identity is allowed to do.
+- **JWT**: a compact, signed token carrying claims such as user ID and expiry, verifiable without a database lookup.
+- **OAuth 2.0**: a standard for granting an app limited, revocable access to a user's data without sharing the password.
+- **OpenID Connect**: an identity layer on top of OAuth 2.0 for logging users in.
+- **RBAC**: role-based access control, where permissions are given to roles and roles to users.
+</Keywords>
+
+<Diagram caption="The gateway authenticates the token. Each service still authorizes access to its own resources.">{`
+sequenceDiagram
+  participant U as User app
+  participant IdP as Identity provider
+  participant GW as API gateway
+  participant S as Invoice service
+  U->>IdP: log in, password and second factor
+  IdP-->>U: short-lived access token, plus refresh token
+  U->>GW: GET /invoices/77 with bearer token
+  GW->>GW: verify signature and expiry
+  GW->>S: request with user ID and roles
+  S->>S: may this user see invoice 77?
+  S-->>U: invoice, or 403 Forbidden
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Session cookies vs bearer tokens", "OAuth 2.0 and OpenID Connect", "JWT trade-offs (revocation)", "RBAC vs ABAC", "API keys"]} />
+
+<References level="detail" />

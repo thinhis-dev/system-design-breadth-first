@@ -222,7 +222,7 @@
   url: "https://www.hellointerview.com/learn/system-design/patterns/dealing-with-contention"
   license: "All rights reserved"
   use: cite
-  access: free
+  access: paywall
 - id: primer-nosql
   title: "The System Design Primer: Nosql"
   url: "https://github.com/donnemartin/system-design-primer#nosql"
@@ -891,7 +891,7 @@
   access: free
 - id: aws-sqs-fifo
   title: "AWS docs: Amazon SQS FIFO queues"
-  url: "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues.html"
+  url: "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html"
   license: "All rights reserved"
   use: cite
   access: free
@@ -1445,5 +1445,119 @@
   title: "Wikipedia: Single point of failure"
   url: "https://en.wikipedia.org/wiki/Single_point_of_failure"
   license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: pg-connect-estab
+  title: "PostgreSQL docs: How connections are established"
+  url: "https://www.postgresql.org/docs/current/connect-estab.html"
+  license: "PostgreSQL License"
+  use: cite
+  access: free
+- id: wiki-nosql
+  title: "Wikipedia: NoSQL"
+  url: "https://en.wikipedia.org/wiki/NoSQL"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: wiki-log-structured-merge-tree
+  title: "Wikipedia: Log-structured merge-tree"
+  url: "https://en.wikipedia.org/wiki/Log-structured_merge-tree"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: aws-saas-silo-pool-bridge
+  title: "AWS SaaS Lens: Silo, pool, and bridge models"
+  url: "https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/silo-pool-and-bridge-models.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: wiki-serverless-computing
+  title: "Wikipedia: Serverless computing"
+  url: "https://en.wikipedia.org/wiki/Serverless_computing"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: wiki-consistent-hashing
+  title: "Wikipedia: Consistent hashing"
+  url: "https://en.wikipedia.org/wiki/Consistent_hashing"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: k8s-probes
+  title: "Kubernetes docs: Liveness, readiness, and startup probes"
+  url: "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/"
+  license: "CC-BY-4.0"
+  use: cite
+  access: free
+- id: wiki-split-brain-computing
+  title: "Wikipedia: Split-brain (computing)"
+  url: "https://en.wikipedia.org/wiki/Split-brain_(computing)"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: wiki-reverse-proxy
+  title: "Wikipedia: Reverse proxy"
+  url: "https://en.wikipedia.org/wiki/Reverse_proxy"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: nginx-proxy-module
+  title: "nginx docs: Module ngx_http_proxy_module"
+  url: "https://nginx.org/en/docs/http/ngx_http_proxy_module.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: wiki-content-delivery-network
+  title: "Wikipedia: Content delivery network"
+  url: "https://en.wikipedia.org/wiki/Content_delivery_network"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: aws-cloudfront-intro
+  title: "AWS docs: What is Amazon CloudFront?"
+  url: "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: wiki-geohash
+  title: "Wikipedia: Geohash"
+  url: "https://en.wikipedia.org/wiki/Geohash"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: wiki-column-oriented-dbms
+  title: "Wikipedia: Column-oriented DBMS (data orientation)"
+  url: "https://en.wikipedia.org/wiki/Column-oriented_DBMS"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: kafka-streams-concepts
+  title: "Apache Kafka: Kafka Streams core concepts"
+  url: "https://kafka.apache.org/41/streams/core-concepts/"
+  license: "Apache-2.0"
+  use: cite
+  access: free
+- id: github-dataloader
+  title: "GitHub: graphql/dataloader"
+  url: "https://github.com/graphql/dataloader"
+  license: "MIT"
+  use: cite
+  access: free
+- id: wiki-token-bucket
+  title: "Wikipedia: Token bucket"
+  url: "https://en.wikipedia.org/wiki/Token_bucket"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: mdn-http-429
+  title: "MDN: 429 Too Many Requests"
+  url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429"
+  license: "CC-BY-SA-2.5"
+  use: cite
+  access: free
+- id: msio-server-side-discovery
+  title: "microservices.io: Server-side service discovery"
+  url: "https://microservices.io/patterns/server-side-discovery.html"
+  license: "All rights reserved"
   use: cite
   access: free

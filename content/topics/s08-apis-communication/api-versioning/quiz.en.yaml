@@ -1,0 +1,57 @@
+- id: apiv-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Which change to a public JSON API is usually safe without a new version?
+  options:
+    - text: Adding a new optional field to a response.
+      correct: true
+      why: Well-written clients ignore fields they do not know, so additions do not break them.
+    - text: Renaming a response field.
+      why: Clients that read the old name break.
+    - text: Making an optional request parameter required.
+      why: Existing requests that omit it start to fail.
+- id: apiv-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Why is changing a public API harder than changing internal code?
+  options:
+    - text: You cannot update or redeploy your clients' code, so anything they rely on must keep working.
+      correct: true
+      why: Clients upgrade on their own schedule, and some never do. The API is a contract.
+    - text: Public APIs cannot be redeployed.
+      why: You can redeploy your API. You cannot redeploy the code that calls it.
+    - text: Because JSON does not allow new fields.
+      why: JSON allows new fields. The risk is in removing or changing old ones.
+- id: apiv-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A team changes the type of the price field from a number (12.5) to a string ("12.50") in its v1 API to fix rounding, and ships it as a small bug fix.
+  prompt: What breaks?
+  options:
+    - text: Clients that do arithmetic on price fail or produce wrong results, because the type changed under them.
+      correct: true
+      why: A type change is a breaking change, even if the value is the same. Add a new field or ship a new version.
+    - text: Nothing, because the value is the same.
+      why: Clients parse types, not just values. "12.50" is a string, not a number.
+    - text: Only new clients are affected.
+      why: The change hits every client on v1, old and new.
+- id: apiv-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: How do date-based versions with pinning, as Stripe uses, protect existing integrations?
+  options:
+    - text: Each account keeps the version it started on, so new breaking changes only reach it when it chooses to upgrade.
+      correct: true
+      why: Pinning makes "no surprise breakage" the default while letting the API keep changing.
+    - text: They force every client to upgrade every month.
+      why: Upgrades are opt-in. That is the point of pinning.
+    - text: They remove the need to keep old behaviour in the server.
+      why: The server must still produce each old shape, usually through a translation layer.

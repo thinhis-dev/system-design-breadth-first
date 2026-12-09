@@ -1,0 +1,57 @@
+- id: pool-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Why is opening a new database connection for every request a problem?
+  options:
+    - text: Each connection costs handshakes and login time, and many app instances can exceed the database's connection limit.
+      correct: true
+      why: Both the setup cost and the total count grow with traffic and with the number of app instances.
+    - text: Databases can only run one query per connection per day.
+      why: A connection can run many queries in a row. The cost is in opening it and in how many exist at once.
+    - text: New connections always read stale data.
+      why: A fresh connection sees committed data like any other. Freshness is not the issue.
+- id: pool-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Your database server has 8 CPU cores. Will a pool of 500 connections be faster than a pool of 20?
+  options:
+    - text: Usually not. With far more active connections than cores, queries wait on each other and switch context, so throughput falls.
+      correct: true
+      why: Benchmarks show throughput flattening at a few connections per core. Extra connections add waiting, not work.
+    - text: Yes, more connections always mean more parallel work.
+      why: The cores and disks are fixed. Past their capacity, extra connections only queue inside the database.
+    - text: Yes, as long as the app servers have enough memory.
+      why: The limit is on the database side, not the app side.
+- id: pool-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: During a traffic spike the autoscaler grows the app tier from 10 to 60 instances. Each instance has its own pool of up to 50 connections. The database allows 500 connections.
+  prompt: What breaks first?
+  options:
+    - text: The new instances cannot get connections, because 60 times 50 is far above 500, so their requests fail.
+      correct: true
+      why: Scaling out multiplies connections. A shared pooler, or smaller per-instance pools, keeps the total under the limit.
+    - text: The load balancer runs out of capacity.
+      why: The balancer handles client traffic fine. The connection limit sits at the database.
+    - text: Nothing, because the database adds connections when it needs them.
+      why: max_connections is a fixed setting. Over it, the database refuses new connections.
+- id: pool-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: In transaction pooling mode, what does the pooler do?
+  options:
+    - text: It gives a client a real connection only for the length of one transaction, then hands it to another client.
+      correct: true
+      why: That lets many clients share few connections, but anything tied to a session, such as session settings, may not carry over.
+    - text: It caches query results and returns them without asking the database.
+      why: A pooler shares connections. It does not cache results.
+    - text: It sends each transaction to a different database replica.
+      why: That is load balancing across replicas, a different job.

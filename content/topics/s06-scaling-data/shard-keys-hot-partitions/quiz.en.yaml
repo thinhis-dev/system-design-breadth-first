@@ -1,0 +1,57 @@
+- id: hotkey-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Which shard key is most likely to spread writes evenly for a table of user posts?
+  options:
+    - text: A hash of the post ID.
+      correct: true
+      why: Post IDs are many and unique, and hashing spreads new ones across all shards.
+    - text: The creation date.
+      why: All posts written today share one date, so they all land on one shard.
+    - text: The user's country.
+      why: Few distinct values, and a few big countries would dominate. That is low cardinality with skew.
+- id: hotkey-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Your sharded cluster is at 40% average CPU, yet requests time out. What should you check first?
+  options:
+    - text: Whether one shard is much busier than the others.
+      correct: true
+      why: An average hides a hot shard. One shard at 100% can fail requests while the rest idle.
+    - text: Whether you need twice as many shards.
+      why: More shards do not help if the hot key still maps to one of them.
+    - text: Whether the network between shards is slow.
+      why: Possible, but the classic cause of "low average, high errors" is skew.
+- id: hotkey-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: Likes are stored as one counter row per post, sharded by post ID. A celebrity's post gets 50,000 likes per second. One shard handles about 5,000 writes per second.
+  prompt: What breaks, and what is a fitting fix?
+  options:
+    - text: The shard that holds that one counter is overloaded. Split the counter into many salted sub-counters and sum them on read.
+      correct: true
+      why: One key cannot spread by itself. Salting turns one hot key into many keys on different shards.
+    - text: The whole cluster is overloaded. Add more shards.
+      why: The other shards are idle. New shards do not take any of this one key's writes.
+    - text: Reads are too slow. Add a cache.
+      why: A cache helps hot reads. This is a hot write.
+- id: hotkey-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What is the cost of salting a hot key into ten sub-keys?
+  options:
+    - text: Reading the full value now means reading all ten sub-keys and combining them.
+      correct: true
+      why: Writes spread out, but reads fan out. Use salting only for the keys that need it.
+    - text: The data is no longer durable.
+      why: Each sub-key is stored like any other row.
+    - text: Writes to that key become ten times slower.
+      why: Each write still goes to one sub-key, chosen by the suffix.
