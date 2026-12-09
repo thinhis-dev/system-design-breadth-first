@@ -1,0 +1,129 @@
+---
+id: load-balancer
+title: Load balancer
+stage: s04-load-balancing
+order: 1
+tier: core
+summary: One entry point that spreads requests over many servers and skips the unhealthy ones.
+prerequisites: [horizontal-scaling, http-https]
+related: [load-balancing-algorithms, reverse-proxy, failover-redundancy, stateless-services, api-gateway-bff, consistent-hashing]
+keywords: [health check, round robin, least connections, sticky session, L4, L7, failover, horizontal scaling]
+sources: [primer-load-balancer, nginx-lb-docs, aws-elb-docs, cf-what-is-load-balancing, github-glb-director]
+lab: s4-two-apps-with-nginx
+---
+
+<Problem level="breadth">
+Your one app server sits at 100% CPU at peak, and when it reboots the whole product is down. So you start a second and a third copy of the app. Now there is a new problem: clients know only one address. If they all keep calling the first server, the new ones sit idle. If you hand out three addresses, a client may pick a server that just crashed, and every client has to learn about every new server you add.
+</Problem>
+
+<Solution level="breadth">
+A load balancer is one stable address in front of a pool of servers. Every request goes to it, and it forwards the request to one server in the pool. It checks the servers all the time (health checks) and stops sending traffic to a server that fails. Now you can add servers for more capacity and remove broken ones, and clients never notice.
+</Solution>
+
+<Keywords level="breadth">
+- **Health check**: a small request the load balancer sends to each server, for example `GET /health`, to decide if the server may get traffic.
+- **Round robin**: send each new request to the next server in the list, in turn.
+- **Least connections**: send each new request to the server with the fewest requests in progress.
+- **Sticky session**: send all requests from one client to the same server.
+- **L4 and L7**: a layer 4 balancer routes TCP or UDP connections by address and port. A layer 7 balancer reads each HTTP request and can route by path, header, or cookie.
+</Keywords>
+
+<Diagram caption="Clients reach one address. The load balancer picks a healthy app server. All servers share one database.">{`
+flowchart LR
+  C1[Client] --> LB[Load balancer]
+  C2[Client] --> LB
+  LB --> A1[App server 1]
+  LB --> A2[App server 2]
+  LB -. failed health check .-x A3[App server 3]
+  A1 --> DB[(Database)]
+  A2 --> DB
+  A3 --> DB
+`}</Diagram>
+
+<Demo name="load-balancer" />
+
+<Solution level="detail" title="How it works">
+**Health checks.** The balancer probes each server on a fixed interval. After a number of failed probes in a row it marks the server unhealthy and stops routing to it. After a number of good probes it adds the server back. Active checks send their own probe requests. Passive checks watch real traffic instead: open source nginx, for example, marks a server as failed after `max_fails` errors within `fail_timeout`. A good health endpoint checks that the app can serve, not only that the process is alive.
+
+**Algorithms.** Round robin is the default in most balancers and works well when requests cost about the same. Weighted round robin gives a bigger server a bigger share. Least connections suits requests with very different durations, because a server that is stuck on slow requests collects fewer new ones. Hash-based methods (IP hash, or a hash of a header) send the same client to the same server, which helps when the server holds per-client state or a warm local cache.
+
+**Sessions.** If the app keeps a user's session in server memory, the next request must land on the same server, so you need sticky sessions (a cookie or a client hash). Stickiness makes the spread uneven and loses sessions when a server dies. The better fix is to make servers stateless: keep sessions in a shared store such as Redis or in a signed token, so any server can handle any request.
+
+**TLS termination.** The balancer often decrypts HTTPS once at the edge, so the app servers do not each need certificates and the decryption work moves to one place.
+</Solution>
+
+<Cost level="detail">
+- **One more network hop.** Every request passes through the balancer. In the same data center this adds well under a millisecond, but it is not zero, and a layer 7 balancer that parses each request does more work than a layer 4 one.
+- **A new single point of failure.** If the only load balancer dies, all servers become unreachable. You need at least two balancers (see the go-deeper notes on high availability).
+- **Money.** A managed cloud load balancer charges per hour plus per amount of traffic. Running your own (nginx, HAProxy, Envoy) costs machines and the time to operate them.
+- **Capacity limit.** The balancer itself can run out of connections, CPU, or bandwidth. Size it, and watch it like any other server.
+</Cost>
+
+<TradeOffs level="detail">
+- **Layer 4 or layer 7.** Layer 4 is faster and protocol-agnostic, but it cannot see URLs or cookies. Layer 7 can route `/api` and `/video` to different pools, retry, and add headers, at more CPU per request.
+- **Hardware, software, or managed.** Hardware appliances are fast and expensive. Software balancers are flexible and cheap. A managed balancer removes the operations work but limits your control and adds a per-request cost.
+- **When DNS is enough.** Returning several IP addresses from DNS spreads clients without a balancer, but clients and resolvers cache answers, so a dead server keeps getting traffic until the TTL runs out. DNS is fine for spreading across regions; inside one region a real balancer reacts in seconds.
+- **Failure modes.** A health check that is too strict flaps servers in and out. A health check that is too shallow keeps a broken server in the pool. If every server fails its check at once (for example, the shared database is down), some balancers stop routing completely; others "fail open" and send traffic to all servers anyway.
+</TradeOffs>
+
+<GoDeeper
+  level="breadth"
+  items={[
+    'Load-balancing algorithms and when each one fails',
+    'Layer 4 compared with layer 7',
+    'High availability for the load balancer (active-passive, floating IP, anycast)',
+    'Load balancer compared with reverse proxy and API gateway',
+    'Global load balancing (GeoDNS, anycast)',
+    'Connection draining and slow start',
+  ]}
+/>
+
+<GoDeeper level="detail" title="Load-balancing algorithms and when each one fails">
+Round robin fails when requests differ a lot in cost: a slow server keeps getting its full share and builds a queue. Least connections fixes that but needs an accurate count, which is harder when many balancer nodes each see only part of the traffic. Hashing keeps affinity but moves many clients when the server list changes, unless it uses consistent hashing.
+</GoDeeper>
+
+<GoDeeper level="deep" title="Load-balancing algorithms and when each one fails">
+With many balancer instances, "least connections" means least connections *as seen by this instance*, so instances can all pick the same idle server at once and overload it (a herd effect). A cheap fix is "power of two random choices": pick two servers at random and send the request to the less busy one. This keeps most of the benefit of least connections while avoiding the herd, and it needs no shared state. Weighted variants matter in mixed fleets, for example when old and new machine types serve side by side. Hash-based routing with plain `hash mod N` remaps most clients when N changes; consistent hashing (or rendezvous hashing) moves only about 1/N of them, which keeps per-server caches warm during scaling.
+</GoDeeper>
+
+<GoDeeper level="detail" title="Layer 4 compared with layer 7">
+A layer 4 balancer forwards packets or TCP connections and never reads the request, so it is fast and works for any protocol. A layer 7 balancer ends the client connection, reads the HTTP request, and opens its own connection to a server, so it can route by path or header but does more work.
+</GoDeeper>
+
+<GoDeeper level="deep" title="Layer 4 compared with layer 7">
+Because layer 4 does not end the connection, one long-lived connection (for example HTTP/2 or gRPC, which multiplex many requests on one TCP connection) stays pinned to one server, and load becomes uneven. Layer 7 balancers spread individual requests inside such connections. Large systems often stack both: a layer 4 tier spreads connections across a fleet of layer 7 proxies, which then route requests. GitHub's GLB, for example, uses a stateless layer 4 director in front of HAProxy instances, and keeps connections working while proxies are added or removed.
+</GoDeeper>
+
+<GoDeeper level="detail" title="High availability for the load balancer">
+Run at least two balancers. In active-passive, a standby watches the active one with heartbeats and takes over its virtual (floating) IP when it fails. In active-active, both serve traffic, and DNS or anycast spreads clients across them.
+</GoDeeper>
+
+<GoDeeper level="deep" title="High availability for the load balancer">
+Floating IP failover (for example with VRRP, as keepalived does) moves one address between machines in the same network, usually within seconds. Split brain is the risk: if the two balancers lose sight of each other but both stay up, both may claim the IP. Cloud load balancers hide this by running many nodes, one or more per availability zone, behind DNS names; this is why you should never hard-code a cloud balancer's IP addresses. Anycast announces the same IP from many locations, so the network routes each client to the nearest healthy site, and a failed site simply stops announcing.
+</GoDeeper>
+
+<GoDeeper level="detail" title="Load balancer compared with reverse proxy and API gateway">
+A reverse proxy sits in front of servers and handles TLS, compression, caching, and buffering; it is useful even with one server. A load balancer is the spreading job, often done by the same software. An API gateway adds API concerns such as authentication, rate limits, and request routing to many services.
+</GoDeeper>
+
+<GoDeeper level="deep" title="Load balancer compared with reverse proxy and API gateway">
+In practice the lines blur: nginx, HAProxy, and Envoy are all reverse proxies that load balance, and a gateway is often a reverse proxy with plugins. The useful question is which concern a layer owns. Keep the gateway thin (auth, quotas, routing) so it does not turn into a second monolith, and let services own business logic.
+</GoDeeper>
+
+<GoDeeper level="detail" title="Global load balancing">
+To serve users on several continents, you first choose a region and then a server. GeoDNS answers each DNS query with the address of the nearest or healthiest region. Anycast lets the network itself route to the nearest site.
+</GoDeeper>
+
+<GoDeeper level="deep" title="Global load balancing">
+GeoDNS decisions are only as good as the resolver's location (a user may use a resolver far away) and only as fast as DNS caching allows: failover takes at least the TTL, and some resolvers ignore low TTLs. Anycast reacts at the speed of network routing and suits stateless or short connections, which is why CDNs and DNS providers use it. Many global systems combine both: anycast to the nearest edge, then a regional balancer behind it.
+</GoDeeper>
+
+<GoDeeper level="detail" title="Connection draining and slow start">
+When you remove a server (for a deploy, or scale-in), draining stops new requests to it but lets requests in flight finish. Slow start sends a new or restarted server a small share of traffic at first and raises it over a short period, so a cold server is not flooded.
+</GoDeeper>
+
+<GoDeeper level="deep" title="Connection draining and slow start">
+Draining needs a timeout: AWS calls it the deregistration delay, 300 seconds by default, and long-lived connections such as WebSockets may need to be closed on purpose when it ends. Slow start matters most with least connections: a fresh server has zero connections, so without slow start it gets every new request at once, while its caches and connection pools are still cold.
+</GoDeeper>
+
+<References level="detail" />

@@ -1,0 +1,52 @@
+# kind: diagnostic (before reading) | check (after reading). Diagnostic and check questions differ.
+# type: mcq | scenario (a scenario question needs a `scenario` and asks what breaks first).
+# section: the section to reread when the answer is wrong.
+- id: __ID__-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Replace with a question that tests whether the reader already knows the problem.
+  options:
+    - text: The right answer.
+      correct: true
+      why: Why this is right.
+    - text: A wrong answer that matches a real mistake.
+      why: Why this is wrong.
+- id: __ID__-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Replace with a question about what the solution does.
+  options:
+    - text: The right answer.
+      correct: true
+      why: Why this is right.
+    - text: A wrong answer that matches a real mistake.
+      why: Why this is wrong.
+- id: __ID__-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: Describe a small system in two or three sentences.
+  prompt: What breaks first?
+  options:
+    - text: The right answer.
+      correct: true
+      why: Why this is right.
+    - text: A wrong answer that matches a real mistake.
+      why: Why this is wrong.
+- id: __ID__-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Replace with a question about a keyword.
+  options:
+    - text: The right answer.
+      correct: true
+      why: Why this is right.
+    - text: A wrong answer that matches a real mistake.
+      why: Why this is wrong.

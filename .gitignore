@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.local
+.env
+.env.*
+
+# Working notes (brainstorms, agent reports) stay local
+plans/reports/

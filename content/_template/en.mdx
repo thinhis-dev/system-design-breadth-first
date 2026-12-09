@@ -1,0 +1,55 @@
+---
+id: __ID__
+title: __TITLE__
+stage: __STAGE__
+order: __ORDER__
+tier: core
+summary: One sentence that says what this solves, in plain words.
+prerequisites: []
+related: []
+keywords: [first term, second term, third term]
+sources: [primer, wiki-client-server-model]
+---
+
+<Problem level="breadth">
+Start from a symptom the reader can picture. What breaks, for whom, and why the current setup cannot fix it. Three to six sentences.
+</Problem>
+
+<Solution level="breadth">
+What the building block does and why it exists. One short paragraph.
+</Solution>
+
+<Keywords level="breadth">
+- **First term**: one-line definition.
+- **Second term**: one-line definition.
+- **Third term**: one-line definition.
+</Keywords>
+
+<Diagram>{`
+flowchart LR
+  Client --> Server
+`}</Diagram>
+
+<Solution level="detail">
+How it works, step by step, and the main variants.
+</Solution>
+
+<Cost level="detail">
+Latency, money, and the new failure points it adds.
+</Cost>
+
+<TradeOffs level="detail">
+When not to use it, and how it fails.
+</TradeOffs>
+
+<GoDeeper level="breadth" items={["First advanced sub-topic", "Second advanced sub-topic"]} />
+
+<GoDeeper level="detail" title="First advanced sub-topic">
+A short answer: two to four sentences.
+</GoDeeper>
+
+<GoDeeper level="deep" title="First advanced sub-topic">
+The full answer: edge cases, alternatives, and numbers.
+</GoDeeper>
+
+<References level="detail" />

@@ -1,0 +1,162 @@
+- id: lb-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: You run three copies of your app on three servers. What problem does a load balancer solve first?
+  options:
+    - text: Clients need one stable address that reaches a working server, even as servers come and go.
+      correct: true
+      why: Without one entry point, each client must know every server and cannot tell which ones are alive.
+    - text: The database is too slow for three app servers.
+      why: A load balancer sits in front of the app servers. It does nothing for database load.
+    - text: The app code runs too slowly on each server.
+      why: A load balancer spreads requests; it does not make any single request faster.
+    - text: Users need their data encrypted at rest.
+      why: Encryption at rest is a storage concern. A load balancer can end TLS in transit, but that is not the problem it exists for.
+- id: lb-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: How does a load balancer learn that a server should stop getting traffic?
+  options:
+    - text: It runs health checks against each server and removes the ones that fail.
+      correct: true
+      why: Health checks (active probes, or errors in real traffic) are how the balancer decides who is in the pool.
+    - text: The server sends the load balancer a message when it crashes.
+      why: A crashed server cannot send anything. The balancer must detect the failure itself.
+    - text: The clients report failed requests to the load balancer.
+      why: Clients do not report to the balancer. It watches the servers directly.
+- id: lb-d3
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Which load balancer can send `/api/*` requests to one server pool and `/video/*` to another?
+  options:
+    - text: A layer 7 load balancer, because it reads the HTTP request.
+      correct: true
+      why: Routing by URL path needs the balancer to parse HTTP, which is what layer 7 means.
+    - text: A layer 4 load balancer, because it is faster.
+      why: Layer 4 sees only addresses and ports, not the URL path.
+    - text: DNS round robin.
+      why: DNS answers before any HTTP request exists, so it cannot see the path.
+- id: lb-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: Three app servers sit behind a round robin load balancer. Most requests take 20 ms, but report exports take 30 seconds. Server 2 happens to receive several exports in a row.
+  prompt: What happens to server 2 under round robin?
+  options:
+    - text: It keeps getting its full share of new requests, so a queue builds and its users see slow responses.
+      correct: true
+      why: Round robin ignores how busy a server is. Least connections would send server 2 fewer new requests.
+    - text: The load balancer notices it is busy and skips it.
+      why: That is least connections, not round robin.
+    - text: Its health check fails at once and it leaves the pool.
+      why: A busy server usually still answers health checks. Slowness is not failure.
+    - text: Nothing changes, because every server gets the same number of requests.
+      why: Same number of requests is not the same amount of work when request costs differ.
+- id: lb-c2
+  kind: check
+  type: scenario
+  level: breadth
+  section: keywords
+  scenario: Your app stores each user's shopping cart in the memory of the server that handled the login. You add a load balancer with round robin.
+  prompt: What do users notice?
+  options:
+    - text: Their cart seems to empty and refill at random, because requests land on servers that do not hold it.
+      correct: true
+      why: Each request may hit a different server. The fix is sticky sessions, or better, keeping the cart in a shared store.
+    - text: Nothing, because the load balancer copies memory between servers.
+      why: Load balancers forward requests. They never copy application memory.
+    - text: Login fails for everyone.
+      why: Login itself works; the trouble is state that only one server has.
+- id: lb-c3
+  kind: check
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Why is adding a load balancer and more servers called horizontal scaling?
+  options:
+    - text: You add more machines instead of buying a bigger one.
+      correct: true
+      why: Horizontal means more machines side by side. Vertical means a bigger machine.
+    - text: The servers are placed in different regions.
+      why: Placement is a separate decision. Horizontal scaling can happen in one rack.
+    - text: The load balancer splits each request into parts that run in parallel.
+      why: A load balancer sends each whole request to one server.
+- id: lb-c4
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: You add a single load balancer in front of three servers. What new risk did you create?
+  options:
+    - text: The load balancer is now a single point of failure.
+      correct: true
+      why: If the only balancer dies, no server is reachable. Production setups run two or more.
+    - text: The servers can no longer talk to the database.
+      why: The balancer handles client traffic. Server-to-database traffic does not pass through it.
+    - text: Requests now take seconds longer.
+      why: The extra hop inside one data center costs well under a millisecond.
+- id: lb-d4
+  kind: diagnostic
+  type: mcq
+  level: detail
+  section: trade-offs
+  prompt: Why is DNS round robin a weak replacement for a load balancer inside one region?
+  options:
+    - text: Clients and resolvers cache DNS answers, so a dead server keeps getting traffic until the cache expires.
+      correct: true
+      why: DNS has no health checks at request time. Failover is bounded by the TTL, and some resolvers ignore short TTLs.
+    - text: DNS cannot return more than one IP address.
+      why: DNS can return many addresses for one name.
+    - text: DNS round robin only works for HTTPS.
+      why: DNS is independent of the protocol that runs afterwards.
+- id: lb-c5
+  kind: check
+  type: scenario
+  level: detail
+  section: trade-offs
+  scenario: Every app server's health check also tests the shared database. The database goes down for two minutes.
+  prompt: What breaks first, and what is the risk?
+  options:
+    - text: All servers fail their health checks at once, so the balancer may stop routing everything, even requests that did not need the database.
+      correct: true
+      why: Deep health checks turn one dependency failure into a full outage. Many teams keep the health check shallow, or the balancer "fails open" when all targets are unhealthy.
+    - text: Only one server leaves the pool.
+      why: The dependency is shared, so every server fails the check together.
+    - text: The load balancer switches to the database's replica.
+      why: A load balancer in front of app servers does not manage database failover.
+- id: lb-d5
+  kind: diagnostic
+  type: mcq
+  level: deep
+  section: go-deeper
+  prompt: Many load balancer instances each use least connections with only their own counts. What can go wrong?
+  options:
+    - text: They all see the same idle server and send it a burst at once (a herd effect).
+      correct: true
+      why: Each instance has a partial view. "Power of two random choices" avoids this without shared state.
+    - text: Nothing, because least connections is always globally fair.
+      why: Fairness needs a shared view of load, which separate instances do not have.
+    - text: They fall back to round robin automatically.
+      why: No standard balancer does this.
+- id: lb-c6
+  kind: check
+  type: scenario
+  level: deep
+  section: go-deeper
+  scenario: A gRPC client opens one HTTP/2 connection and sends thousands of requests on it. A layer 4 load balancer sits in front of five servers.
+  prompt: What happens to the load?
+  options:
+    - text: All requests on that connection go to one server, because layer 4 balances connections, not requests.
+      correct: true
+      why: HTTP/2 multiplexes requests on one connection. A layer 7 balancer, or client-side balancing, spreads the requests.
+    - text: The requests spread evenly across the five servers.
+      why: A layer 4 balancer never sees individual requests inside the connection.
+    - text: The connection is rejected because layer 4 does not support HTTP/2.
+      why: Layer 4 forwards any TCP traffic, HTTP/2 included.

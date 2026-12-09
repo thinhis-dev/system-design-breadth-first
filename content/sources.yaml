@@ -1,0 +1,1401 @@
+# Source registry. Topics cite sources by id. Never copy text or diagrams from a `use: cite` source.
+# Fields: license is the source license; use is adapt (with attribution) or cite (link only, own words).
+
+- id: primer
+  title: "The System Design Primer (Donne Martin)"
+  url: "https://github.com/donnemartin/system-design-primer"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: ddia
+  title: "Designing Data-Intensive Applications, 2nd edition (Kleppmann and Riccomini)"
+  url: "https://dataintensive.net/"
+  license: "All rights reserved"
+  use: cite
+  access: paywall
+- id: alex-xu-vol1
+  title: "System Design Interview, Volume 1 (Alex Xu)"
+  url: "https://bytebytego.com/courses/system-design-interview/"
+  license: "All rights reserved"
+  use: cite
+  access: paywall
+- id: alex-xu-vol2
+  title: "System Design Interview, Volume 2 (Alex Xu and Sahn Lam)"
+  url: "https://bytebytego.com/courses/system-design-interview/"
+  license: "All rights reserved"
+  use: cite
+  access: paywall
+- id: wiki-client-server-model
+  title: "Wikipedia: Client-server model"
+  url: "https://en.wikipedia.org/wiki/Client%E2%80%93server_model"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: bbg-scale-from-zero-to-millions-of-users
+  title: "ByteByteGo (Alex Xu): Scale From Zero To Millions Of Users"
+  url: "https://bytebytego.com/courses/system-design-interview/scale-from-zero-to-millions-of-users"
+  license: "All rights reserved"
+  use: cite
+  access: paywall
+- id: primer-communication
+  title: "The System Design Primer: Communication"
+  url: "https://github.com/donnemartin/system-design-primer#communication"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: hpbn-tcp
+  title: "High Performance Browser Networking: Building blocks of TCP"
+  url: "https://hpbn.co/building-blocks-of-tcp/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-domain-name-system
+  title: "The System Design Primer: Domain Name System"
+  url: "https://github.com/donnemartin/system-design-primer#domain-name-system"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: cf-what-is-dns
+  title: "Cloudflare Learning: What is DNS?"
+  url: "https://www.cloudflare.com/learning/dns/what-is-dns/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: mdn-http-overview
+  title: "MDN: An overview of HTTP"
+  url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview"
+  license: "CC-BY-SA-2.5"
+  use: cite
+  access: free
+- id: cf-what-is-https
+  title: "Cloudflare Learning: What is HTTPS?"
+  url: "https://www.cloudflare.com/learning/ssl/what-is-https/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: hpbn-http2
+  title: "High Performance Browser Networking: HTTP/2"
+  url: "https://hpbn.co/http2/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: cf-what-is-http3
+  title: "Cloudflare Learning: What is HTTP/3?"
+  url: "https://www.cloudflare.com/learning/performance/what-is-http3/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: rfc9114
+  title: "RFC 9114: HTTP/3"
+  url: "https://www.rfc-editor.org/rfc/rfc9114"
+  license: "IETF Trust"
+  use: cite
+  access: free
+- id: primer-representational-state-transfer-rest
+  title: "The System Design Primer: Representational State Transfer Rest"
+  url: "https://github.com/donnemartin/system-design-primer#representational-state-transfer-rest"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: hi-api-design
+  title: "Hello Interview: Api Design"
+  url: "https://www.hellointerview.com/learn/system-design/core-concepts/api-design"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: bbg-a-framework-for-system-design-interviews
+  title: "ByteByteGo (Alex Xu): A Framework For System Design Interviews"
+  url: "https://bytebytego.com/courses/system-design-interview/a-framework-for-system-design-interviews"
+  license: "All rights reserved"
+  use: cite
+  access: paywall
+- id: hi-delivery
+  title: "Hello Interview: Delivery"
+  url: "https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-latency-numbers-every-programmer-should-know
+  title: "The System Design Primer: Latency Numbers Every Programmer Should Know"
+  url: "https://github.com/donnemartin/system-design-primer#latency-numbers-every-programmer-should-know"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: latency-numbers-gist
+  title: "Latency numbers every programmer should know (gist)"
+  url: "https://gist.github.com/jboner/2841832"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: bbg-back-of-the-envelope-estimation
+  title: "ByteByteGo (Alex Xu): Back Of The Envelope Estimation"
+  url: "https://bytebytego.com/courses/system-design-interview/back-of-the-envelope-estimation"
+  license: "All rights reserved"
+  use: cite
+  access: paywall
+- id: primer-powers-of-two-table
+  title: "The System Design Primer: Powers Of Two Table"
+  url: "https://github.com/donnemartin/system-design-primer#powers-of-two-table"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: primer-latency-vs-throughput
+  title: "The System Design Primer: Latency Vs Throughput"
+  url: "https://github.com/donnemartin/system-design-primer#latency-vs-throughput"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: primer-performance-vs-scalability
+  title: "The System Design Primer: Performance Vs Scalability"
+  url: "https://github.com/donnemartin/system-design-primer#performance-vs-scalability"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: tail-at-scale
+  title: "The Tail at Scale (Dean and Barroso, 2013)"
+  url: "https://research.google/pubs/the-tail-at-scale/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-availability-in-numbers
+  title: "The System Design Primer: Availability In Numbers"
+  url: "https://github.com/donnemartin/system-design-primer#availability-in-numbers"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: algomaster-availability
+  title: "AlgoMaster: Availability"
+  url: "https://algomaster.io/learn/system-design/availability"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-relational-database-management-system-rdbms
+  title: "The System Design Primer: Relational Database Management System Rdbms"
+  url: "https://github.com/donnemartin/system-design-primer#relational-database-management-system-rdbms"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: pg-tutorial
+  title: "PostgreSQL docs: Tutorial"
+  url: "https://www.postgresql.org/docs/current/tutorial.html"
+  license: "PostgreSQL License"
+  use: cite
+  access: free
+- id: hi-data-modeling
+  title: "Hello Interview: Data Modeling"
+  url: "https://www.hellointerview.com/learn/system-design/core-concepts/data-modeling"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: aws-dynamodb-best-practices
+  title: "AWS docs: DynamoDB best practices"
+  url: "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/best-practices.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: pg-tutorial-transactions
+  title: "PostgreSQL docs: Tutorial Transactions"
+  url: "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+  license: "PostgreSQL License"
+  use: cite
+  access: free
+- id: wiki-acid
+  title: "Wikipedia: ACID"
+  url: "https://en.wikipedia.org/wiki/ACID"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: pg-transaction-iso
+  title: "PostgreSQL docs: Transaction Iso"
+  url: "https://www.postgresql.org/docs/current/transaction-iso.html"
+  license: "PostgreSQL License"
+  use: cite
+  access: free
+- id: pg-explicit-locking
+  title: "PostgreSQL docs: Explicit Locking"
+  url: "https://www.postgresql.org/docs/current/explicit-locking.html"
+  license: "PostgreSQL License"
+  use: cite
+  access: free
+- id: hi-dealing-with-contention
+  title: "Hello Interview: Dealing With Contention"
+  url: "https://www.hellointerview.com/learn/system-design/patterns/dealing-with-contention"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-nosql
+  title: "The System Design Primer: Nosql"
+  url: "https://github.com/donnemartin/system-design-primer#nosql"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: primer-sql-or-nosql
+  title: "The System Design Primer: Sql Or Nosql"
+  url: "https://github.com/donnemartin/system-design-primer#sql-or-nosql"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: use-the-index-luke
+  title: "Use The Index, Luke: SQL indexing and tuning"
+  url: "https://use-the-index-luke.com/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: pg-indexes
+  title: "PostgreSQL docs: Indexes"
+  url: "https://www.postgresql.org/docs/current/indexes.html"
+  license: "PostgreSQL License"
+  use: cite
+  access: free
+- id: primer-sql-tuning
+  title: "The System Design Primer: Sql Tuning"
+  url: "https://github.com/donnemartin/system-design-primer#sql-tuning"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: pg-using-explain
+  title: "PostgreSQL docs: Using Explain"
+  url: "https://www.postgresql.org/docs/current/using-explain.html"
+  license: "PostgreSQL License"
+  use: cite
+  access: free
+- id: rails-eager-loading
+  title: "Rails Guides: Eager loading associations"
+  url: "https://guides.rubyonrails.org/active_record_querying.html#eager-loading-associations"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: pgbouncer
+  title: "PgBouncer: lightweight connection pooler for PostgreSQL"
+  url: "https://www.pgbouncer.org/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: hikaricp-pool-sizing
+  title: "HikariCP wiki: About pool sizing"
+  url: "https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: lsm-tree-paper
+  title: "The Log-Structured Merge-Tree (O'Neil et al., 1996)"
+  url: "https://www.cs.umb.edu/~poneil/lsmtree.pdf"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: bigtable-paper
+  title: "Bigtable: A Distributed Storage System for Structured Data (2006)"
+  url: "https://static.googleusercontent.com/media/research.google.com/en//archive/bigtable-osdi06.pdf"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: protobuf-overview
+  title: "Protocol Buffers: Overview"
+  url: "https://protobuf.dev/overview/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: avro-docs
+  title: "Apache Avro documentation"
+  url: "https://avro.apache.org/docs/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: stripe-online-migrations
+  title: "Stripe: Online Migrations"
+  url: "https://stripe.com/blog/online-migrations"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: gh-ost
+  title: "gh-ost: GitHub's online schema migration tool for MySQL"
+  url: "https://github.com/github/gh-ost"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: aws-s3-docs
+  title: "AWS docs: What is Amazon S3?"
+  url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: aws-s3-presigned-url
+  title: "AWS docs: Working with presigned URLs"
+  url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: hi-large-blobs
+  title: "Hello Interview: Large Blobs"
+  url: "https://www.hellointerview.com/learn/system-design/patterns/large-blobs"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-horizontal-scaling
+  title: "The System Design Primer: Horizontal Scaling"
+  url: "https://github.com/donnemartin/system-design-primer#horizontal-scaling"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: twelve-factor-processes
+  title: "The Twelve-Factor App: Processes"
+  url: "https://12factor.net/processes"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: algomaster-vertical-vs-horizontal-scaling
+  title: "AlgoMaster: Vertical Vs Horizontal Scaling"
+  url: "https://algomaster.io/learn/system-design/vertical-vs-horizontal-scaling"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: fowler-microservices
+  title: "Martin Fowler: Microservices"
+  url: "https://martinfowler.com/articles/microservices.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: msio-monolithic
+  title: "microservices.io: Monolithic"
+  url: "https://microservices.io/patterns/monolithic.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-microservices
+  title: "The System Design Primer: Microservices"
+  url: "https://github.com/donnemartin/system-design-primer#microservices"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: aws-lambda-docs
+  title: "AWS docs: What is AWS Lambda?"
+  url: "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: aws-saas-tenant-isolation
+  title: "AWS SaaS Lens: Tenant isolation"
+  url: "https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/tenant-isolation.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: pg-ddl-rowsecurity
+  title: "PostgreSQL docs: Ddl Rowsecurity"
+  url: "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+  license: "PostgreSQL License"
+  use: cite
+  access: free
+- id: aws-bl-workload-isolation-using-shuffle-sharding
+  title: "Amazon Builders' Library: Workload Isolation Using Shuffle Sharding"
+  url: "https://aws.amazon.com/builders-library/workload-isolation-using-shuffle-sharding/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: fowler-stranglerfigapplication
+  title: "Martin Fowler: StranglerFigApplication"
+  url: "https://martinfowler.com/bliki/StranglerFigApplication.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: azure-strangler-fig
+  title: "Azure Architecture Center: Strangler Fig"
+  url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+  license: "CC-BY-4.0"
+  use: cite
+  access: free
+- id: primer-load-balancer
+  title: "The System Design Primer: Load Balancer"
+  url: "https://github.com/donnemartin/system-design-primer#load-balancer"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: cf-what-is-load-balancing
+  title: "Cloudflare Learning Center: What Is Load Balancing"
+  url: "https://www.cloudflare.com/learning/performance/what-is-load-balancing/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: nginx-lb-docs
+  title: "nginx docs: Using nginx as an HTTP load balancer"
+  url: "https://nginx.org/en/docs/http/load_balancing.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: algomaster-load-balancing-algorithms-explained-with-code
+  title: "AlgoMaster: Load Balancing Algorithms Explained With Code"
+  url: "https://blog.algomaster.io/p/load-balancing-algorithms-explained-with-code"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: bbg-design-consistent-hashing
+  title: "ByteByteGo (Alex Xu): Design Consistent Hashing"
+  url: "https://bytebytego.com/courses/system-design-interview/design-consistent-hashing"
+  license: "All rights reserved"
+  use: cite
+  access: paywall
+- id: hi-consistent-hashing
+  title: "Hello Interview: Consistent Hashing"
+  url: "https://www.hellointerview.com/learn/system-design/core-concepts/consistent-hashing"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: dynamo-paper
+  title: "Dynamo: Amazon's Highly Available Key-value Store (2007)"
+  url: "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-reverse-proxy-web-server
+  title: "The System Design Primer: Reverse Proxy Web Server"
+  url: "https://github.com/donnemartin/system-design-primer#reverse-proxy-web-server"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: cf-reverse-proxy
+  title: "Cloudflare Learning Center: Reverse Proxy"
+  url: "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: msio-apigateway
+  title: "microservices.io: Apigateway"
+  url: "https://microservices.io/patterns/apigateway.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: azure-backends-for-frontends
+  title: "Azure Architecture Center: Backends For Frontends"
+  url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends"
+  license: "CC-BY-4.0"
+  use: cite
+  access: free
+- id: hi-api-gateway
+  title: "Hello Interview: Api Gateway"
+  url: "https://www.hellointerview.com/learn/system-design/deep-dives/api-gateway"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-fail-over
+  title: "The System Design Primer: Fail Over"
+  url: "https://github.com/donnemartin/system-design-primer#fail-over"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: azure-health-endpoint-monitoring
+  title: "Azure Architecture Center: Health Endpoint Monitoring"
+  url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring"
+  license: "CC-BY-4.0"
+  use: cite
+  access: free
+- id: primer-cache
+  title: "The System Design Primer: Cache"
+  url: "https://github.com/donnemartin/system-design-primer#cache"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: aws-caching
+  title: "AWS: Caching"
+  url: "https://aws.amazon.com/caching/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: hi-caching
+  title: "Hello Interview: Caching"
+  url: "https://www.hellointerview.com/learn/system-design/core-concepts/caching"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-when-to-update-the-cache
+  title: "The System Design Primer: When To Update The Cache"
+  url: "https://github.com/donnemartin/system-design-primer#when-to-update-the-cache"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: azure-cache-aside
+  title: "Azure Architecture Center: Cache Aside"
+  url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+  license: "CC-BY-4.0"
+  use: cite
+  access: free
+- id: redis-eviction
+  title: "Redis docs: Eviction"
+  url: "https://redis.io/docs/latest/develop/reference/eviction/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: wiki-cache-replacement-policies
+  title: "Wikipedia: Cache Replacement Policies"
+  url: "https://en.wikipedia.org/wiki/Cache_replacement_policies"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: memcache-facebook-paper
+  title: "Scaling Memcache at Facebook (2013)"
+  url: "https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: aws-bl-caching-challenges-and-strategies
+  title: "Amazon Builders' Library: Caching Challenges And Strategies"
+  url: "https://aws.amazon.com/builders-library/caching-challenges-and-strategies/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: wiki-cache-stampede
+  title: "Wikipedia: Cache Stampede"
+  url: "https://en.wikipedia.org/wiki/Cache_stampede"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: redis-cluster-spec
+  title: "Redis docs: Cluster Spec"
+  url: "https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: hi-redis
+  title: "Hello Interview: Redis"
+  url: "https://www.hellointerview.com/learn/system-design/deep-dives/redis"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: mdn-caching
+  title: "MDN Web Docs: Caching"
+  url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching"
+  license: "CC-BY-SA-2.5"
+  use: cite
+  access: free
+- id: rfc9111
+  title: "RFC 9111: HTTP Caching"
+  url: "https://www.rfc-editor.org/rfc/rfc9111"
+  license: "IETF Trust"
+  use: cite
+  access: free
+- id: primer-content-delivery-network
+  title: "The System Design Primer: Content Delivery Network"
+  url: "https://github.com/donnemartin/system-design-primer#content-delivery-network"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: cf-what-is-a-cdn
+  title: "Cloudflare Learning Center: What Is A Cdn"
+  url: "https://www.cloudflare.com/learning/cdn/what-is-a-cdn/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: aws-cloudfront-invalidation
+  title: "AWS docs: Invalidating CloudFront files"
+  url: "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-master-slave-replication
+  title: "The System Design Primer: Master Slave Replication"
+  url: "https://github.com/donnemartin/system-design-primer#master-slave-replication"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: pg-high-availability
+  title: "PostgreSQL docs: High Availability"
+  url: "https://www.postgresql.org/docs/current/high-availability.html"
+  license: "PostgreSQL License"
+  use: cite
+  access: free
+- id: primer-master-master-replication
+  title: "The System Design Primer: Master Master Replication"
+  url: "https://github.com/donnemartin/system-design-primer#master-master-replication"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: jepsen-read-your-writes
+  title: "Jepsen: Read your writes"
+  url: "https://jepsen.io/consistency/models/read-your-writes"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: vogels-eventually-consistent
+  title: "Eventually Consistent (Werner Vogels, 2008)"
+  url: "https://www.allthingsdistributed.com/2008/12/eventually_consistent.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-sharding
+  title: "The System Design Primer: Sharding"
+  url: "https://github.com/donnemartin/system-design-primer#sharding"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: hi-sharding
+  title: "Hello Interview: Sharding"
+  url: "https://www.hellointerview.com/learn/system-design/core-concepts/sharding"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: azure-sharding
+  title: "Azure Architecture Center: Sharding"
+  url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding"
+  license: "CC-BY-4.0"
+  use: cite
+  access: free
+- id: aws-dynamodb-partition-key-design
+  title: "AWS docs: Designing partition keys in DynamoDB"
+  url: "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: hi-scaling-writes
+  title: "Hello Interview: Scaling Writes"
+  url: "https://www.hellointerview.com/learn/system-design/patterns/scaling-writes"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-denormalization
+  title: "The System Design Primer: Denormalization"
+  url: "https://github.com/donnemartin/system-design-primer#denormalization"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: azure-materialized-view
+  title: "Azure Architecture Center: Materialized View"
+  url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/materialized-view"
+  license: "CC-BY-4.0"
+  use: cite
+  access: free
+- id: hi-scaling-reads
+  title: "Hello Interview: Scaling Reads"
+  url: "https://www.hellointerview.com/learn/system-design/patterns/scaling-reads"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: fowler-cqrs
+  title: "Martin Fowler: CQRS"
+  url: "https://martinfowler.com/bliki/CQRS.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: azure-cqrs
+  title: "Azure Architecture Center: Cqrs"
+  url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs"
+  license: "CC-BY-4.0"
+  use: cite
+  access: free
+- id: aws-dynamodb-secondary-indexes
+  title: "AWS docs: DynamoDB secondary indexes"
+  url: "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/SecondaryIndexes.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: azure-index-table
+  title: "Azure Architecture Center: Index Table"
+  url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/index-table"
+  license: "CC-BY-4.0"
+  use: cite
+  access: free
+- id: bbg-design-a-unique-id-generator-in-distributed-systems
+  title: "ByteByteGo (Alex Xu): Design A Unique Id Generator In Distributed Systems"
+  url: "https://bytebytego.com/courses/system-design-interview/design-a-unique-id-generator-in-distributed-systems"
+  license: "All rights reserved"
+  use: cite
+  access: paywall
+- id: twitter-snowflake
+  title: "Twitter Snowflake (archived repository)"
+  url: "https://github.com/twitter-archive/snowflake"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: rfc9562
+  title: "RFC 9562: UUIDs (including UUIDv7)"
+  url: "https://www.rfc-editor.org/rfc/rfc9562"
+  license: "IETF Trust"
+  use: cite
+  access: free
+- id: hi-elasticsearch
+  title: "Hello Interview: Elasticsearch"
+  url: "https://www.hellointerview.com/learn/system-design/deep-dives/elasticsearch"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: wiki-inverted-index
+  title: "Wikipedia: Inverted Index"
+  url: "https://en.wikipedia.org/wiki/Inverted_index"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: pg-textsearch
+  title: "PostgreSQL docs: Textsearch"
+  url: "https://www.postgresql.org/docs/current/textsearch.html"
+  license: "PostgreSQL License"
+  use: cite
+  access: free
+- id: bbg-proximity-service
+  title: "ByteByteGo (Alex Xu): Proximity Service"
+  url: "https://bytebytego.com/courses/system-design-interview/proximity-service"
+  license: "All rights reserved"
+  use: cite
+  access: paywall
+- id: s2geometry
+  title: "S2 Geometry library"
+  url: "http://s2geometry.io/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: h3geo
+  title: "H3: hexagonal hierarchical geospatial index"
+  url: "https://h3geo.org/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: pg-ddl-partitioning
+  title: "PostgreSQL docs: Ddl Partitioning"
+  url: "https://www.postgresql.org/docs/current/ddl-partitioning.html"
+  license: "PostgreSQL License"
+  use: cite
+  access: free
+- id: gorilla-paper
+  title: "Gorilla: A Fast, Scalable, In-Memory Time Series Database (2015)"
+  url: "https://www.vldb.org/pvldb/vol8/p1816-teller.pdf"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: redis-bloom-filter
+  title: "Redis docs: Bloom Filter"
+  url: "https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: redis-hyperloglogs
+  title: "Redis docs: Hyperloglogs"
+  url: "https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: wiki-bloom-filter
+  title: "Wikipedia: Bloom Filter"
+  url: "https://en.wikipedia.org/wiki/Bloom_filter"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: wiki-online-analytical-processing
+  title: "Wikipedia: Online Analytical Processing"
+  url: "https://en.wikipedia.org/wiki/Online_analytical_processing"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: parquet-overview
+  title: "Apache Parquet: Overview"
+  url: "https://parquet.apache.org/docs/overview/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-asynchronism
+  title: "The System Design Primer: Asynchronism"
+  url: "https://github.com/donnemartin/system-design-primer#asynchronism"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: azure-async-request-reply
+  title: "Azure Architecture Center: Async Request Reply"
+  url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/async-request-reply"
+  license: "CC-BY-4.0"
+  use: cite
+  access: free
+- id: primer-message-queues
+  title: "The System Design Primer: Message Queues"
+  url: "https://github.com/donnemartin/system-design-primer#message-queues"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: azure-competing-consumers
+  title: "Azure Architecture Center: Competing Consumers"
+  url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+  license: "CC-BY-4.0"
+  use: cite
+  access: free
+- id: rabbitmq-tutorials
+  title: "RabbitMQ tutorials"
+  url: "https://www.rabbitmq.com/tutorials"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: azure-publisher-subscriber
+  title: "Azure Architecture Center: Publisher Subscriber"
+  url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+  license: "CC-BY-4.0"
+  use: cite
+  access: free
+- id: gcp-pubsub-overview
+  title: "Google Cloud Pub/Sub overview"
+  url: "https://cloud.google.com/pubsub/docs/overview"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: kafka-design
+  title: "Apache Kafka docs: Design"
+  url: "https://kafka.apache.org/documentation/#design"
+  license: "Apache-2.0"
+  use: cite
+  access: free
+- id: kafka-intro
+  title: "Apache Kafka docs: Intro"
+  url: "https://kafka.apache.org/intro"
+  license: "Apache-2.0"
+  use: cite
+  access: free
+- id: hi-kafka
+  title: "Hello Interview: Kafka"
+  url: "https://www.hellointerview.com/learn/system-design/deep-dives/kafka"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-task-queues
+  title: "The System Design Primer: Task Queues"
+  url: "https://github.com/donnemartin/system-design-primer#task-queues"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: hi-long-running-tasks
+  title: "Hello Interview: Long Running Tasks"
+  url: "https://www.hellointerview.com/learn/system-design/patterns/long-running-tasks"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: stripe-idempotency
+  title: "Stripe: Idempotency"
+  url: "https://stripe.com/blog/idempotency"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: aws-bl-making-retries-safe-with-idempotent-apis
+  title: "Amazon Builders' Library: Making Retries Safe With Idempotent APIs"
+  url: "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: airbnb-double-payments
+  title: "Airbnb Engineering: Avoiding double payments in a distributed payments system"
+  url: "https://medium.com/airbnb-engineering/avoiding-double-payments-in-a-distributed-payments-system-2981f6b070bb"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: kafka-semantics
+  title: "Apache Kafka docs: Semantics"
+  url: "https://kafka.apache.org/documentation/#semantics"
+  license: "Apache-2.0"
+  use: cite
+  access: free
+- id: confluent-exactly-once
+  title: "Confluent: Exactly-once semantics are possible, here is how Kafka does it"
+  url: "https://www.confluent.io/blog/exactly-once-semantics-are-possible-heres-how-apache-kafka-does-it/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: aws-sqs-fifo
+  title: "AWS docs: Amazon SQS FIFO queues"
+  url: "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-back-pressure
+  title: "The System Design Primer: Back Pressure"
+  url: "https://github.com/donnemartin/system-design-primer#back-pressure"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: azure-queue-based-load-leveling
+  title: "Azure Architecture Center: Queue Based Load Leveling"
+  url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling"
+  license: "CC-BY-4.0"
+  use: cite
+  access: free
+- id: aws-bl-avoiding-insurmountable-queue-backlogs
+  title: "Amazon Builders' Library: Avoiding Insurmountable Queue Backlogs"
+  url: "https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: mapreduce-paper
+  title: "MapReduce: Simplified Data Processing on Large Clusters (2004)"
+  url: "https://research.google.com/archive/mapreduce-osdi04.pdf"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: gfs-paper
+  title: "The Google File System (2003)"
+  url: "https://static.googleusercontent.com/media/research.google.com/en//archive/gfs-sosp2003.pdf"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: streaming-101
+  title: "The world beyond batch: Streaming 101 (Tyler Akidau)"
+  url: "https://www.oreilly.com/radar/the-world-beyond-batch-streaming-101/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: flink-docs
+  title: "Apache Flink documentation"
+  url: "https://nightlies.apache.org/flink/flink-docs-stable/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: debezium-architecture
+  title: "Debezium: Architecture"
+  url: "https://debezium.io/documentation/reference/stable/architecture.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: algomaster-change-data-capture-cdc
+  title: "AlgoMaster: Change Data Capture Cdc"
+  url: "https://algomaster.io/learn/system-design/change-data-capture-cdc"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: msio-transactional-outbox
+  title: "microservices.io: Transactional Outbox"
+  url: "https://microservices.io/patterns/data/transactional-outbox.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: aws-transactional-outbox
+  title: "AWS docs: Transactional Outbox"
+  url: "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: fowler-event-driven
+  title: "Martin Fowler: What do you mean by \"Event-Driven\"?"
+  url: "https://martinfowler.com/articles/201701-event-driven.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: confluent-event-driven-architecture
+  title: "Event Driven Architecture (confluent.io)"
+  url: "https://www.confluent.io/learn/event-driven-architecture/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: fowler-eventsourcing
+  title: "Martin Fowler: EventSourcing"
+  url: "https://martinfowler.com/eaaDev/EventSourcing.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: msio-event-sourcing
+  title: "microservices.io: Event Sourcing"
+  url: "https://microservices.io/patterns/data/event-sourcing.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: azure-event-sourcing
+  title: "Azure Architecture Center: Event Sourcing"
+  url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing"
+  license: "CC-BY-4.0"
+  use: cite
+  access: free
+- id: temporal-docs
+  title: "Temporal documentation"
+  url: "https://docs.temporal.io/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: hi-multi-step-processes
+  title: "Hello Interview: Multi Step Processes"
+  url: "https://www.hellointerview.com/learn/system-design/patterns/multi-step-processes"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: aws-step-functions-docs
+  title: "AWS docs: What is Step Functions?"
+  url: "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-remote-procedure-call-rpc
+  title: "The System Design Primer: Remote Procedure Call Rpc"
+  url: "https://github.com/donnemartin/system-design-primer#remote-procedure-call-rpc"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: grpc-introduction
+  title: "gRPC: Introduction to gRPC"
+  url: "https://grpc.io/docs/what-is-grpc/introduction/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: graphql-learn
+  title: "GraphQL: Learn"
+  url: "https://graphql.org/learn/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: luke-no-offset
+  title: "Use The Index, Luke: No Offset"
+  url: "https://use-the-index-luke.com/no-offset"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: slack-api-pagination
+  title: "Slack Engineering: Evolving API pagination at Slack"
+  url: "https://slack.engineering/evolving-api-pagination-at-slack/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: stripe-api-versioning
+  title: "Stripe: Api Versioning"
+  url: "https://stripe.com/blog/api-versioning"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: google-aip-185
+  title: "Google AIP-185: API versioning"
+  url: "https://google.aip.dev/185"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: bbg-design-a-rate-limiter
+  title: "ByteByteGo (Alex Xu): Design A Rate Limiter"
+  url: "https://bytebytego.com/courses/system-design-interview/design-a-rate-limiter"
+  license: "All rights reserved"
+  use: cite
+  access: paywall
+- id: stripe-rate-limiters
+  title: "Stripe: Rate Limiters"
+  url: "https://stripe.com/blog/rate-limiters"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: hi-distributed-rate-limiter
+  title: "Hello Interview: Distributed Rate Limiter"
+  url: "https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: standard-webhooks
+  title: "Standard Webhooks specification"
+  url: "https://www.standardwebhooks.com/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: stripe-webhooks
+  title: "Stripe: Webhooks"
+  url: "https://docs.stripe.com/webhooks"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: mdn-websockets-api
+  title: "MDN Web Docs: WebSockets API"
+  url: "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API"
+  license: "CC-BY-SA-2.5"
+  use: cite
+  access: free
+- id: mdn-server-sent-events
+  title: "MDN Web Docs: Server Sent Events"
+  url: "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events"
+  license: "CC-BY-SA-2.5"
+  use: cite
+  access: free
+- id: hi-realtime-updates
+  title: "Hello Interview: Realtime Updates"
+  url: "https://www.hellointerview.com/learn/system-design/patterns/realtime-updates"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: owasp-authentication
+  title: "OWASP Authentication Cheat Sheet"
+  url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: oauth2
+  title: "OAuth 2.0"
+  url: "https://oauth.net/2/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: rfc7519
+  title: "RFC 7519: JSON Web Token (JWT)"
+  url: "https://www.rfc-editor.org/rfc/rfc7519"
+  license: "IETF Trust"
+  use: cite
+  access: free
+- id: primer-service-discovery
+  title: "The System Design Primer: Service Discovery"
+  url: "https://github.com/donnemartin/system-design-primer#service-discovery"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: msio-client-side-discovery
+  title: "microservices.io: Client Side Discovery"
+  url: "https://microservices.io/patterns/client-side-discovery.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: wiki-fallacies-of-distributed-computing
+  title: "Wikipedia: Fallacies Of Distributed Computing"
+  url: "https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: aws-bl-challenges-with-distributed-systems
+  title: "Amazon Builders' Library: Challenges With Distributed Systems"
+  url: "https://aws.amazon.com/builders-library/challenges-with-distributed-systems/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-cap-theorem
+  title: "The System Design Primer: Cap Theorem"
+  url: "https://github.com/donnemartin/system-design-primer#cap-theorem"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: pacelc-paper
+  title: "Consistency Tradeoffs in Modern Distributed Database System Design (Abadi, 2012)"
+  url: "https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: hi-cap-theorem
+  title: "Hello Interview: Cap Theorem"
+  url: "https://www.hellointerview.com/learn/system-design/core-concepts/cap-theorem"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: primer-consistency-patterns
+  title: "The System Design Primer: Consistency Patterns"
+  url: "https://github.com/donnemartin/system-design-primer#consistency-patterns"
+  license: "CC-BY-4.0"
+  use: adapt
+  access: free
+- id: jepsen-consistency
+  title: "Jepsen: Consistency models"
+  url: "https://jepsen.io/consistency"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: aws-bl-timeouts-retries-and-backoff-with-jitter
+  title: "Amazon Builders' Library: Timeouts Retries And Backoff With Jitter"
+  url: "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: azure-retry
+  title: "Azure Architecture Center: Retry"
+  url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/retry"
+  license: "CC-BY-4.0"
+  use: cite
+  access: free
+- id: fowler-circuitbreaker
+  title: "Martin Fowler: CircuitBreaker"
+  url: "https://martinfowler.com/bliki/CircuitBreaker.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: azure-circuit-breaker
+  title: "Azure Architecture Center: Circuit Breaker"
+  url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+  license: "CC-BY-4.0"
+  use: cite
+  access: free
+- id: azure-bulkhead
+  title: "Azure Architecture Center: Bulkhead"
+  url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead"
+  license: "CC-BY-4.0"
+  use: cite
+  access: free
+- id: aws-bl-using-load-shedding-to-avoid-overload
+  title: "Amazon Builders' Library: Using Load Shedding To Avoid Overload"
+  url: "https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: aws-bl-avoiding-fallback-in-distributed-systems
+  title: "Amazon Builders' Library: Avoiding Fallback In Distributed Systems"
+  url: "https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: lamport-clocks-paper
+  title: "Time, Clocks, and the Ordering of Events in a Distributed System (Lamport, 1978)"
+  url: "https://lamport.azurewebsites.net/pubs/time-clocks.pdf"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: wiki-vector-clock
+  title: "Wikipedia: Vector Clock"
+  url: "https://en.wikipedia.org/wiki/Vector_clock"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: cassandra-dynamo
+  title: "Apache Cassandra docs: Dynamo"
+  url: "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: raft-site
+  title: "The Raft consensus algorithm"
+  url: "https://raft.github.io/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: raft-paper
+  title: "In Search of an Understandable Consensus Algorithm (Raft, 2014)"
+  url: "https://raft.github.io/raft.pdf"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: aws-bl-leader-election-in-distributed-systems
+  title: "Amazon Builders' Library: Leader Election In Distributed Systems"
+  url: "https://aws.amazon.com/builders-library/leader-election-in-distributed-systems/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: zookeeper-paper
+  title: "ZooKeeper: Wait-free coordination for Internet-scale systems (2010)"
+  url: "https://www.usenix.org/legacy/event/usenix10/tech/full_papers/Hunt.pdf"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: chubby-paper
+  title: "The Chubby lock service (2006)"
+  url: "https://static.googleusercontent.com/media/research.google.com/en//archive/chubby-osdi06.pdf"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: etcd-docs
+  title: "etcd documentation"
+  url: "https://etcd.io/docs/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: kleppmann-distributed-locking
+  title: "Martin Kleppmann: How to do distributed locking"
+  url: "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: redis-distributed-locks
+  title: "Redis docs: Distributed Locks"
+  url: "https://redis.io/docs/latest/develop/use/patterns/distributed-locks/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: wiki-two-phase-commit-protocol
+  title: "Wikipedia: Two Phase Commit Protocol"
+  url: "https://en.wikipedia.org/wiki/Two-phase_commit_protocol"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: spanner-paper
+  title: "Spanner: Google's Globally-Distributed Database (2012)"
+  url: "https://static.googleusercontent.com/media/research.google.com/en//archive/spanner-osdi2012.pdf"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: msio-saga
+  title: "microservices.io: Saga"
+  url: "https://microservices.io/patterns/data/saga.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: azure-saga
+  title: "Azure Architecture Center: Saga"
+  url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/saga"
+  license: "CC-BY-4.0"
+  use: cite
+  access: free
+- id: sagas-paper
+  title: "Sagas (Garcia-Molina and Salem, 1987)"
+  url: "https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: swim-paper
+  title: "SWIM: Scalable Weakly-consistent Infection-style Membership protocol"
+  url: "https://www.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: wiki-gossip-protocol
+  title: "Wikipedia: Gossip Protocol"
+  url: "https://en.wikipedia.org/wiki/Gossip_protocol"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: crdt-tech
+  title: "crdt.tech: resources on CRDTs"
+  url: "https://crdt.tech/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: inkandswitch-local-first
+  title: "Ink and Switch: Local-first software"
+  url: "https://www.inkandswitch.com/local-first/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: differential-sync
+  title: "Neil Fraser: Differential synchronization"
+  url: "https://neil.fraser.name/writing/sync/"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: aws-multi-region-fundamentals
+  title: "AWS Prescriptive Guidance: Multi-Region fundamentals"
+  url: "https://docs.aws.amazon.com/prescriptive-guidance/latest/aws-multi-region-fundamentals/introduction.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: google-multi-datacenter
+  title: "High Scalability: How Google serves data from multiple datacenters"
+  url: "http://highscalability.com/blog/2009/8/24/how-google-serves-data-from-multiple-datacenters.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: bbg-design-a-url-shortener
+  title: "ByteByteGo (Alex Xu): Design A Url Shortener"
+  url: "https://bytebytego.com/courses/system-design-interview/design-a-url-shortener"
+  license: "All rights reserved"
+  use: cite
+  access: paywall
+- id: hi-bitly
+  title: "Hello Interview: Bitly"
+  url: "https://www.hellointerview.com/learn/system-design/problem-breakdowns/bitly"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: kafka-paper
+  title: "Kafka: a Distributed Messaging System for Log Processing (2011)"
+  url: "https://notes.stephenholiday.com/Kafka.pdf"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: paxos-simple-paper
+  title: "Paxos Made Simple (Lamport, 2001)"
+  url: "https://lamport.azurewebsites.net/pubs/paxos-simple.pdf"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: aws-elb-docs
+  title: "AWS docs: How Elastic Load Balancing works"
+  url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: aws-alb-health-checks
+  title: "AWS docs: Health checks for Application Load Balancer target groups"
+  url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html"
+  license: "All rights reserved"
+  use: cite
+  access: free
+- id: nginx-upstream-module
+  title: "nginx docs: ngx_http_upstream_module (max_fails, fail_timeout, weights)"
+  url: "https://nginx.org/en/docs/http/ngx_http_upstream_module.html"
+  license: "BSD-2-Clause"
+  use: cite
+  access: free
+- id: github-glb-director
+  title: "GitHub Engineering: GLB Director, GitHub's open source load balancer"
+  url: "https://github.blog/engineering/infrastructure/glb-director-open-source-load-balancer/"
+  license: "All rights reserved"
+  use: cite
+  access: free

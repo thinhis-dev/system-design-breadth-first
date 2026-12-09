@@ -1,0 +1,53 @@
+# The story order. Each stage opens with the symptom that the growing system now shows.
+- id: s01-fundamentals
+  order: 1
+  short: S1
+  title: Single server and fundamentals
+  symptom: We have one box and an idea. What actually happens when a user clicks?
+- id: s02-database-basics
+  order: 2
+  short: S2
+  title: Database basics
+  symptom: The data must survive restarts and many users writing at the same time.
+- id: s03-app-tier
+  order: 3
+  short: S3
+  title: Scaling the application tier
+  symptom: One app server is at 100% CPU, and when it dies we are down.
+- id: s04-load-balancing
+  order: 4
+  short: S4
+  title: Load balancing and proxies
+  symptom: We have several app servers. How do users reach a healthy one?
+- id: s05-caching-cdn
+  order: 5
+  short: S5
+  title: Caching and CDN
+  symptom: The database is drowning in the same reads, and far-away users see slow pages.
+- id: s06-scaling-data
+  order: 6
+  short: S6
+  title: Scaling data
+  symptom: One database can no longer hold the data or absorb the writes.
+  groups:
+    - title: Replication and partitioning
+      from: 1
+      to: 9
+    - title: Specialized indexes and stores
+      from: 10
+      to: 14
+- id: s07-async
+  order: 7
+  short: S7
+  title: Asynchronous processing, queues and streams
+  symptom: Requests time out because we do slow work inline, and traffic spikes break things.
+- id: s08-apis-communication
+  order: 8
+  short: S8
+  title: Service communication and APIs
+  symptom: Many services and many client types now talk to each other. The contracts must be safe and stable.
+- id: s09-distributed
+  order: 9
+  short: S9
+  title: Distributed systems fundamentals
+  symptom: Some parts of the system fail or lag while others keep running. What can we still guarantee?
