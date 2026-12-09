@@ -1,0 +1,43 @@
+---
+id: latency-throughput
+title: Latency, throughput and tail percentiles
+stage: s01-fundamentals
+order: 10
+tier: core
+summary: How long one request takes, how many requests you can handle, and why the slowest 1% of requests matter more than the average.
+prerequisites: [latency-numbers]
+related: [back-of-envelope, horizontal-scaling, caching-basics, load-shedding-degradation, backpressure, timeouts-retries-backoff]
+keywords: [latency, throughput, percentile, p50, p99, tail latency, performance, scalability]
+sources: [primer-latency-vs-throughput, primer-performance-vs-scalability, tail-at-scale, wiki-littles-law]
+---
+
+<Problem level="breadth">
+The dashboard says the average response time is 80 ms, yet support tickets say the app "hangs" for some users. At night the app is fast for everyone; at 9 a.m. it slows down for everyone, though nothing in the code changed. One number, the average, hides both problems: it says nothing about the slowest requests, and nothing about how the system behaves as load grows.
+</Problem>
+
+<Solution level="breadth">
+Measure three things separately. **Latency** is how long one request takes. **Throughput** is how many requests the system completes per second. Report latency as **percentiles**, not averages: p50 is the time the median request beats, p99 is the time 99% of requests beat. The p99 is what your unhappiest regular users feel, and one page often makes many calls, so a rare slow call becomes common at page level. Also tell the two kinds of slowness apart. A **performance problem** is slow even for one user, so fix the code or the query. A **scalability problem** is fast for one user but slow under load, because requests queue for a busy resource. As a server nears full use, queues grow fast and latency climbs steeply, so aim for high throughput at an acceptable latency, not 100% use.
+</Solution>
+
+<Keywords level="breadth">
+- **Throughput**: the number of requests (or bytes) handled per unit of time, such as 2,000 requests per second.
+- **Percentile (p50, p95, p99)**: the latency that 50%, 95%, or 99% of requests stay under.
+- **Tail latency**: the slow end of the latency distribution, usually p99 and above.
+- **Performance vs scalability**: slow for a single user is a performance problem; fast alone but slow under load is a scalability problem.
+- **Little's law**: requests in the system equal arrival rate times time per request. At 100 requests per second and 0.2 s each, about 20 are in flight.
+</Keywords>
+
+<Diagram caption="One page calls 100 backend servers. If each is slow 1% of the time, most page loads hit at least one slow call.">{`
+flowchart LR
+  U[User request] --> R[Root server]
+  R --> S1[Server 1: slow 1% of the time]
+  R --> S2[Server 2: slow 1% of the time]
+  R --> SN[... 100 servers]
+  S1 --> W[Page waits for the slowest reply: about 63% of pages are slow]
+  S2 --> W
+  SN --> W
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["p50/p95/p99", "Little's Law", "Utilization and queueing delay", "Tail latency at scale"]} />
+
+<References level="detail" />

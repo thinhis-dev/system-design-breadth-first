@@ -1,0 +1,59 @@
+- id: cs-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Five people each run their own copy of a shop app on their own laptop. What goes wrong first?
+  options:
+    - text: Each copy has its own data, so nobody sees the same stock or orders.
+      correct: true
+      why: Without one shared owner of the data, every copy drifts apart. That is the problem a server solves.
+    - text: The laptops run out of CPU.
+      why: One user per laptop is a tiny load. The issue is shared state, not compute.
+    - text: The app becomes too slow because of the network.
+      why: Separate local copies do not use the network at all. Their problem is that they never share data.
+- id: cs-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: In the client-server model, who starts each exchange?
+  options:
+    - text: The client sends a request, and the server answers it.
+      correct: true
+      why: Servers wait for requests. Clients start every conversation.
+    - text: The server pushes data to clients when it has something new.
+      why: Plain request-response never starts from the server. Push needs extra mechanisms that come later in the course.
+    - text: Whichever side has more CPU.
+      why: The roles come from the application, not from the hardware size.
+- id: cs-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A team ships a mobile app that stores each user's orders only on the phone. Prices are computed in the app. They now need to change a price for everyone today.
+  prompt: What blocks them first?
+  options:
+    - text: The rule lives on every device, so they must wait for every user to install an update.
+      correct: true
+      why: Rules and data on the server can change in one place. Rules on clients change only as fast as users update.
+    - text: The server is overloaded by the price change.
+      why: There is no server holding the rule here. That is the actual problem.
+    - text: The phone's network is too slow to download the new price.
+      why: A price is a few bytes. The problem is where the rule lives, not bandwidth.
+- id: cs-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: What does an API give a client?
+  options:
+    - text: A fixed list of requests the server accepts and the responses it promises, without exposing how the server works.
+      correct: true
+      why: An API is the contract between client and server. The server can change its insides as long as the contract holds.
+    - text: Direct access to the server's database tables.
+      why: An API hides the database. Clients talk to the API, and the server decides what touches the data.
+    - text: A copy of the server's code to run locally.
+      why: The code stays on the server. The client only sends requests.
+    - text: A faster network path to the server.
+      why: An API is about message meaning, not network speed.

@@ -1399,3 +1399,51 @@
   license: "All rights reserved"
   use: cite
   access: free
+- id: wiki-domain-name-system
+  title: "Wikipedia: Domain Name System"
+  url: "https://en.wikipedia.org/wiki/Domain_Name_System"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: mdn-what-is-a-domain-name
+  title: "MDN: What is a domain name?"
+  url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_domain_name"
+  license: "CC-BY-SA-2.5"
+  use: cite
+  access: free
+- id: wiki-https
+  title: "Wikipedia: HTTPS"
+  url: "https://en.wikipedia.org/wiki/HTTPS"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: mdn-tls
+  title: "MDN: Transport Layer Security (TLS)"
+  url: "https://developer.mozilla.org/en-US/docs/Web/Security/Transport_Layer_Security"
+  license: "CC-BY-SA-2.5"
+  use: cite
+  access: free
+- id: wiki-http3
+  title: "Wikipedia: HTTP/3"
+  url: "https://en.wikipedia.org/wiki/HTTP/3"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: wiki-non-functional-requirement
+  title: "Wikipedia: Non-functional requirement"
+  url: "https://en.wikipedia.org/wiki/Non-functional_requirement"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: wiki-littles-law
+  title: "Wikipedia: Little's law"
+  url: "https://en.wikipedia.org/wiki/Little%27s_law"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free
+- id: wiki-single-point-of-failure
+  title: "Wikipedia: Single point of failure"
+  url: "https://en.wikipedia.org/wiki/Single_point_of_failure"
+  license: "CC-BY-SA-4.0"
+  use: cite
+  access: free

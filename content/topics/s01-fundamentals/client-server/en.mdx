@@ -1,0 +1,46 @@
+---
+id: client-server
+title: Client-server model
+stage: s01-fundamentals
+order: 1
+tier: core
+summary: Clients ask, servers answer. The server owns the shared data and rules, so every user sees the same truth.
+prerequisites: []
+related: [network-protocols, dns, http-https, rest-api-basics, availability-reliability, stateless-services, horizontal-scaling, load-balancer]
+keywords: [client, server, request-response, protocol, api, tier]
+sources: [wiki-client-server-model, mdn-http-overview, bbg-scale-from-zero-to-millions-of-users]
+---
+
+<Problem level="breadth">
+You built a small shop app, and it runs fine on your laptop. Then a second person wants to use it from their phone, and a third from their office. If each person runs their own copy, each copy has its own list of products and orders, and nobody sees the same stock. You need one place that holds the shared data and the rules, and a way for many devices to reach it over the network.
+</Problem>
+
+<Solution level="breadth">
+The client-server model splits the work in two. A **server** is a program that owns the data and the business rules, and waits for requests. A **client** (a browser, a phone app, another service) starts every conversation: it sends a request over the network, and the server sends back a response. Both sides follow the same protocol, so they agree on what a message looks like. Because the data lives in one place, every client sees the same state, and you can fix a bug or change a rule on the server without touching any user's device. In stage S1, the whole product is one server box: web app and database on the same machine.
+</Solution>
+
+<Keywords level="breadth">
+- **Client**: the program that starts a conversation by sending a request, for example a web browser or a mobile app.
+- **Server**: the program that waits for requests, does the work, and returns a response. One machine can run several servers.
+- **Request-response**: the pattern where every exchange is one request from the client followed by one response from the server.
+- **Protocol**: the agreed rules for the format and order of messages, such as HTTP.
+- **API**: the set of requests a server accepts and the responses it promises, so clients do not need to know how the server works inside.
+</Keywords>
+
+<Diagram caption="A click becomes a request. The server reads or writes its data and answers.">{`
+sequenceDiagram
+  participant U as User
+  participant C as Client app
+  participant S as Server
+  participant D as Database
+  U->>C: clicks Buy
+  C->>S: request: create order
+  S->>D: save order
+  D-->>S: saved
+  S-->>C: response: order created
+  C-->>U: shows confirmation
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Request/response lifecycle", "Thin vs thick clients", "N-tier architecture", "Peer-to-peer contrast"]} />
+
+<References level="detail" />

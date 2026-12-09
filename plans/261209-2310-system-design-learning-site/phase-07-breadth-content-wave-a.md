@@ -1,7 +1,7 @@
 ---
 phase: 7
 title: "Breadth content wave A: stages 1 to 5"
-status: pending
+status: in-progress
 priority: P1
 effort: "3d"
 dependencies: [6]
@@ -74,3 +74,9 @@ Stages are independent folders. One writer (a subagent or a session) owns one st
 - `npm run check:content` passes, and all 44 topics exist.
 - The topic map shows every topic of stages 1 to 5 with its tier.
 - A sample of two topics per stage passes the review checklist.
+
+## Progress (2026-12-09)
+
+- Step 1 done: all 11 S1 topics have a breadth layer and quiz (2 diagnostic and 2 check questions each, at least one scenario per topic). Each topic renders on all three paths, on desktop and phone, with no errors.
+- Three Cloudflare Learning pages return 403 to scripts, so the S1 topics cite MDN and Wikipedia pages instead. Eight new sources were added to `content/sources.yaml`.
+- Waiting: the mentor reviews two S1 topics before S2 to S5 start.

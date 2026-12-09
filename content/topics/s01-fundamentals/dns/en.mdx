@@ -1,0 +1,49 @@
+---
+id: dns
+title: DNS
+stage: s01-fundamentals
+order: 3
+tier: core
+summary: The internet's phone book. It turns a name like shop.example.com into an IP address, with caching at every step.
+prerequisites: [network-protocols]
+related: [http-https, cdn, load-balancer, multi-region, caching-basics, failover-redundancy]
+keywords: [dns, resolver, authoritative server, ttl, a record, cname, caching]
+sources: [primer-domain-name-system, wiki-domain-name-system, mdn-what-is-a-domain-name]
+---
+
+<Problem level="breadth">
+Your server has an IP address like `203.0.113.7`. Users will not type that, and you cannot print it on a poster. Worse, the address changes when you move to a new machine, and every bookmark would break. Clients need a stable name, and a fast way to turn that name into today's address before the first byte of the request is sent.
+</Problem>
+
+<Solution level="breadth">
+The Domain Name System (DNS) is a worldwide, hierarchical lookup service. When a browser needs `shop.example.com`, it asks a **recursive resolver** (usually run by the ISP, the office network, or a public service). If the resolver has no cached answer, it walks down the tree: a root server points it to the `.com` servers, and those point it to the **authoritative server** for `example.com`, which holds the real record. Every answer carries a **TTL** (time to live), so browsers, operating systems, and resolvers cache it and skip the walk next time. Moving to a new server then means changing one record and waiting for old caches to expire.
+</Solution>
+
+<Keywords level="breadth">
+- **Recursive resolver**: the server that does the full lookup for a client and caches the answers.
+- **Authoritative server**: the server that holds the real records for a domain, as set by its owner.
+- **TTL**: how many seconds an answer may be cached before it must be fetched again.
+- **A and AAAA records**: map a name to an IPv4 or IPv6 address.
+- **CNAME record**: makes one name an alias of another name, for example `www` pointing to a provider's host name.
+</Keywords>
+
+<Diagram caption="A cold lookup walks the tree once. After that, caches answer until the TTL runs out.">{`
+sequenceDiagram
+  participant B as Browser
+  participant R as Recursive resolver
+  participant Root as Root server
+  participant TLD as .com server
+  participant A as Authoritative server
+  B->>R: where is shop.example.com?
+  R->>Root: shop.example.com?
+  Root-->>R: ask the .com servers
+  R->>TLD: shop.example.com?
+  TLD-->>R: ask example.com's servers
+  R->>A: shop.example.com?
+  A-->>R: 203.0.113.7, TTL 300
+  R-->>B: 203.0.113.7 (cached for 300 s)
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Recursive resolver vs authoritative server", "TTLs and caching", "Record types (A, AAAA, CNAME, NS)", "GeoDNS and latency-based routing"]} />
+
+<References level="detail" />

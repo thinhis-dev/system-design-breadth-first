@@ -1,0 +1,57 @@
+- id: dns-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Why do clients connect to a name like shop.example.com instead of a fixed IP address?
+  options:
+    - text: The name stays the same while the address behind it can change.
+      correct: true
+      why: DNS lets you move to a new server by changing one record, without breaking links or apps.
+    - text: Names make the connection faster than IP addresses.
+      why: A name adds a lookup step. The benefit is stability, not speed.
+    - text: IP addresses cannot be used over the internet.
+      why: Every connection uses an IP address in the end. DNS only finds it.
+- id: dns-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Which server holds the real record for example.com?
+  options:
+    - text: The authoritative name server for example.com.
+      correct: true
+      why: The domain owner configures records there. Other servers only cache copies.
+    - text: The root server.
+      why: Root servers only point to the servers for top-level domains like .com.
+    - text: The user's recursive resolver.
+      why: A resolver caches answers it fetched. It is not the source of truth.
+- id: dns-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: Your A record has a TTL of one day. Your only server dies, so you start a new one with a new IP address and update the record.
+  prompt: What do many users see over the next hours?
+  options:
+    - text: They still get the old, dead address from caches, so the site looks down for them until their cached answer expires.
+      correct: true
+      why: Resolvers and browsers may keep the old answer for up to the TTL. Lower the TTL before planned moves.
+    - text: Everyone switches to the new address within seconds.
+      why: That only happens for clients with no cached answer. A one-day TTL keeps old answers alive.
+    - text: DNS sends the traffic to the new server automatically because the old one failed.
+      why: Plain DNS does not health-check servers. It returns whatever record is cached.
+- id: dns-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: You want www.example.com to follow whatever address your hosting provider gives app.provider.net. Which record fits?
+  options:
+    - text: A CNAME record that makes www.example.com an alias of app.provider.net.
+      correct: true
+      why: A CNAME points a name at another name, so the provider can change its addresses without you editing anything.
+    - text: An A record with the provider's current IP address.
+      why: That works until the provider changes its address, and then your site breaks.
+    - text: An AAAA record.
+      why: AAAA maps a name to one IPv6 address. It does not follow another name.

@@ -1,0 +1,59 @@
+- id: http-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: A user logs in over plain HTTP on café Wi-Fi. What is the main risk?
+  options:
+    - text: Anyone on the path can read the password and change the page, because nothing is encrypted.
+      correct: true
+      why: Plain HTTP travels as readable text. HTTPS encrypts it and detects tampering.
+    - text: The login request is slower than over HTTPS.
+      why: Speed is not the risk. Plain HTTP even skips the TLS handshake.
+    - text: The server cannot tell which user is logging in.
+      why: The server reads the request fine. The problem is that others can read it too.
+- id: http-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: HTTP is stateless. How does a shop still remember who is logged in?
+  options:
+    - text: The client sends a cookie or token with every request, and the server uses it to find the session.
+      correct: true
+      why: Each request carries its own proof of identity, so no request depends on the one before it.
+    - text: The TCP connection remembers the user.
+      why: Connections close and reopen, and one connection can be reused. HTTP does not tie a session to it.
+    - text: The server remembers the user's IP address.
+      why: Many users share one IP address, and one user's address can change. IP is not an identity.
+- id: http-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: keywords
+  scenario: Your API returns status 200 for every request. When something fails, the body says an error happened. A monitoring tool counts the share of 5xx responses to alert you.
+  prompt: What goes wrong first when the database starts failing?
+  options:
+    - text: The alert never fires, because failures still come back as 200.
+      correct: true
+      why: Tools, proxies, and clients trust the status code. Server failures should return 5xx.
+    - text: Clients retry forever and fill the server.
+      why: Clients see 200 and stop. The silence of the monitors is the first problem.
+    - text: The browser refuses to show the page.
+      why: Browsers render 200 responses normally, whatever the body says.
+- id: http-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What does the server's TLS certificate prove to the browser?
+  options:
+    - text: That the server really controls the domain name, as vouched for by a trusted certificate authority.
+      correct: true
+      why: Without this check, an attacker in the middle could pose as the server and still encrypt traffic.
+    - text: That the server has no security bugs.
+      why: A certificate proves identity only. It says nothing about the code.
+    - text: That the data is stored encrypted on the server's disk.
+      why: TLS protects data in transit. Storage encryption is a separate choice.
+    - text: That the user is who they claim to be.
+      why: On the web, usually only the server is authenticated by TLS. Users log in with passwords or tokens.

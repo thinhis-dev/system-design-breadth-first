@@ -1,0 +1,44 @@
+---
+id: http-versions
+title: HTTP/1.1 vs HTTP/2 vs HTTP/3
+stage: s01-fundamentals
+order: 5
+tier: advanced
+summary: Same requests and status codes, new ways to carry them. HTTP/2 shares one connection between many requests, and HTTP/3 moves to QUIC over UDP so one lost packet no longer stalls them all.
+prerequisites: [http-https]
+related: [network-protocols, load-balancer, rpc-grpc, realtime-communication, cdn]
+keywords: [http/1.1, http/2, http/3, quic, multiplexing, head-of-line blocking, header compression]
+sources: [hpbn-http2, rfc9114, wiki-http3, mdn-http-overview]
+---
+
+<Problem level="breadth">
+Your product page needs the HTML plus 60 scripts, styles, and images. Over HTTP/1.1, one connection carries one request at a time, so the browser opens several connections and still queues the rest. Each extra connection pays its own TCP and TLS handshakes and starts slow. On a phone with a weak signal, the page crawls even though the server is idle.
+</Problem>
+
+<Solution level="breadth">
+Each new version keeps the meaning of HTTP (methods, status codes, headers) and changes only how it travels. **HTTP/2** splits messages into small binary frames, so many requests and responses share one TCP connection at the same time (**multiplexing**), and it compresses repeated headers. But TCP still delivers bytes strictly in order, so one lost packet stalls every request on that connection. **HTTP/3** runs on **QUIC**, a transport built on UDP. QUIC gives each request its own stream, so a lost packet delays only its own stream. It also builds TLS 1.3 into the transport, so a new connection is ready after fewer round trips.
+</Solution>
+
+<Keywords level="breadth">
+- **Multiplexing**: sending many requests and responses at once over one connection, with their pieces interleaved.
+- **Head-of-line blocking**: one slow or lost item holds up everything queued behind it.
+- **Header compression**: encoding repeated headers (cookies, user agent) in a short form. HPACK in HTTP/2, QPACK in HTTP/3.
+- **QUIC**: a transport protocol on top of UDP with streams, reliability, congestion control, and built-in encryption.
+</Keywords>
+
+<Diagram caption="Same HTTP meaning, three different transports underneath.">{`
+flowchart TB
+  subgraph H1[HTTP/1.1]
+    A1[One request at a time per connection] --> T1[TLS] --> C1[TCP]
+  end
+  subgraph H2[HTTP/2]
+    A2[Many streams, binary frames] --> T2[TLS] --> C2[TCP: one lost packet stalls all streams]
+  end
+  subgraph H3[HTTP/3]
+    A3[Many streams] --> Q3[QUIC with TLS 1.3 built in: loss stalls one stream] --> U3[UDP]
+  end
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Multiplexing", "Header compression", "QUIC connection migration", "0-RTT resumption"]} />
+
+<References level="detail" />

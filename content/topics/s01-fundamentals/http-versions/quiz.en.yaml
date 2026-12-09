@@ -1,0 +1,57 @@
+- id: hv-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: Why do browsers open several connections to the same server over HTTP/1.1?
+  options:
+    - text: Each HTTP/1.1 connection handles one request at a time, so parallel downloads need parallel connections.
+      correct: true
+      why: Without multiplexing, a second connection is the only way to fetch two things at once.
+    - text: HTTP/1.1 limits each connection to one megabyte.
+      why: There is no such size limit. The limit is one request in flight at a time.
+    - text: Each connection is used for a different HTTP method.
+      why: Any connection can carry any method. The reason is parallelism.
+- id: hv-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: What did HTTP/2 change compared with HTTP/1.1?
+  options:
+    - text: How messages travel. Requests are split into binary frames and multiplexed over one connection.
+      correct: true
+      why: HTTP/2 kept methods, status codes, and headers. Only the wire format changed.
+    - text: It replaced methods and status codes with a new set.
+      why: Application meaning stayed the same, so existing APIs work unchanged.
+    - text: It switched from TCP to UDP.
+      why: HTTP/2 still runs over TCP. HTTP/3 is the version that moves to QUIC over UDP.
+- id: hv-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A mobile app sends 30 API requests at once over one HTTP/2 connection. The phone is on a train, and about one packet in fifty is lost.
+  prompt: What happens to the 30 requests when one packet is lost?
+  options:
+    - text: All of them wait, because TCP will not deliver later bytes until the lost packet is resent.
+      correct: true
+      why: HTTP/2 streams are invisible to TCP, so loss on one stalls all. HTTP/3 over QUIC limits the stall to one stream.
+    - text: Only the request that lost the packet waits.
+      why: That is HTTP/3's behavior over QUIC, not HTTP/2's over TCP.
+    - text: The lost packet is skipped and that response arrives corrupted.
+      why: TCP never skips data. It resends and waits.
+- id: hv-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Why is QUIC built on UDP rather than on TCP?
+  options:
+    - text: UDP adds almost nothing, so QUIC can add its own per-stream ordering and loss recovery without TCP's single ordered stream.
+      correct: true
+      why: Building on TCP would bring back TCP's head-of-line blocking. UDP is a thin base that routers already pass.
+    - text: UDP is encrypted and TCP is not.
+      why: Neither encrypts. QUIC adds encryption itself with TLS 1.3.
+    - text: QUIC does not need reliable delivery.
+      why: QUIC is reliable. It just tracks reliability per stream.

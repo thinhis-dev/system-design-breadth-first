@@ -1,0 +1,58 @@
+- id: avail-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: About how much downtime a year does 99.9% availability allow?
+  options:
+    - text: About 8 to 9 hours.
+      correct: true
+      why: 0.1% of a year is about 8 hours 46 minutes.
+    - text: About 53 minutes.
+      why: That is four nines, 99.99%.
+    - text: About 3.65 days.
+      why: That is two nines, 99%.
+- id: avail-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: A shop is online all year, but a bug sometimes charges customers the wrong total. How do you describe it?
+  options:
+    - text: Available but not reliable.
+      correct: true
+      why: Users can reach it, so it is available. It does not work correctly, so it is not reliable.
+    - text: Reliable but not available.
+      why: It is reachable, so availability is fine. Correctness is what is missing.
+    - text: Both available and reliable, because it never went down.
+      why: Uptime alone does not make a system reliable. Wrong results count against reliability.
+- id: avail-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A request passes through a load balancer, an app server, and a database, one after another. Each has 99.9% availability, and there are no spares.
+  prompt: What is the availability of the whole request path?
+  options:
+    - text: About 99.7%, lower than any single part.
+      correct: true
+      why: Parts in series multiply. 0.999 to the power 3 is about 0.997.
+    - text: 99.9%, the same as each part.
+      why: Each extra required part adds another way to fail, so the chain is weaker than any one link.
+    - text: About 99.9999%, because there are three parts.
+      why: That would be true only if any one part could serve alone, in parallel. Here all three are required.
+- id: avail-c2
+  kind: check
+  type: scenario
+  level: breadth
+  section: keywords
+  scenario: You add a second app server and a load balancer in front of both. There is still one load balancer and one database.
+  prompt: Which single failure can still take the whole site down?
+  options:
+    - text: The load balancer or the database, because each is still a single point of failure.
+      correct: true
+      why: Redundancy only helps where a spare exists. Every part without a spare is still a SPOF.
+    - text: Either app server.
+      why: With two app servers, the other one can take the traffic. That part now has redundancy.
+    - text: None, because the system now has redundancy.
+      why: Redundancy in one layer does not protect the layers that still have one copy.

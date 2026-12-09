@@ -1,0 +1,44 @@
+---
+id: http-https
+title: HTTP and HTTPS
+stage: s01-fundamentals
+order: 4
+tier: core
+summary: HTTP is the shared language of web requests and responses. HTTPS wraps it in TLS so nobody on the path can read or change it.
+prerequisites: [network-protocols, dns]
+related: [http-versions, rest-api-basics, http-caching, reverse-proxy, load-balancer, idempotency, authn-authz]
+keywords: [http, https, tls, method, status code, header, certificate, cookie]
+sources: [mdn-http-overview, primer-communication, wiki-https, mdn-tls]
+---
+
+<Problem level="breadth">
+The browser has the server's address and an open TCP connection. Now both sides need a shared language: how does the browser say "give me the product page" or "place this order", and how does the server say "done", "not found", or "I crashed"? There is a second problem. The bytes cross Wi-Fi hotspots, ISPs, and routers you do not control, and any of them could read the user's password or change the page on the way.
+</Problem>
+
+<Solution level="breadth">
+**HTTP** is the request-response protocol of the web. A request names a **method** (what to do, such as `GET` or `POST`), a path (which resource), headers (extra facts such as the content type or a cookie), and an optional body. The response carries a **status code** (`200` OK, `404` not found, `500` server error), headers, and a body. Each request stands alone, so cookies or tokens carry the user's session from one request to the next. **HTTPS** is the same HTTP sent inside **TLS**. Before any HTTP flows, a TLS handshake checks the server's certificate and agrees on a secret key. After that, every request and response is encrypted and protected against tampering.
+</Solution>
+
+<Keywords level="breadth">
+- **Method**: the verb of a request. `GET` reads, `POST` creates or triggers work, `PUT` replaces, `PATCH` changes part, `DELETE` removes.
+- **Status code**: a three-digit result. 2xx success, 3xx redirect, 4xx client mistake, 5xx server failure.
+- **Header**: a named field with extra information about the message, such as `Content-Type` or `Cache-Control`.
+- **TLS**: the protocol under HTTPS that encrypts traffic, detects tampering, and proves the server's identity.
+- **Certificate**: a document signed by a trusted authority that ties a domain name to the server's public key.
+</Keywords>
+
+<Diagram caption="HTTPS: open TCP, then set up TLS, then send ordinary HTTP inside the encrypted channel.">{`
+sequenceDiagram
+  participant B as Browser
+  participant S as Server
+  B->>S: TCP handshake
+  B->>S: TLS hello
+  S-->>B: certificate and key exchange
+  Note over B,S: browser checks the certificate, both derive a secret key
+  B->>S: GET /products/42 (encrypted)
+  S-->>B: 200 OK, product page (encrypted)
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Safe and idempotent methods", "Keep-alive connections", "TLS handshake and certificates", "Cookies"]} />
+
+<References level="detail" />

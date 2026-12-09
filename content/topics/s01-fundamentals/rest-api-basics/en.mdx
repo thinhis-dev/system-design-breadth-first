@@ -1,0 +1,31 @@
+---
+id: rest-api-basics
+title: REST API basics
+stage: s01-fundamentals
+order: 6
+tier: core
+summary: Name your data as resources with URLs, and act on them with standard HTTP methods and status codes, so any client can guess how your API works.
+prerequisites: [http-https]
+related: [rpc-grpc, graphql, pagination, api-versioning, idempotency, stateless-services, rate-limiting]
+keywords: [rest, resource, endpoint, http method, status code, idempotent, stateless]
+sources: [primer-representational-state-transfer-rest, hi-api-design, mdn-http-overview]
+---
+
+<Problem level="breadth">
+Your web app, your new phone app, and a partner all call your server. Each endpoint was named on the day it was written: `/getOrder`, `/doCheckout`, `/order_delete2`. Some return errors with status 200, some with 500. Every new client needs a long talk with you before it can call anything, and a retry after a timeout sometimes places a second order.
+</Problem>
+
+<Solution level="breadth">
+REST is a style for HTTP APIs that makes them predictable. You model your data as **resources**, the nouns of your system, each with a URL: `/orders` is the collection and `/orders/42` is one order. You act on them with the standard HTTP methods: `GET` reads, `POST` creates, `PUT` replaces, `PATCH` changes part, `DELETE` removes. Results use the standard status codes, so 4xx means the client made a mistake and 5xx means the server failed. Each request carries everything the server needs, such as the auth token, so any server can answer it. A new client can guess most of your API from these rules alone.
+</Solution>
+
+<Keywords level="breadth">
+- **Resource**: a thing in your system that has an address, such as an order or a user. Name it with a plural noun, not a verb.
+- **Endpoint**: one method plus one URL, for example `GET /orders/42`.
+- **Idempotent**: sending the same request twice leaves the same final state as sending it once. `GET`, `PUT`, and `DELETE` are; `POST` is not.
+- **Stateless**: the server keeps no memory of earlier requests from a client; each request stands alone.
+</Keywords>
+
+<GoDeeper level="breadth" items={["Resource naming", "Choosing status codes", "Statelessness constraint", "OpenAPI contracts"]} />
+
+<References level="detail" />

@@ -1,0 +1,57 @@
+- id: rest-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Which endpoint follows REST style for cancelling order 42?
+  options:
+    - text: "DELETE /orders/42"
+      correct: true
+      why: The URL names the resource and the method says what to do with it.
+    - text: "POST /cancelOrder?id=42"
+      why: This puts a verb in the URL. REST keeps URLs as nouns and lets the method carry the action.
+    - text: "GET /orders/42/delete"
+      why: GET must never change data. Caches and crawlers may call it at any time.
+- id: rest-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: A client gets a timeout on a request and sends it again. Which request is risky to repeat blindly?
+  options:
+    - text: "POST /orders, because each call can create another order."
+      correct: true
+      why: POST is not idempotent. Safe retries of creates need extra care, such as an idempotency key.
+    - text: "GET /orders/42, because it may return stale data."
+      why: Repeating a read changes nothing on the server, so retrying it is safe.
+    - text: "PUT /orders/42, because it replaces the order twice."
+      why: Replacing with the same content twice gives the same final state. PUT is idempotent.
+- id: rest-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: keywords
+  scenario: Your API keeps each user's shopping cart in the memory of the server that handled their first request. Traffic grows, so you add a second server and send requests to either one.
+  prompt: What breaks first?
+  options:
+    - text: Carts seem to vanish, because a request can land on the server that never saw the user's earlier requests.
+      correct: true
+      why: The API is not stateless. Keep the cart in a shared store, and let each request carry what the server needs to find it.
+    - text: The second server cannot parse REST requests.
+      why: Both servers run the same code. The problem is memory that only one server has.
+    - text: Status codes change from 200 to 201.
+      why: Status codes do not depend on which server answers.
+- id: rest-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: A client sends an order with a missing required field. Which status code class fits?
+  options:
+    - text: 4xx, because the client sent a bad request.
+      correct: true
+      why: 4xx tells the client it must fix the request. A 400 with a clear message is a good choice here.
+    - text: 5xx, because the server could not create the order.
+      why: 5xx means the server failed. Here the server worked correctly and rejected bad input.
+    - text: 200 with an error message in the body.
+      why: Clients, proxies, and monitors trust the status code. Hiding errors in a 200 breaks all of them.

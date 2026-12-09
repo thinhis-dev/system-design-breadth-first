@@ -1,0 +1,39 @@
+---
+id: requirements-framing
+title: Functional vs non-functional requirements
+stage: s01-fundamentals
+order: 7
+tier: core
+summary: Before you draw any boxes, write down what the system must do and how well it must do it, with numbers where you can.
+prerequisites: []
+related: [back-of-envelope, latency-throughput, availability-reliability, cap-pacelc, consistency-models]
+keywords: [functional requirement, non-functional requirement, read/write ratio, latency target, availability target, trade-off]
+sources: [hi-delivery, bbg-a-framework-for-system-design-interviews, wiki-non-functional-requirement]
+---
+
+<Problem level="breadth">
+Someone says "build us a photo-sharing app", and the team starts drawing databases and queues on day one. Two weeks later you learn that users only need to share with friends, not the whole world, and that losing a photo is unacceptable while a feed that is a few seconds stale is fine. Half of the design solved problems nobody had, and the one quality that mattered was never planned for.
+</Problem>
+
+<Solution level="breadth">
+Start every design by splitting the requirements in two. **Functional requirements** say what the system does, written as "users can..." statements: upload a photo, follow a friend, see a feed. Keep them to the few core features. **Non-functional requirements** say how well it must do it: scale, latency, availability, consistency, durability, security. They matter only when they are specific and, where possible, measured. "Low latency" says nothing; "the feed loads in under 300 ms for 95% of requests" shapes the design. Ask questions until both lists are short and clear, write down your assumptions, and state which qualities you will trade away to get the ones that matter.
+</Solution>
+
+<Keywords level="breadth">
+- **Functional requirement**: a behavior the system must offer, such as "users can post a photo".
+- **Non-functional requirement**: a quality the system must have, such as a latency, availability, or durability target. Also called a quality attribute.
+- **Read/write ratio**: how many reads happen per write. A feed read 100 times per post needs a very different design from a log written once and rarely read.
+- **Trade-off**: giving up some of one quality to get more of another, such as accepting a slightly stale feed to keep it fast and available.
+</Keywords>
+
+<Diagram caption="Requirements come first. Every later step checks back against them.">{`
+flowchart LR
+  F[Functional: what users can do] --> D[Design]
+  N[Non-functional: how fast, how available, how consistent] --> D
+  A[Assumptions and scale numbers] --> D
+  D --> T[Trade-offs stated out loud]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Read/write ratio", "Availability and latency targets", "Stating trade-offs explicitly", "A step-by-step design framework"]} />
+
+<References level="detail" />

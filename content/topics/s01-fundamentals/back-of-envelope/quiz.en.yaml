@@ -1,0 +1,57 @@
+- id: boe-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: 10 million daily active users each make 10 requests a day. What is the rough average QPS?
+  options:
+    - text: About 1,000 requests per second.
+      correct: true
+      why: 100 million requests a day divided by about 100,000 seconds is about 1,000 per second.
+    - text: About 100,000 requests per second.
+      why: That divides by about 1,000 seconds instead of a day's 86,400. Check the units.
+    - text: About 10 requests per second.
+      why: That is off by 100 times. 100 million requests spread over a day is still about 1,000 per second.
+- id: boe-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: What is the main goal of a back-of-the-envelope estimate?
+  options:
+    - text: To find the order of magnitude of load and storage, so you can tell if a design is in the right ballpark.
+      correct: true
+      why: Being right within a factor of a few is enough to choose between one server and a sharded cluster.
+    - text: To get an exact number for the capacity plan.
+      why: The inputs are guesses, so exact results are false precision. Round numbers are the point.
+    - text: To replace load testing.
+      why: Estimates guide the design. Real load tests still check it later.
+- id: boe-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A photo app expects 1 million new photos a day, about 2 MB each, kept forever. The team plans to store them on the database server's 2 TB disk.
+  prompt: When does the disk fill up?
+  options:
+    - text: In about a day, because 1 million photos of 2 MB each is about 2 TB per day.
+      correct: true
+      why: 10^6 times 2 MB is 2 TB. That is about 730 TB a year, so photos need object storage, not a database disk.
+    - text: In about a year.
+      why: That would be true for about 5.5 GB a day. The real figure is 2 TB a day.
+    - text: Never, because photos compress well.
+      why: Photos are already compressed. Storage grows linearly with uploads.
+- id: boe-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Your average load is 1,000 QPS. Why should you size the system above that?
+  options:
+    - text: Load is uneven. Peak hours can be several times the daily average, and the system must survive the peak.
+      correct: true
+      why: Averages hide the busy hour. A common rule of thumb is to plan for 2 to 10 times the average.
+    - text: Because QPS always doubles every month.
+      why: Growth depends on the product. The reason here is the gap between average and peak.
+    - text: Because servers only run at 10% CPU.
+      why: Servers can run much hotter. Headroom is for peaks and failures, not a fixed 10% rule.

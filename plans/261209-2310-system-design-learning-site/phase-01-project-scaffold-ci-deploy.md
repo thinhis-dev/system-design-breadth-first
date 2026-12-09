@@ -1,7 +1,7 @@
 ---
 phase: 1
 title: "Project scaffold, CI, and deploy"
-status: in-progress
+status: completed
 priority: P1
 effort: "4h"
 dependencies: []
@@ -52,5 +52,6 @@ An empty Vite and React app builds, passes CI, and is live on GitHub Pages.
 ## Progress (2026-12-09)
 
 - Done: steps 1 to 9. Local checks pass: typecheck, lint, 50 unit tests, 10 Playwright runs (desktop and phone), and the build (first load 123 KB gzip).
-- Open: step 10 (create the GitHub repository, push, turn on Pages). It waits for the repository name and owner.
+- Done: step 10. Repository `thinhis-dev/system-design-breadth-first` (public), Pages from GitHub Actions, live at https://thinhis-dev.github.io/system-design-breadth-first/. CI is green; deep links such as `/map` load through the 404 fallback.
+- `plans/reports/` is git-ignored: the working notes name private local files and stay off the public repository.
 - CI runs `check:content -- --allow-pending` until phase 9, because topics link to topics that later phases write.

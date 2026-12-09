@@ -1,0 +1,31 @@
+---
+id: latency-numbers
+title: Latency numbers to know
+stage: s01-fundamentals
+order: 8
+tier: core
+summary: A short list of rough costs (memory, SSD, disk, network round trips) that tells you which part of a design will be slow before you build it.
+prerequisites: []
+related: [back-of-envelope, latency-throughput, caching-basics, cdn, multi-region, storage-engines]
+keywords: [latency, nanosecond, microsecond, millisecond, round trip, ssd, disk seek, sequential io]
+sources: [primer-latency-numbers-every-programmer-should-know, latency-numbers-gist, bbg-back-of-the-envelope-estimation]
+---
+
+<Problem level="breadth">
+A page takes 2 seconds to load, and the team argues about where the time goes. One person wants to rewrite a loop in a faster language. Another notices the page makes 40 database calls, one after another, to a server in a different region. Without a feel for how long basic operations take, you cannot tell which of these matters, and you may spend a week shaving microseconds off code while the real cost is milliseconds of network waits.
+</Problem>
+
+<Solution level="breadth">
+Learn a handful of rough numbers and their order of magnitude. Reading main memory takes about 100 **nanoseconds**. A random read from an SSD takes about 150 **microseconds**, over a thousand times more. A round trip inside one data center takes about half a **millisecond**. A spinning-disk seek takes about 10 ms. A packet from California to the Netherlands and back takes about 150 ms. Exact values change with hardware, but the gaps between them stay huge. These gaps explain most design choices you will meet later: keep hot data in memory (caching), read data in long sequential runs, avoid chains of network calls, and put servers near users.
+</Solution>
+
+<Keywords level="breadth">
+- **Latency**: the time one operation takes from start to finish.
+- **Nanosecond, microsecond, millisecond**: one billionth, one millionth, and one thousandth of a second. Each step is 1,000 times the one before.
+- **Round trip (RTT)**: the time for a message to reach the other side and a reply to come back.
+- **Sequential vs random I/O**: reading data stored next to each other is much faster than jumping around, especially on spinning disks.
+</Keywords>
+
+<GoDeeper level="breadth" items={["Powers of two", "Memory vs SSD vs HDD", "Same-datacenter vs cross-region RTT", "Why sequential I/O beats random I/O"]} />
+
+<References level="detail" />

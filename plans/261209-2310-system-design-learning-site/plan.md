@@ -72,13 +72,13 @@ The brainstorm and the decisions are in [the brainstorm report](../reports/brain
 
 | # | Phase | Effort | Depends on | Status |
 |---|---|---|---|---|
-| 1 | [Project scaffold, CI, and deploy](phase-01-project-scaffold-ci-deploy.md) | 4h | none | in-progress (repo and deploy wait for the repository name) |
+| 1 | [Project scaffold, CI, and deploy](phase-01-project-scaffold-ci-deploy.md) | 4h | none | completed |
 | 2 | [Content model and authoring guide](phase-02-content-model-authoring-guide.md) | 6h | 1 | completed |
 | 3 | [App shell, paths, and topic page](phase-03-app-shell-paths-topic-page.md) | 8h | 2 | completed |
 | 4 | [Learning engine: map, quiz, review](phase-04-learning-engine-map-quiz-review.md) | 10h | 3 | completed |
 | 5 | [Diagrams and interactive demos](phase-05-diagrams-interactive-demos.md) | 10h | 3 | completed |
 | 6 | [Pilot topic: load balancer at all depths](phase-06-pilot-topic-load-balancer.md) | 5h | 4, 5 | completed |
-| 7 | [Breadth content wave A: stages 1 to 5](phase-07-breadth-content-wave-a.md) | 3d | 6 | pending |
+| 7 | [Breadth content wave A: stages 1 to 5](phase-07-breadth-content-wave-a.md) | 3d | 6 | in-progress (S1 done; waits for mentor review) |
 | 8 | [Breadth content wave B: stages 6 to 9](phase-08-breadth-content-wave-b.md) | 3d | 6 | pending |
 | 9 | [Case studies at breadth level](phase-09-case-studies-breadth.md) | 2d | 7, 8 | pending |
 | 10 | [Detail layer for core topics](phase-10-detail-layer-core-topics.md) | 4d | 9 | pending |

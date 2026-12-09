@@ -1,0 +1,57 @@
+- id: req-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: Which of these is a non-functional requirement?
+  options:
+    - text: The feed loads in under 300 ms for 95% of requests.
+      correct: true
+      why: It describes how well the system works, with a number you can test.
+    - text: Users can follow other users.
+      why: This is a behavior, so it is a functional requirement.
+    - text: Users can upload a photo with a caption.
+      why: Also a behavior the system offers, so functional.
+- id: req-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: You are asked to "design a chat app". What should you do first?
+  options:
+    - text: Ask which features matter most and what scale, latency, and reliability are needed.
+      correct: true
+      why: Without requirements you cannot tell a good design from a bad one. Questions come before boxes.
+    - text: Pick a database that can scale to billions of messages.
+      why: You do not yet know the scale or the access pattern, so any choice is a guess.
+    - text: Draw the full architecture, then ask for feedback.
+      why: Designing first risks solving the wrong problem. Agree on requirements before drawing.
+- id: req-c1
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Why is "the system should be fast" a weak non-functional requirement?
+  options:
+    - text: It has no number and no scope, so nobody can test it or know which part must be fast.
+      correct: true
+      why: A useful target names the operation and a measurable bound, such as search under 500 ms.
+    - text: Speed is a functional requirement, not a non-functional one.
+      why: Speed is a quality, so it is non-functional. The problem is that it is vague.
+    - text: Speed never matters in system design.
+      why: Latency is one of the most common non-functional requirements.
+- id: req-c2
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A team designs a bank transfer service. They chose a store that keeps answers fast and always available, even if two replicas briefly disagree. Nobody wrote down the consistency requirement.
+  prompt: What goes wrong first in production?
+  options:
+    - text: A customer briefly sees money in two places or spends the same balance twice, because the design traded correctness for speed without anyone agreeing.
+      correct: true
+      why: For money, consistency usually beats availability. An unstated requirement leads to the wrong trade-off.
+    - text: The service is too slow for customers.
+      why: The design optimized for speed. The gap is correctness.
+    - text: Nothing, because all databases are consistent by default.
+      why: Many stores relax consistency for availability or speed. You must ask for it.

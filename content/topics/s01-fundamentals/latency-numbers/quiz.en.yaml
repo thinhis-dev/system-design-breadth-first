@@ -1,0 +1,57 @@
+- id: lat-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Roughly how long is one network round trip inside a single data center?
+  options:
+    - text: About half a millisecond.
+      correct: true
+      why: The classic figure is about 500 microseconds, around 5,000 times slower than a memory read.
+    - text: About 100 nanoseconds.
+      why: That is a main memory read, thousands of times faster than a network round trip.
+    - text: About 150 milliseconds.
+      why: That is a round trip across continents, not within one building.
+- id: lat-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Put these in order from fastest to slowest.
+  options:
+    - text: Memory read, SSD random read, round trip in the data center, cross-continent round trip.
+      correct: true
+      why: About 100 ns, 150 µs, 0.5 ms, and 150 ms. Each step is a large jump.
+    - text: SSD random read, memory read, cross-continent round trip, round trip in the data center.
+      why: Memory is far faster than SSD, and a nearby round trip is far faster than a cross-continent one.
+    - text: Round trip in the data center, memory read, SSD random read, cross-continent round trip.
+      why: A network round trip is thousands of times slower than a memory read.
+- id: lat-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: problem
+  scenario: An app server in Europe renders a page by making 40 database queries one after another. The database is in the US, about 100 ms away per round trip. Each query takes 1 ms of work on the database.
+  prompt: What dominates the page time?
+  options:
+    - text: The network round trips, about 4 seconds in total, far more than the 40 ms of query work.
+      correct: true
+      why: 40 sequential round trips of about 100 ms each add up to about 4 seconds. Fewer, batched calls or a nearby database fix it.
+    - text: The database's query work.
+      why: 40 queries of 1 ms each is only 40 ms.
+    - text: The app server's CPU rendering the HTML.
+      why: Rendering takes milliseconds at most. The waits on the network are seconds.
+- id: lat-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: How many microseconds are in one millisecond?
+  options:
+    - text: "1,000"
+      correct: true
+      why: Each unit step (ns, µs, ms, s) is a factor of 1,000.
+    - text: "1,000,000"
+      why: That is the number of nanoseconds in a millisecond.
+    - text: "100"
+      why: The steps between these units are factors of 1,000, not 100.

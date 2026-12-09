@@ -1,0 +1,43 @@
+---
+id: availability-reliability
+title: Availability, reliability and single points of failure
+stage: s01-fundamentals
+order: 11
+tier: core
+summary: How much of the time users can reach your system, measured in nines, and why any part with no backup can take the whole thing down.
+prerequisites: [client-server]
+related: [failover-redundancy, load-balancer, replication, horizontal-scaling, multi-region, circuit-breaker-bulkhead]
+keywords: [availability, reliability, nines, single point of failure, redundancy, series, parallel, mtbf, mttr]
+sources: [primer-availability-in-numbers, algomaster-availability, bbg-back-of-the-envelope-estimation, wiki-single-point-of-failure]
+---
+
+<Problem level="breadth">
+Your whole product runs on one box: web app and database together. At 3 a.m. its disk fails, and the shop is gone until someone wakes up, buys a new machine, and restores last night's backup. A customer asks what uptime you promise, and you cannot answer. Every part in your setup is something that, if it stops, stops everything.
+</Problem>
+
+<Solution level="breadth">
+**Availability** is the share of time the system is up and usable: uptime divided by total time. It is written in **nines**. Three nines (99.9%) allows about 8 hours 46 minutes of downtime a year; four nines (99.99%) allows about 53 minutes. **Reliability** is a different question: does the system give correct results over time? A shop that is up but charges the wrong price is available, not reliable. A **single point of failure** (SPOF) is any part with no backup. Parts that a request needs one after another are in series, and their availabilities multiply, so the chain is weaker than its weakest link: two 99.9% parts give about 99.8%. Duplicate parts in parallel, where either one can serve, fail only when both fail at once, which turns two 99.9% parts into about 99.9999%. That is why the next stages add a second server, a load balancer, and database replicas.
+</Solution>
+
+<Keywords level="breadth">
+- **Availability**: the fraction of time users can reach and use the system, often stated as a number of nines.
+- **Reliability**: whether the system keeps working correctly over time, not just whether it answers.
+- **Single point of failure (SPOF)**: a component whose failure alone stops the whole system.
+- **Redundancy**: running spare copies of a component so another can take over when one fails.
+- **MTBF and MTTR**: mean time between failures and mean time to repair. Availability improves by failing less often or by recovering faster.
+</Keywords>
+
+<Diagram caption="Parts in series multiply their availability. Parts in parallel back each other up.">{`
+flowchart LR
+  subgraph Series[In series: about 99.8%]
+    A1[App 99.9%] --> D1[Database 99.9%]
+  end
+  subgraph Parallel[In parallel: about 99.9999%]
+    LB[Either one can serve] --> P1[App 99.9%]
+    LB --> P2[App 99.9%]
+  end
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Downtime per nines", "Availability of components in series vs parallel", "MTBF and MTTR", "Faults vs failures"]} />
+
+<References level="detail" />

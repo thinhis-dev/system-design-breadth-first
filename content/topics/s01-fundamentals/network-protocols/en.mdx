@@ -1,0 +1,39 @@
+---
+id: network-protocols
+title: IP, TCP and UDP
+stage: s01-fundamentals
+order: 2
+tier: core
+summary: IP moves packets between machines, TCP turns them into a reliable ordered stream, and UDP skips those guarantees to save time.
+prerequisites: [client-server]
+related: [dns, http-https, http-versions, latency-numbers, connection-pooling, realtime-communication]
+keywords: [ip, tcp, udp, packet, port, three-way handshake, slow start, head-of-line blocking]
+sources: [primer-communication, hpbn-tcp, mdn-http-overview]
+---
+
+<Problem level="breadth">
+A user in another country clicks "Buy" and the request has to cross dozens of networks to reach your one server. On the way, the network loses some packets, delivers some twice, and delivers others out of order. Your app code wants none of that: it wants the whole request, in order, exactly once. And some features, such as a live voice call, care more that data is fresh than that every piece arrives.
+</Problem>
+
+<Solution level="breadth">
+The internet solves this in layers. **IP** gives every machine an address and moves small packets toward it, with no promise that they arrive. **TCP** runs on top of IP and builds a reliable, ordered byte stream: it numbers the data, resends what is lost, and slows down when the network is congested. The price is latency: a new connection needs a handshake round trip before any data flows, and one lost packet holds up everything behind it. **UDP** also runs on IP but adds almost nothing, so data goes out at once and late or lost packets are simply gone. Web pages, APIs, and databases use TCP; calls, games, and live video often use UDP.
+</Solution>
+
+<Keywords level="breadth">
+- **Packet**: a small chunk of data with a source and destination address, the unit IP moves.
+- **Port**: a number that picks which program on a machine gets the data, for example 443 for HTTPS.
+- **Three-way handshake**: the SYN, SYN-ACK, ACK exchange that opens a TCP connection and costs one full round trip.
+- **Slow start**: TCP sends only a little data at first and grows the amount each round trip, so new connections cannot use the full link at once.
+- **Head-of-line blocking**: when one lost packet stalls all the data queued behind it until it is resent.
+</Keywords>
+
+<Diagram caption="Each layer adds one job. Your app talks HTTP and never sees lost or reordered packets.">{`
+flowchart TB
+  A[Application: HTTP, DNS, your API] --> T[Transport: TCP reliable stream, or UDP fast datagrams]
+  T --> N[Network: IP addresses and routing]
+  N --> L[Link: Wi-Fi, Ethernet, fiber]
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["TCP/IP layer model", "TCP handshake and slow start", "Head-of-line blocking", "Ports and NAT"]} />
+
+<References level="detail" />

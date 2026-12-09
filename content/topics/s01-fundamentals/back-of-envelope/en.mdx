@@ -1,0 +1,42 @@
+---
+id: back-of-envelope
+title: Back-of-the-envelope estimation
+stage: s01-fundamentals
+order: 9
+tier: core
+summary: Quick, rounded math for requests per second, storage, and bandwidth, so you know whether one box is enough before you build ten.
+prerequisites: [latency-numbers, requirements-framing]
+related: [latency-throughput, availability-reliability, horizontal-scaling, sharding, caching-basics]
+keywords: [qps, daily active users, peak load, storage estimate, bandwidth, powers of two]
+sources: [bbg-back-of-the-envelope-estimation, primer-powers-of-two-table, hi-delivery]
+---
+
+<Problem level="breadth">
+Your one server works today. The product team expects 10 million users next year and asks whether you need a new database, a cache, or ten more servers. Some engineers say "we will be fine", others want to shard everything now. Nobody has done the math, so the decision comes down to who argues loudest.
+</Problem>
+
+<Solution level="breadth">
+Back-of-the-envelope estimation is rough math with round numbers that answers "what order of magnitude are we at?" Start from the requirements and a few written assumptions. Turn users into **QPS** (queries per second): daily active users times actions per user per day, divided by about 100,000 (a day has 86,400 seconds). Multiply by 2 to 10 for the **peak**. Turn writes into storage: items per day times bytes per item, times days you keep them. Compare the results with what one machine can do. If the answer is 50 requests per second and 10 GB a year, one server is fine. If it is 50,000 writes per second, you need a different design. Label every unit, round hard, and check the result against common sense.
+</Solution>
+
+<Keywords level="breadth">
+- **QPS**: queries (or requests) per second, the basic unit of load.
+- **DAU**: daily active users, the usual starting point for load estimates.
+- **Peak load**: the busiest period's load, often several times the daily average.
+- **Powers of two**: 2^10 is about a thousand (KB), 2^20 about a million (MB), 2^30 about a billion (GB), 2^40 about a trillion (TB).
+</Keywords>
+
+<Diagram caption="One chain of rough math, from users to load and storage.">{`
+flowchart LR
+  U[Daily active users] --> A[Actions per user per day]
+  A --> Q[Average QPS: total per day / 100,000]
+  Q --> P[Peak QPS: average x 2 to 10]
+  A --> S[Storage per day: writes x bytes]
+  S --> Y[Storage over years]
+  P --> C{Fits one server?}
+  Y --> C
+`}</Diagram>
+
+<GoDeeper level="breadth" items={["Converting daily active users to QPS", "Peak vs average load", "Multi-year storage growth", "Sanity-checking against known limits"]} />
+
+<References level="detail" />

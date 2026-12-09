@@ -1,0 +1,57 @@
+- id: lt-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: A service reports an average latency of 80 ms. What can you conclude about its slowest requests?
+  options:
+    - text: Almost nothing. A few requests could take seconds while the average still looks fine.
+      correct: true
+      why: Averages blend fast and slow requests. Percentiles such as p99 show the slow end.
+    - text: No request takes more than about 160 ms.
+      why: Averages set no upper bound. One very slow request moves the average only a little.
+    - text: Half the requests take exactly 80 ms.
+      why: That describes neither the mean nor the median. Use p50 if you want the middle request.
+- id: lt-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: An app is fast for one user but slow when 1,000 users are online. What kind of problem is this?
+  options:
+    - text: A scalability problem. Requests queue for a shared resource under load.
+      correct: true
+      why: Slow only under load means the system does not grow with demand. Slow for one user would be a performance problem.
+    - text: A performance problem in the code.
+      why: The code is fast for one user. The slowdown comes from load.
+    - text: A network latency problem.
+      why: Network latency does not grow with the number of your users in this way. Contention on your side does.
+- id: lt-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A search page sends each query to 100 index servers in parallel and waits for all of them. Each server answers in 10 ms, except 1 time in 100 when it takes 1 second.
+  prompt: How often is the whole search slow?
+  options:
+    - text: For most searches, about 63%, because at least one of the 100 servers is likely to be slow.
+      correct: true
+      why: The chance that all 100 are fast is 0.99 to the power 100, about 37%. Fan-out turns a rare tail into a common one.
+    - text: About 1% of searches, the same as for one server.
+      why: That holds for one call. Waiting on 100 calls multiplies the chances of hitting a slow one.
+    - text: Never, because the servers run in parallel.
+      why: Parallel calls still finish only when the slowest one returns.
+- id: lt-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: A server's CPU climbs from 50% to 95% busy. What usually happens to latency?
+  options:
+    - text: It rises sharply, because requests start waiting in queues for the busy CPU.
+      correct: true
+      why: Queueing delay grows steeply as use nears 100%. That is why systems keep headroom.
+    - text: It stays the same until the CPU hits exactly 100%.
+      why: Queues start forming well before 100%, because requests arrive in bursts.
+    - text: It goes down, because the CPU is working harder.
+      why: A busier CPU means more waiting per request, not less.

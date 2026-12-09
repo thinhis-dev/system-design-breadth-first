@@ -1,0 +1,59 @@
+- id: net-d1
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: problem
+  prompt: What does plain IP promise about the packets it carries?
+  options:
+    - text: Only a best effort to route each packet to an address. Packets can be lost, duplicated, or reordered.
+      correct: true
+      why: IP addresses and routes packets but gives no delivery guarantee. Reliability is added above it.
+    - text: Every packet arrives once and in order.
+      why: That is what TCP builds on top of IP, not what IP itself gives.
+    - text: Packets are encrypted end to end.
+      why: IP does not encrypt. Encryption comes from TLS or similar layers.
+- id: net-d2
+  kind: diagnostic
+  type: mcq
+  level: breadth
+  section: solution
+  prompt: Why does a brand-new TCP connection add delay before the first request can be sent?
+  options:
+    - text: The three-way handshake needs one full round trip before data can flow.
+      correct: true
+      why: Client and server must agree on sequence numbers first. On a long path that round trip can be tens of milliseconds.
+    - text: TCP compresses the data before sending it.
+      why: TCP does not compress. The delay comes from the handshake and slow start.
+    - text: The server must look up the client's name in DNS first.
+      why: DNS lookups happen on the client before connecting, and servers do not look up clients to accept them.
+- id: net-c1
+  kind: check
+  type: scenario
+  level: breadth
+  section: solution
+  scenario: A team builds a live voice chat over TCP. On a lossy mobile network, one packet in a hundred is lost.
+  prompt: What do users notice first?
+  options:
+    - text: Audio freezes and then plays in a burst, because each lost packet holds back the newer audio behind it.
+      correct: true
+      why: TCP resends the lost packet and delivers everything in order, so fresh audio waits for stale audio. Voice apps usually use UDP and skip lost pieces.
+    - text: Some words are silently missing, but the call stays live.
+      why: That is how UDP behaves. TCP never skips data, it waits for it.
+    - text: The call cannot connect at all.
+      why: TCP connects fine on a lossy network. The problem is stalls, not connection failure.
+    - text: The audio becomes encrypted and unreadable.
+      why: Packet loss has nothing to do with encryption.
+- id: net-c2
+  kind: check
+  type: mcq
+  level: breadth
+  section: keywords
+  prompt: One server runs a web server and a database. How does an incoming packet reach the right program?
+  options:
+    - text: The destination port number picks the program, for example 443 for HTTPS and 5432 for PostgreSQL.
+      correct: true
+      why: The IP address picks the machine; the port picks the program on that machine.
+    - text: The IP address picks the program.
+      why: One IP address usually belongs to the whole machine, so it cannot pick between programs.
+    - text: The server reads every packet and guesses.
+      why: The operating system routes by port. There is no guessing.
